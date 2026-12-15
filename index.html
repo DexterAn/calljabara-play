@@ -536,6 +536,37 @@ button.no{padding:10px 8px;font-size:14px;border-radius:14px}
 .post{padding:11px 14px;margin-bottom:12px}
 .post .hd{font-size:12px;color:var(--gold);margin-right:6px}.post p{font-size:12px;color:var(--mute);margin-top:3px}
 select{font:inherit;color:var(--ink);background:var(--field,rgba(0,0,0,.3));border:3px solid var(--line);border-radius:14px;padding:10px}
+/* v0.69 라운지 게시판: 말머리 칩 한 줄, 글 한 줄 + 작은 그림, 고정 띠 */
+.loubar{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.loutabs{display:flex;gap:6px;flex:1;min-width:0}
+.loutabs button,.louchips button{padding:6px 12px;font-size:13px;border-radius:999px;white-space:nowrap;--c1:#3a4a92;--c2:#26336f;--cd:#0d1440;box-shadow:none;text-shadow:none;font-weight:700}
+.loutabs button.on,.louchips button.on{--c1:#ffd86b;--c2:#f2a20f;--cd:#7a3a00;--tx:#2b1400}
+#louWrite{padding:7px 14px;font-size:13px;border-radius:999px;--c1:#62eb9c;--c2:#1fb263;--cd:#0a5a31;--tx:#04200f;text-shadow:none;white-space:nowrap}
+.louchips{display:flex;gap:6px;overflow-x:auto;flex-wrap:nowrap;padding:2px 2px 8px;margin:0 -2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.louchips::-webkit-scrollbar{display:none}
+.louchips.louw{flex-wrap:wrap;overflow:visible}
+.lourule{font-size:11.5px;color:var(--mute);margin:0 0 8px}
+.loupin{display:block;width:100%;text-align:left;margin:0 0 8px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);border-left:5px solid var(--amber);background:var(--panel);color:var(--ink);font:500 13px/1.4 var(--body);box-shadow:none;text-shadow:none}
+.loupin b{color:var(--gold);margin-right:6px}.loupin small{display:block;color:var(--mute);font-size:11.5px;margin-top:2px}
+.loupin.hz{border-left-color:var(--go)}.loupin.lock{border-left-color:var(--line);color:var(--mute)}.loupin.hot{border-left-color:var(--stop)}
+button.loupin{--c1:var(--panel);--c2:var(--panel);--cd:var(--line)}
+.lourow{display:grid;grid-template-columns:56px 1fr;grid-template-rows:auto auto;column-gap:10px;row-gap:2px;width:100%;text-align:left;margin:0 0 8px;padding:8px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:500 14px/1.35 var(--body);box-shadow:none;text-shadow:none}
+.lourow.me{border-color:var(--amber)}
+.lourow .louth{grid-row:1/3;align-self:center}
+.louth{display:block;width:56px;height:42px;border-radius:8px;background:var(--raise) center/cover no-repeat;border:2px solid var(--line)}
+.loutx{display:block;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.loutx .hd{font-size:12px;color:var(--gold);margin-right:5px}
+.loumeta{font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.loupic{width:100%;height:150px;border-radius:12px;border:3px solid var(--edge);background:var(--raise) center/cover no-repeat}
+.loubig{font-size:17px;line-height:1.5;font-weight:700}
+.louact{display:grid;grid-template-columns:1fr 1.6fr;gap:8px}
+.loucm p{font-size:13.5px;margin:0 0 6px;padding:6px 9px;border-radius:10px;background:rgba(0,0,0,.18)}.loucm b{color:var(--gold);margin-right:5px}
+.loupics{display:flex;gap:8px}
+.loupics button{flex:1;padding:4px;border-radius:12px;--c1:#2c3b7e;--c2:#1d2961;--cd:#0b1240;box-shadow:none;text-shadow:none}
+.loupics button.on{--c1:#ffd86b;--c2:#f2a20f;--cd:#7a3a00;--tx:#2b1400}
+.loupics .louth{width:100%;height:46px}.loupics small{display:block;font-size:10.5px;margin-top:2px;font-weight:700}
+#louIn{width:100%;padding:11px 12px;border-radius:14px;border:3px solid var(--line);background:var(--field,rgba(0,0,0,.28));color:var(--ink);font:inherit}
+.loudiary{margin-top:14px}.loudiary summary{font-size:13px;color:var(--mute);cursor:pointer}
 </style>
 <section class="view" id="v-lounge">
   <h2>라운지</h2>
@@ -547,12 +578,12 @@ select{font:inherit;color:var(--ink);background:var(--field,rgba(0,0,0,.3));bord
     <div class="send"><input type="text" id="chatIn" maxlength="80" placeholder="메시지 입력" aria-label="채팅 메시지"><button id="chatSend">보내기</button></div>
   </div>
   <div id="paneBoard" hidden>
-    <h2>오늘의 글</h2>
-    <p class="small" style="margin-bottom:8px">시마이하면서 쓴 일기가 여기에 올라옵니다. 지금은 내 글만 이 기기에 저장되고, 다른 기사의 글은 견본입니다.</p>
-    <div id="diaryList" style="margin-bottom:14px"></div>
-    <h2>게시판</h2>
-    <div class="send" style="grid-template-columns:auto 1fr auto;margin:0 0 10px"><select id="postTag" aria-label="말머리"><option>출퇴근</option><option>질문</option><option>가게 제보</option><option>튜닝 자랑</option><option>잡담</option></select><input type="text" id="postIn" maxlength="60" placeholder="제목" aria-label="게시글 제목"><button id="postSend">쓰기</button></div>
+    <div class="loubar"><div class="loutabs" id="louTabs"></div><button id="louWrite" type="button">글쓰기</button></div>
+    <div class="louchips" id="louChips" role="group" aria-label="말머리"></div>
+    <p class="lourule">운영 규칙 · 비하·정치·수입 인증 금지 · 다른 기사의 글은 견본입니다</p>
+    <div id="louHz"></div>
     <div id="board"></div>
+    <details class="loudiary"><summary>오늘의 글(일기) 보기</summary><p class="small" style="margin:6px 0">시마이하면서 쓴 일기가 여기에 모입니다. 내 일기는 이 기기에만 저장됩니다.</p><div id="diaryList"></div></details>
   </div>
   <div id="paneRv" hidden>
     <p class="small" style="margin-bottom:8px">기사들이 남기는 가게 평가입니다. 동네나 가게 이름으로 찾을 수 있습니다. 견본 데이터이며 가게는 모두 가상입니다.</p>
@@ -1937,10 +1968,33 @@ var KB={
  EXAM_LUCK:.1,          /* 임시값 — 운(±) */
  EXAM_RETRY:5,          /* 임시값 — 떨어지면 다음 시험까지 일수 */
  EXAM_NQ:3,             /* 시험 문제 수 */
+ /* ---- (7) 라운지 말머리·글 형식 (v0.69) ---- */
+ LOU_LEN:40,            /* 대표님 사양 — 글은 사진 한 장 + 한 줄(40자) */
+ LOU_MAX:30,            /* 임시값 — 내 글 보관 개수 */
+ LOU_PAGE:8,            /* 임시값 — 목록에 한 번에 보이는 글 수(라운지 화면이 길어지지 않게) */
+ LOU_DAYMIN:1440,       /* 하루 길이(분) — 내 글이 쓰인 뒤 지난 시간 계산용 */
+ LOU_REACT_MIN:480,     /* 임시값 — 내 글 반응(공감·댓글)이 다 붙기까지 게임 시간 8시간 */
+ LOU_LK:[2,12],         /* 임시값 — 보통 글이 받는 공감 */
+ LOU_BIGLK:[34,52],     /* 임시값 — 대박 글이 받는 공감 */
+ LOU_BIG:.15,           /* 임시값 — 대박 글 확률(글 한 편마다). 하루 한 편이면 20일에 3편 안팎 */
+ LOU_EV_MUL:2,          /* 임시값 — '오늘 있었던 일로 쓰기' 글은 대박 확률 ×2 */
+ LOU_PIC_MUL:1.2,       /* 임시값 — 기본 그림이 아닌 오늘 장면을 붙이면 ×1.2 */
+ LOU_CM:.5,             /* COMMUNITY.md 2절 — 댓글 1개 = 점수 0.5 */
+ FIRE_WEEK:3,           /* COMMUNITY.md 2절 — 불 지피기 주 3번, 돈으로 더 못 삼 */
+ FIRE_PTS:5,            /* COMMUNITY.md 2절 — 불 1번 = 점수 5 */
+ BEST_AT:30,            /* 임시값 — 이 점수 이상이면 🔥베스트 */
+ COOL_DAY:3,            /* 임시값 — 글이 3일 묵으면 점수가 식기 시작 */
+ COOL_RATE:.2,          /* 임시값 — 하루마다 점수 20%씩 식음(최소 20% 남음) */
+  HONEY_UNLOCK:20,      /* 대표님 사양 — 이 기여도 이상이면 꿀통 제보가 열림(임시값) */
+ HONEY_REP:4,           /* 임시값 — 제보 한 건의 기여도 */
+ HONEY_LIKE_CAP:8,      /* 임시값 — 공감 받은 수로 쌓는 기여도 최대(제보 없이 열 수 없게) */
+ HONEY_WAIT:.85,        /* 임시값 — 열린 꿀통 구역에서 콜 대기 ×0.85(하루 한 구역) */
+ REP_KINDS:[['jo','조대 심함'],['sign','간판 다름'],['gate','진입 막는 단지'],['kind','친절']], /* 제보 종류 → 가게 평판 태그 */
  EXAM_JOBS:['우편 배송원','물류 관리 사무직','기능사 자격 기술직'] /* 가상·일반 명사. 실제 기업·기관·시험 이름 금지 */
 };
 var K3={};/* 검사용 횟수(저장 안 함): 새 상황이 몇 번 나왔는지 */
-function k3(n){K3[n]=(K3[n]||0)+1}
+function k3(n){K3[n]=(K3[n]||0)+1;louFlag(n)}
+function louFlag(n){if(S&&S.today){S.today.k=S.today.k||{};S.today.k[n]=1}}/* 오늘 있었던 일 기록(라운지 초안용) */
 function kt(a,b,c){return tx([a,b],c)}
 var BIKES=[
  {id:'cub',tier:'C',v:22,ac:6.3,br:12,cn:12,name:'VG100 상용 (C급 · 구형)',fee:18000,speed:1.2,d:'C급 생계형 실속파. 가장 싼 리스, 하루 18,000원. 느리고 오르막에서 힘이 달리고 편의장비도 없습니다. 개밥그릇 소리를 듣는 차'},
@@ -2308,7 +2362,7 @@ function applyUI(){skyBtn();sndLabel();autoLabel();ctlLabel();lefLabel();calmLab
 function fixLoaded(){if(S.own&&(S.ride||0)>=RIDES.length)S.ride=RIDES.length-1;S.prog=S.prog||0;S.owned=S.owned||{walk:1};S.dep=S.dep||0;S.depCut=S.depCut||0;S.leaseId=S.leaseId||'';/* 예전 저장은 그대로: 도자킥이면 그 탈것을 가진 것으로, 리스 중이면 그 리스를 이어서 */if(S.bike&&S.bike.doja)S.owned[S.bike.doja]=1;if(S.bike&&S.bike.car)S.owned.car=1;if(S.bike&&!S.bike.doja&&!S.bike.car&&!S.own&&!S.leaseId)S.leaseId=S.bike.id; S.phase='ready'; S.clock=SHIFT_START; S.mg=S.mg||{};['st','win','play','best'].forEach(function(k){S.mg[k]=S.mg[k]||{}})}
 function fixDef(imp){
 wearFix();S.mem=S.mem||{};S.dex=S.dex||{};S.inn=S.inn||0;S.later=S.later||[];S.mgBag=S.mgBag||[];S.mgLast=S.mgLast||'';S.evHist=S.evHist||[];S.chunDoor=S.chunDoor||{};S.honey=S.honey||0;S.heat=S.heat||0;S.fav=S.fav||{};pairSync();flowInit();S.stat=S.stat||{};S.stat.funW=S.stat.funW||0;S.stat.funL=S.stat.funL||0;S.funDue=S.funDue||null;
-S.pts=S.pts||0;S.susp=S.susp||0;S.insLv=S.insLv||0;S.gp=S.gp||0;S.starPaid=S.starPaid||0;S.starFree=(S.starFree||0)+(S.star||0);S.star=0;/* 옛 저장의 별(S.star)만 한 번 옮김 — 전에는 stars()를 더해 앱을 열 때마다 별이 불어났음 */S.led=S.led||[];S.lots=S.lots||[];S.look=S.look||{};S.cos=S.cos||{};if(S.cleanWk===undefined)S.cleanWk=true;S.br=S.br||{off:0,rej:0,can:0,warn:0};S.accLog=S.accLog||[];S.brStrict=!!S.brStrict;S.accWarned=!!S.accWarned;if(!S.gpA)S.gpA={dal:S.gp||0,quick:S.gp||0};if(!S.accLogA)S.accLogA={dal:S.accLog.slice(),quick:S.accLog.slice(),dn:[]};if(!S.apps)S.apps=S.aff==='plus'?{dal:1,quick:0,dn:0}:{dal:KB.APPS_DEF.dal,quick:KB.APPS_DEF.quick,dn:KB.APPS_DEF.dn};if(!S.apps.dal&&!S.apps.quick&&!S.apps.dn)S.apps.dal=1;/* v0.67 옛 저장 이전: 등급 점수는 두 앱 모두에, 수락률 기록도 두 앱 모두에 이어받음 */S.brLog=S.brLog||[];S.liar=S.liar||{};S.exile=S.exile||{};S.chunMemo=S.chunMemo||{};S.clean=S.clean||{};S.ban=S.ban||{};S.sign=S.sign||{};S.week=S.week||{cnt:0,done:false};S.week.min=S.week.min||0;S.path=S.path||'';S.study=S.study||0;S.interNext=S.interNext||0;S.examNext=S.examNext||0;S.celeb=S.celeb||[];shiftSync();if(S.seed===undefined)S.seed=Math.floor(Math.random()*5);
+S.pts=S.pts||0;S.susp=S.susp||0;S.insLv=S.insLv||0;S.gp=S.gp||0;S.starPaid=S.starPaid||0;S.starFree=(S.starFree||0)+(S.star||0);S.star=0;/* 옛 저장의 별(S.star)만 한 번 옮김 — 전에는 stars()를 더해 앱을 열 때마다 별이 불어났음 */S.led=S.led||[];S.lots=S.lots||[];S.look=S.look||{};S.cos=S.cos||{};if(S.cleanWk===undefined)S.cleanWk=true;S.br=S.br||{off:0,rej:0,can:0,warn:0};S.accLog=S.accLog||[];S.brStrict=!!S.brStrict;S.accWarned=!!S.accWarned;if(!S.gpA)S.gpA={dal:S.gp||0,quick:S.gp||0};if(!S.accLogA)S.accLogA={dal:S.accLog.slice(),quick:S.accLog.slice(),dn:[]};if(!S.apps)S.apps=S.aff==='plus'?{dal:1,quick:0,dn:0}:{dal:KB.APPS_DEF.dal,quick:KB.APPS_DEF.quick,dn:KB.APPS_DEF.dn};if(!S.apps.dal&&!S.apps.quick&&!S.apps.dn)S.apps.dal=1;/* v0.67 옛 저장 이전: 등급 점수는 두 앱 모두에, 수락률 기록도 두 앱 모두에 이어받음 */S.brLog=S.brLog||[];S.liar=S.liar||{};S.exile=S.exile||{};S.chunMemo=S.chunMemo||{};S.clean=S.clean||{};S.ban=S.ban||{};S.sign=S.sign||{};S.week=S.week||{cnt:0,done:false};S.week.min=S.week.min||0;S.path=S.path||'';S.study=S.study||0;S.interNext=S.interNext||0;S.examNext=S.examNext||0;S.celeb=S.celeb||[];louS();shiftSync();if(S.seed===undefined)S.seed=Math.floor(Math.random()*5);
 }
 try{var sv=JSON.parse(localStorage.getItem(KEY)||'null'); if(sv&&sv.v===6&&sv.bike&&sv.why&&sv.region){S=sv; fixLoaded()}}catch(e){}
 fixDef(false);
@@ -2541,22 +2595,246 @@ function renderRank(){
 }
 var NICK=['역삼불주먹','빗길조심','콜사생존자','쿼터꿈나무','새벽반장','멀티장인','초보라이더','안라기원'];
 var LINES=['오늘 콜사 아니냐','전투콜이다. 콜 하나에 다섯 명이 달려듦','막배 치고 들어갑니다','오늘 빡배 간다','또 강배 꽂혔네','저 형은 장타만 타는 꿀벌임','딸통에 스티커 붙였다','고센 전화 20분째 대기 중','배달거지 또 만남. 옆집 호수 적어 놓고 못 받았다더라','헬멧캠 달고 나서 환불 분쟁이 싹 없어짐','천룡인 아파트는 도자킥한테만 배정되면 좋겠다','도자킥은 중장거리를 못 타잖아','오토 무섭다고 전킥 타는 게 더 위험한 거 아니냐','도자킥이라고 무시하지 마라. 천룡인은 우리가 다 치운다','킥보드는 콜을 잘 안 주네. 두 시간째 0콜','자전거 시작했는데 목표 시간이 빠듯함','도보로 동네바리 열 건 채움','오늘 저피 괜찮았다','PAS 자전거 뭐 사야 하냐','방금 3배차 받음. 동선이 꼬였다','2발만 꾸준히 떠도 시급이 다름','논현 쪽은 좀 뜸하네','24시 국밥 또 구라조완 걸림','시마이합니다 다들 안라','비 오는데 기상할증 붙음?','천룡인 아파트 또 걸려서 10분 걸었다','쇼바 바꾸니까 허리가 살 것 같음','초보인데 저녁만 타도 되나요','부업은 저녁만 타는 게 효율임','방금 손님이 문 앞에 음료수 놔둠. 이런 날도 있네','유배지 다녀옴. 빈차로 나오는 중','뒷단 3,900원까지 올라옴','헬멧 풀페이스로 바꿨다. 넘어져도 턱은 지킴','조대 15분째','안라하세요','모닝 끌고 나온 분이 내 콜 가져감','도보 배달 청년 오늘도 열심히네','직선 1.2km라더니 다리 건너 3km','플랫폼은 5년째 다크모드 검토 중','끌바는 시동 끄고 끌어야 안 걸림','사진 안 찍었으면 또 물어낼 뻔'];
-var BOARD=[['가게 제보','장군 족발 조리 완료 누르고 20분 대기시킴','콜사생존자',31,12],['질문','125 타다가 쿼터급 넘어갈 만한가요','쿼터꿈나무',9,17],['출퇴근','시마이. 오늘 34건 낫베드','새벽반장',14,8],['튜닝 자랑','정품 머플러 달았습니다 소리 묵직','멀티장인',22,6],['가게 제보','로스터스 커피 사장님 기사 음료 챙겨 주심','빗길조심',47,9],['질문','유상운송 보험 다들 얼마 내세요','초보라이더',5,11]];
+/* ===== v0.69 라운지 게시판 (docs/KUBAE.md (7), docs/COMMUNITY.md) =====
+   말머리 8개 · 사진 한 장(장면 키만 저장) + 한 줄(40자) · 베스트·불 지피기 · 제보→가게 평판 · 꿀통 · 고정 띠.
+   서버가 없어서 다른 기사의 글은 견본이다(화면에 표시). 저장은 S.lou 하나. 무거운 그림은 저장하지 않는다. */
+var LOUT=[['식사','shop'],['퇴각','road'],['제보','gate'],['나눔','door'],['질문','phone'],['하소연','stairs'],['자랑','hall'],['야차 후기','elev']];
+var LOUSC=['shop','door','hall','stairs','elev','gate','road','phone'];
+var LOUSCN={shop:'가게 앞',door:'현관',hall:'복도',stairs:'계단',elev:'엘리베이터',gate:'단지 입구',road:'길',phone:'전화'};
+var LOUNICK=['새벽반장','콜사생존자','빗길조심','초보라이더','쿼터꿈나무','멀티장인','{d}전자','역삼불주먹','{d}도보','안라기원'];
+/* 견본 글: [말머리,[일반,매운],그림(빈칸=말머리 기본),표시('r' 비·눈 날만, 'c' 맑은 날만, 'p' 고정 띠 후보)]. 가상 동네·가게 종류만, 실제 이름 없음 */
+var LOUS=[
+['식사',['국밥 한 그릇 먹고 다시 나갑니다','국밥 후루룩 말아먹고 재출근'],'shop',''],
+['식사',['편의점 삼각김밥으로 때우는 중입니다','삼각김밥으로 때우는 중. 밥먹고 쉬소'],'shop',''],
+['식사',['{d} 백반집 사장님이 반찬을 더 주셨어요','{d} 백반집 이모가 반찬 더 줬다. 눈물난다'],'shop',''],
+['식사',['비 와서 따뜻한 국물로 몸 녹이는 중','비 맞고 먹는 국물이 제일 달다'],'shop','r'],
+['식사',['김밥 한 줄 먹고 마지막 콜 갑니다','김밥 한 줄 물고 마지막 콜 간다'],'road',''],
+['퇴각',['오늘 {n}건 시마이, 안운','시마이. 오늘 {n}건 낫베드. 안운'],'road',''],
+['퇴각',['퇴각합니다. 다들 고생하셨습니다','퇴각한다. 다들 고생했데이'],'road',''],
+['퇴각',['비 맞은 하루, 이제 퇴각합니다','비 맞은 하루 끝. 퇴각이다. 욕봤다'],'road','r'],
+['퇴각',['사고 없이 퇴각, 그게 제일입니다','사고 없이 퇴각. 이게 제일 남는 장사다'],'road',''],
+['퇴각',['{d}에서 {n}건 채우고 퇴각합니다','{d}에서 {n}건 채우고 퇴각. 안운들 하소'],'road',''],
+['퇴각',['오늘 {n}건 시마이, 내일 또 봐요','{n}건 시마이. 내일 또 보자'],'road','c'],
+['제보',['{d}쪽 단지 정문에 차단기가 생겼어요','{d} 큰 단지 차단기 새로 달림. 비번 미리 확인'],'gate',''],
+['제보',['족발집 조리가 20분 넘는 날이 많아요','족발집 오늘도 조대 20분. 참고하소'],'shop',''],
+['제보',['앱 상호와 간판이 다른 가게 조심하세요','간판이 앱 이름이랑 다르다. 샵인샵 확인'],'shop',''],
+['제보',['{d} 분식집 사장님이 음료 챙겨 주세요','{d} 분식집 사장님 기사 음료 챙겨 준다'],'shop',''],
+['제보',['{d} 언덕길 비 오면 많이 미끄러워요','{d} 언덕 비 오면 빙판. 천천히 가라'],'road','r'],
+['제보',['{d} 사거리 공사 중이라 돌아가세요','{d} 사거리 공사 중. 돌아가라'],'road',''],
+['나눔',['안 쓰는 우비 두 벌 나눔합니다','안 쓰는 우비 두 벌 나눔. 필요하면 댓글'],'door','p'],
+['나눔',['핫팩 한 박스 나눔, 겨울 같이 버텨요','핫팩 한 박스 나눔. 겨울 같이 버티자'],'door',''],
+['나눔',['나눔 당첨됐어요! 손편지도 받았습니다','나눔 당첨됐다. 손편지에 간식까지'],'door','p'],
+['나눔',['테이프로 막던 가방, 새 가방 받았어요','테이프 가방 졸업했다. 나눔 고맙다'],'door',''],
+['나눔',['장갑 몇 켤레 나눔, 손 시린 분 오세요','장갑 몇 켤레 나눔. 손 시리면 일 못 한다'],'door',''],
+['질문',['비 오는 날은 몇 시까지 타세요?','비 오는 날 몇 시까지 타냐? 선배들 답좀'],'phone','r'],
+['질문',['수락률이 낮아지면 정말 콜이 줄어요?','수락률 떨어지면 진짜 콜 줄어드냐'],'phone',''],
+['질문',['{d}에서 콜 자주 도는 시간대 아세요?','{d} 콜 도는 시간대 아는 사람?'],'phone',''],
+['질문',['도보로 시작했는데 킥보드가 나을까요','도보로 시작했는데 킥보드 가도 되냐'],'phone',''],
+['질문',['한 앱만 탈지 두 앱 켤지 고민이에요','한 앱만 탈까 두 앱 켤까. 와리가리 해본 사람'],'phone',''],
+['질문',['첫 주에는 무엇부터 익히면 좋을까요','첫 주에 뭐부터 익히냐. 길부터?'],'phone',''],
+['하소연',['조리 대기 25분째, 배취할까 고민 중','조대 25분째. 배취 눌러 말아'],'shop',''],
+['하소연',['요청사항이 너무 길어서 읽다 해가 져요','요청사항 한 바닥. 읽다가 해 진다'],'phone',''],
+['하소연',['비 맞으며 콜 기다리다 울컥했어요','비 맞고 콜 기다리다 울컥했다. 다들 이런다며'],'road','r'],
+['하소연',['엘리베이터 고장, 7층을 걸어 올랐어요','엘베 고장에 7층 도보. 다리가 내 게 아니다'],'stairs',''],
+['하소연',['미션 막판에 콜이 한 건도 안 와요','미션 막판 한 건이 안 온다'],'phone',''],
+['하소연',['벨 금지인데 비번까지 틀렸어요','벨 금지에 비번 틀림. 전화 3번 간다'],'door',''],
+['하소연',['지사에서 물량 전화가 왔어요. 다들 힘드네요','지사 전화 또 왔다. 거기도 위에서 눌리겠지'],'phone',''],
+['자랑',['오늘 처음으로 20건 넘겼습니다','오늘 처음 20건 돌파. 나 좀 칭찬해라'],'hall',''],
+['자랑',['손님이 1층에 미리 나와 계셨어요','손님이 미리 나와서 콜라까지 줬다'],'door',''],
+['자랑',['새 헬멧 샀어요, 머리가 편합니다','새 헬멧 장착. 머리가 안 아프다'],'hall',''],
+['자랑',['빚 다 갚았습니다! 응원 감사해요','빚 다 갚았다! 응원해 준 형들 고맙다'],'hall',''],
+['자랑',['{d} 사장님이 이제 얼굴을 알아보세요','{d} 사장님이 얼굴 알아봄. 단골 등극'],'shop',''],
+['야차 후기',['억지 부리는 손님께 사실만 말했더니 끝','억지 손님한테 사실만 말했더니 끝났다'],'door',''],
+['야차 후기',['야차 이겼습니다. 헬멧캠이 살렸어요','야차 이겼다. 헬멧캠 사길 잘했다'],'phone',''],
+['야차 후기',['소명 요구가 사진 한 장으로 정리됐어요','소명하라더니 완료 사진 한 장에 조용'],'phone',''],
+['야차 후기',['따지고 싶었지만 참았더니 마음이 편해요','따지고 싶었는데 참았다. 오늘은 내가 이겼다'],'hall',''],
+['야차 후기',['가게 사장님과 오해를 풀었습니다','사장님이랑 오해 풀었다. 다음엔 음료 주심'],'shop','']];
+/* 반응 댓글 묶음 [일반,매운] — 퇴각 글에는 "고생했데이·욕봤다·안운" 인사 */
+var LOUC={
+'퇴각':[['고생하셨습니다. 안전 운전하세요.','고생했데이. 안운.'],['오늘도 수고하셨어요.','욕봤다. 푹 쉬어라.'],['푹 쉬세요. 내일 또 봬요.','시마이 고생. 내일 보자.'],['무사히 들어가셔서 다행이에요.','안운했네. 그게 최고다.']],
+'식사':[['맛있게 드세요.','밥먹고 쉬소. 체하지 말고.'],['저도 밥 먹으러 갑니다.','나도 밥 먹으러 간다. 같이 먹는 셈 치자.'],['든든하게 드시고 힘내세요.','든든히 먹고 또 달리자.']],
+'제보':[['정보 감사합니다. 도움이 됩니다.','제보 고맙다. 나도 당했다.'],['저도 거기서 한참 기다린 적 있어요.','나도 거기서 한참 섰다.'],['미리 알아 두면 좋겠네요.','이런 게 진짜 꿀정보다.']],
+'나눔':[['따뜻한 나눔 감사합니다.','나눔 천사다. 복 받아라.'],['좋은 일 하시네요.','이런 사람 있어서 버틴다.'],['받으신 분도 힘내세요.','받은 사람도 좋겠다. 잘 써라.']],
+'질문':[['저는 천천히 가는 게 답이었어요.','일단 안운부터. 나머지는 따라온다.'],['저도 궁금했어요.','나도 궁금. 아는 형 답 좀.'],['선배님들 답을 기다려 봅니다.','고수들 답 기다린다.']],
+'하소연':[['정말 고생하셨어요. 힘내세요.','고생했데이. 나도 그랬다.'],['저도 그런 적 있어요. 같이 버텨요.','욕봤다. 오늘은 일찍 쉬어라.'],['토닥토닥. 내일은 좋은 콜이 올 거예요.','내일은 꿀콜 온다. 버텨라.']],
+'자랑':[['축하드립니다!','오 대박. 축하한다.'],['부럽습니다. 저도 힘내야겠어요.','부럽다 형. 나도 따라간다.'],['멋져요, 계속 응원할게요.','ㄹㅇ 멋지다. 개추.']],
+'야차 후기':[['잘 대처하셨네요. 참고하겠습니다.','잘 넘겼다. 이게 이기는 거다.'],['저도 이렇게 해 봐야겠어요.','나도 이대로 써먹어야겠다.'],['고생하셨습니다. 마음 푸세요.','욕봤다. 이제 잊어라.']]};
+var LOUI={tab:'all',tag:'',more:1};/* 화면 상태(저장 안 함): 탭·말머리 거르기·더 보기 */
+var LOUW=null;/* 글쓰기 시트 상태 */
+function louS(){var L=S.lou;if(!L||typeof L!=='object')L=S.lou={};L.my=L.my||[];L.lk=L.lk||{};L.fx=L.fx||{};L.fire=L.fire||{wk:-1,left:KB.FIRE_WEEK};L.rep=L.rep||{};L.nid=L.nid||1;L.nRep=L.nRep||0;L.bestN=L.bestN||0;L.hzOpen=L.hzOpen||0;
+ if(!L.mig){L.mig=1;/* 옛 저장(S.posts=[말머리,제목] 최신순)을 새 글 모양으로 옮김: 말머리 이름을 바꾸고 40자로 줄임. 반응은 다 붙은 것으로 둠 */
+  var MP={'출퇴근':'퇴각','질문':'질문','가게 제보':'제보','튜닝 자랑':'자랑','잡담':'식사'};
+  (S.posts||[]).forEach(function(q){var g=MP[q[0]]||'식사';L.my.push({id:L.nid++,g:g,x:String(q[1]||'').slice(0,KB.LOU_LEN),im:'',d:0,c:0,ev:0,lk:2,cm:[],best:0})})}
+ return L}
+function louTagIm(g){for(var i=0;i<LOUT.length;i++)if(LOUT[i][0]===g)return LOUT[i][1];return 'road'}
+function louWk(){return Math.floor((S.day-1)/7)}
+function louFireLeft(){var L=louS(),w=louWk();if(L.fire.wk!==w){L.fire.wk=w;L.fire.left=KB.FIRE_WEEK}return L.fire.left}
+function louDong(i){var D=REG().d;return D[(i+S.day)%D.length]}
+function louSub(s,i){return s.replace(/\{d\}/g,louDong(i)).replace(/\{n\}/g,String(18+((i*7+S.day*3)%22)))}
+function louNick(i){return louSub(LOUNICK[(i*3+1)%LOUNICK.length],i)}
+function louAgo(m){m=Math.max(0,Math.round(m));return m<2?'방금':m<60?m+'분 전':m<1440?Math.floor(m/60)+'시간 전':Math.floor(m/1440)+'일 전'}
+/* 수입 인증 거르기: 숫자+원, 한글 숫자+만·천 원, "수입 3…" 같은 말. 건수는 괜찮다 */
+function louMoney(t){return /\d[\d,.]*\s*(만|천|백|k|K)?\s*원(?!칙|래|활|망|본|인|두)|[일이삼사오육칠팔구십]*[백천만]+\s*원|(수입|매출|순수익|일당|월급|벌이)\s*\d|\d+\s*만\s*(벌|찍)/.test(t)}
+/* 견본 글 하나. 며칠(a) 묵었는지에 따라 공감이 쌓이고, 오늘 글(a=0)은 근무 시간이 흐르면 조금씩 오른다 */
+function louSample(i){var e=LOUS[i],L=louS(),a=(S.day+i*3)%8,rain=S.wx!=='맑음',pk,lk,cyc=Math.floor((S.day+i*3)/8),id='s'+i+'-'+cyc;
+ if(e[3].indexOf('r')>=0&&!rain)return null;if(e[3].indexOf('c')>=0&&rain)return null;
+ pk=5+((i*17)%41);/* 임시값: 견본 글이 결국 받는 공감 5~45 */
+ lk=Math.floor(pk*Math.min(1,(a+1)/4))+(a<3?Math.floor(Math.max(0,S.clock-SHIFT_START)/60*(1+i%3)/2):0)+(L.lk[id]?1:0);
+ return {id:id,i:i,g:e[0],x:louSub(tx(e[1]),i),n:louNick(i),lk:lk,cm:1+((i*5)%6)+Math.floor(lk/10),im:e[2]||louTagIm(e[0]),age:a?a*1440+((i*53)%1300):((i*13)%120)+2,days:a,fx:L.fx[id]?1:0,pin:e[3].indexOf('p')>=0}}
+function louSamples(){var out=[],i,p;for(i=0;i<LOUS.length;i++){p=louSample(i);if(p&&p.days<=5)out.push(p)}return out}
+/* 내 글: 쓴 뒤 게임 시간이 흐르면서 미리 정해 둔 공감·댓글이 차례로 붙는다 */
+function louMine(){var L=louS(),out=[];L.my.forEach(function(p){var el=(S.day-p.d)*KB.LOU_DAYMIN+(S.clock-p.c),h=Math.max(0,Math.min(1,el/KB.LOU_REACT_MIN)),n=Math.floor(p.cm.length*h);
+ out.push({id:'m'+p.id,mine:1,p:p,g:p.g,x:p.x,n:'나',lk:Math.floor(p.lk*h),cm:n,cms:p.cm.slice(0,n),im:p.im||louTagIm(p.g),age:Math.max(0,el),days:S.day-p.d,fx:0})});return out}
+function louAll(){return louSamples().concat(louMine())}
+function louScore(p){var s=p.lk+p.cm*KB.LOU_CM+(p.fx?KB.FIRE_PTS:0),d=p.days-KB.COOL_DAY;if(d>=0)s*=Math.max(.2,1-(d+1)*KB.COOL_RATE);return s}
+function louBest(){return louAll().filter(function(p){return louScore(p)>=KB.BEST_AT}).sort(function(a,b){return louScore(b)-louScore(a)})}
+function louPin(){var P=[],i,p,L=LOUS;for(i=0;i<L.length;i++)if(L[i][3].indexOf('p')>=0)P.push(i);if(!P.length)return null;return louSample(P[Math.floor(S.day/2)%P.length])}
+function louFind(id){var A=louAll(),i,p=louPin();for(i=0;i<A.length;i++)if(A[i].id===id)return A[i];return p&&p.id===id?p:null}
+/* 기여도: 내 제보 수와 내 글이 받은 공감 수. 꿀통(콜이 도는 구역) 정보가 열리는 기준 */
+function louFame(){var L=louS(),lk=0;louMine().forEach(function(m){lk+=m.lk});return L.nRep*KB.HONEY_REP+Math.min(KB.HONEY_LIKE_CAP,lk)}
+function louZoneForTest(){return louHzZone()}
+function louHzZone(){return (S.day*5+(S.seed||0)*3+1)%REG().d.length}/* 오늘의 꿀통 동(하루 한 구역) */
+function louHzOn(){return !!S.region&&louS().hzOpen>0}
+function louHzHere(){return louHzOn()&&!S.away&&S.at===louHzZone()}
+function louHzTxt(){return louHzHere()?'<br><span class="small" style="color:var(--go)">'+tx(['꿀통 구역 · 라운지 제보 덕분에 콜이 조금 빨리 옵니다','꿀통 구역. 제보 값 한다. 콜이 좀 빨리 온다'])+'</span>':''}
+function louSync(){var L=louS();louFireLeft();
+ louMine().forEach(function(m){if(!m.p.best&&louScore(m)>=KB.BEST_AT){m.p.best=1;m.p.nw=1;L.bestN++;toast(tx(['내 글이 🔥베스트에 올랐습니다','내 글 🔥베스트 갔다']))}});
+ if(!L.hzOpen&&louFame()>=KB.HONEY_UNLOCK&&S.region){L.hzOpen=S.day;toast(tx(['꿀통 제보가 열렸습니다 · 라운지를 보세요','꿀통 열렸다. 라운지 봐라']))}}
+/* 제보 → 가게 평판 태그(rvData 가 읽음) */
+function louRepTags(nm){var r=louS().rep[nm],o=[];if(!r)return o;KB.REP_KINDS.forEach(function(k){if(r[k[0]])o.push(k[1]+' 제보 '+r[k[0]]+'건 (내 제보)')});return o}
+function louPlan(ev,pic,g){var big=Math.random()<KB.LOU_BIG*(ev?KB.LOU_EV_MUL:1)*(pic?KB.LOU_PIC_MUL:1),lk=big?ri(KB.LOU_BIGLK[0],KB.LOU_BIGLK[1]):ri(KB.LOU_LK[0],KB.LOU_LK[1]),n=big?ri(6,9):ri(1,4),cm=[],po=LOUC[g]||LOUC['식사'],j;
+ for(j=0;j<n;j++)cm.push([ri(0,LOUNICK.length-1),ri(0,po.length-1)]);return {lk:lk,cm:cm,big:big}}
+/* 글 올리기. 돌려주는 값: {p:글} 또는 {err:'empty'|'money'|'rep'} */
+function louPost(o){var L=louS(),x=String(o.x||'').replace(/\s+/g,' ').trim().slice(0,KB.LOU_LEN),g=o.g,pl,p,nm;
+ if(!x)return {err:'empty'};if(louMoney(x))return {err:'money'};
+ if(g==='제보'&&(o.st===undefined||o.st===''||o.st===null||!STORES[o.st]||!o.kd))return {err:'rep'};
+ pl=louPlan(!!o.ev,!!o.im&&o.im!==louTagIm(g),g);
+ p={id:L.nid++,g:g,x:x,im:LOUSC.indexOf(o.im)>=0?o.im:'',d:S.day,c:S.clock,ev:o.ev?1:0,lk:pl.lk,cm:pl.cm,big:pl.big?1:0,best:0};
+ if(g==='제보'){nm=STORES[o.st][0];p.sn=nm;p.kd=o.kd;L.rep[nm]=L.rep[nm]||{};L.rep[nm][o.kd]=(L.rep[nm][o.kd]||0)+1;L.nRep++}
+ L.my.unshift(p);while(L.my.length>KB.LOU_MAX)L.my.pop();louSync();save();return {p:p}}
+/* [퇴각 보고]: 정산 뒤 바로 올리는 한 줄. 금액은 안 넣는다 */
+function louRetreat(b){var t=S.today,n=t.cnt||0,x;if(t.rpt){toast('오늘 퇴각 보고는 이미 올렸습니다');return}
+ x=n>0?kt('오늘 '+n+'건 시마이, 안운','오늘 '+n+'건 시마이. 안운 다들 고생했데이'):kt('오늘은 콜이 없었지만 무사히 퇴각, 안운','콜 없는 날도 퇴각이다. 안운');
+ louPost({g:'퇴각',x:x,im:'road'});t.rpt=1;if(b){b.disabled=true;b.textContent='퇴각 보고를 올렸습니다'}toast('라운지에 퇴각 보고를 올렸습니다');save()}
+/* 오늘 있었던 일 → 한 줄 초안. 쿠배갤 상황(조대·구라조완·벌서기·미션 막판·깜미·펑크·과적·간판 다름 …) 순서대로 */
+function louDrafts(){var t=S.today||{},ev=t.ev||{},k=t.k||{},o=[],td=0,i;
+ function add(g,im,a,h,kd){o.push({g:g,im:im,x:tx([a,h]),ev:1,kd:kd||''})}
+ if(ev['구라조대'])add('하소연','shop','조리 대기가 또 길었어요. 배취 고민했습니다','조대 또 당했다. 배취 눌러 말아');
+ if(ev['구라조완'])add('하소연','door','구라조완 당했습니다. 헛걸음이에요','구라조완 당했다. 다리만 아프다');
+ if(k.pun)add('하소연','road','비 맞으며 콜을 기다렸어요. 벌서는 기분','비 맞고 벌섰다. 할증 하나는 줘라');
+ if(k.ms)add('하소연','phone','미션 막판에 콜이 안 잡혀요','미션 막판 한 건이 안 온다');
+ if(t.km)add('질문','phone','깜짝 미션 떴습니다. 다들 받으셨나요?','깜미 떴다. 다들 받았냐');
+ if(t.flat||k.flat)add('하소연','road','타이어에 못이 박혔어요. 키트 꼭 챙기세요','펑크 났다. 지렁이 키트 챙겨라');
+ if(k.over)add('하소연','door','음료 13잔 주문, 가방이 안 닫혀요','음료 13잔 콜. 무게 보고 거절할걸');
+ if(k.sign)add('제보','shop','간판이 앱 이름과 달라 한참 헤맸어요','간판이 앱이랑 다르다. 샵인샵 조심','sign');
+ if(k.ticket)add('하소연','road','잠깐 세웠는데 단속에 걸렸어요','잠깐 세웠다 단속 걸림. 유료 주차가 싸다');
+ if(k.stuck)add('하소연','elev','엘리베이터에 갇혀 119를 불렀어요','엘베에 갇혀서 119 불렀다. 식은땀');
+ if(k.elevfee)add('하소연','stairs','엘리베이터 고장, 걸어서 올라갔어요','엘베 고장. 계단으로 올라갔다');
+ if(k.pw)add('하소연','door','벨 금지에 비번까지 틀렸어요','벨 금지에 비번 틀림. 전화 3번 갔다');
+ if(k.addr)add('하소연','phone','주소가 틀려서 고센에 전화했어요','주소 오기재. 고센 전화 한 통');
+ if(k.taken)add('하소연','shop','제 음식을 다른 기사님이 들고 가셨어요','내 음식 들고 갔다. 급해서겠지');
+ if(k.dmg)add('야차 후기','phone','훼손 소명 요구는 사진으로 끝났어요','훼손됐다며 소명 요구. 사진이 살렸다');
+ if((t.yc||0)>=1)add('야차 후기','hall','오늘 야차 상대를 만났어요. 버텼습니다','오늘 야차 만났다. 참고 넘겼다');
+ if(k.pre)add('자랑','door','손님이 1층에 미리 나와 계셨어요','손님이 미리 나와서 콜라까지 줬다');
+ if(k.free)add('자랑','hall','가만히 배달료를 받았어요. 이런 날도 있네요','가만히 배달료 받았다. 이런 날도 있다');
+ if(k.muk)add('질문','phone','묵은지 콜 받아 보셨나요?','묵은지 콜 받아 본 사람?');
+ (S.proud||[]).forEach(function(q){if(q[1]===S.day)td++});
+ if(td)add('자랑','hall','뿌듯함 수첩에 한 줄 늘었어요','뿌듯함 수첩 한 줄 추가');
+ if(!o.length){if((t.cnt||0)>0)add('퇴각','road','오늘 '+t.cnt+'건 시마이, 안운','오늘 '+t.cnt+'건 시마이. 안운');else add('식사','shop','오늘은 콜이 없어 밥만 먹었어요','콜 없어서 밥만 먹었다')}
+ return o}
+/* ---- 화면 ---- */
+function louSceneCss(){if(louSceneCss.done)return;louSceneCss.done=1;try{var st=document.createElement('style'),h='';LOUSC.forEach(function(k){h+='.louth.lous-'+k+',.loupic.lous-'+k+'{background-image:url("'+((window.STORY_IMG&&window.STORY_IMG[k])||('assets/story/'+k+'.webp'))+'")}'});st.textContent=h;document.head.appendChild(st)}catch(e){}}
+function louRow(p){var im=LOUSC.indexOf(p.im)>=0?p.im:'road',best=louScore(p)>=KB.BEST_AT;
+ return '<button class="lourow'+(p.mine?' me':'')+'" data-louv="'+p.id+'"><span class="louth lous-'+im+'"></span><span class="loutx"><b class="hd">['+p.g+']</b>'+esc(p.x)+'</span><span class="loumeta">'+(best?'🔥 ':'')+esc(p.n)+' · '+louAgo(p.age)+' · 공감 '+p.lk+' · 댓글 '+p.cm+(p.fx?' · 불 1':'')+'</span></button>'}
+/* 상단 고정 띠: 탈딸 축하(내 글) + 나눔 한 줄. 예전에는 긴 카드였다 */
+function celebHtml(){
+ var L=S.celeb||[],C=[['새벽반장',['정말 축하드립니다. 꼭 잘 되실 거예요.','꼭 잘 돼라. 진짜로.']],['빗길조심',['앞날을 응원합니다.','부럽다 형. 나도 따라간다.']],['콜사생존자',['고생 많으셨습니다.','고생했다. 이제 비 안 맞아도 되네.']],['쿼터꿈나무',['덕분에 저도 힘이 납니다.','탈딸 축하합니다. 나도 단어장 편다.']]];
+ return L.slice(0,2).map(function(x,i){var j=esc(x.j||''),c=C[(x.d+i)%C.length];return '<div class="loupin cel"><b>고정 · 탈딸 축하</b> '+kt('나 '+(x.k==='side'?'부업 전환했습니다. 낮에는 '+j+', 저녁에만 탑니다.':j+' 합격했습니다.'),'나 '+(x.k==='side'?'부업 전환했다. 낮엔 '+j+', 저녁엔 조금만 탄다.':j+' 붙었다. 탈딸이다.'))+'<small>'+esc(c[0])+' · '+esc(tx(c[1]))+' · 나 '+x.d+'일 차</small></div>'}).join('')}
+function louPinHtml(){var h='',p;if(LOUI.tab!=='all'||(LOUI.tag&&LOUI.tag!=='나눔'&&LOUI.tag!=='자랑'))return '';h=celebHtml();p=louPin();if(p&&(!LOUI.tag||LOUI.tag==='나눔'))h+='<button class="loupin nn" data-louv="'+p.id+'"><b>고정 · 나눔</b> '+esc(p.x)+'<small>'+esc(p.n)+' · 공감 '+p.lk+' · 견본</small></button>';return h}
+function louRender(){var tabs=$('louTabs'),chips=$('louChips'),L,list,pn,h,sl,T=[['all','전체'],['best','🔥베스트'],['notice','공지']],k,cap;
+ if(!tabs||!chips||!$('board'))return;L=louS();louSceneCss();louSync();
+ tabs.innerHTML=T.map(function(t){return '<button data-loutab="'+t[0]+'" class="'+(LOUI.tab===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('');
+ sl=chips.scrollLeft||0;chips.innerHTML=[['','전체']].concat(LOUT).map(function(t){return '<button data-loutag="'+t[0]+'" class="'+(LOUI.tag===t[0]?'on':'')+'">'+(t[0]?t[0]:'전체')+'</button>'}).join('');chips.scrollLeft=sl;
+ if($('louHz'))$('louHz').innerHTML=LOUI.tab!=='all'?'':louHzOn()?'<div class="loupin hz"><b>꿀통 열림</b> '+tx(['오늘의 꿀통은 '+REG().d[louHzZone()]+'. 그 동네에서는 콜이 조금 빨리 옵니다. (하루 한 구역)','오늘 꿀통은 '+REG().d[louHzZone()]+'. 거기선 콜이 좀 빨리 온다. 하루 한 구역만.'])+'</div>':'<div class="loupin lock"><b>꿀통 제보 잠김</b> '+tx(['기여도 '+Math.min(louFame(),KB.HONEY_UNLOCK)+'/'+KB.HONEY_UNLOCK+' · 제보를 올리고 공감을 받으면 열립니다','기여도 '+Math.min(louFame(),KB.HONEY_UNLOCK)+'/'+KB.HONEY_UNLOCK+'. 제보 올리고 공감 받아야 열린다'])+'</div>';
+ if(LOUI.tab==='notice'){h='<div class="loupin"><b>운영 규칙</b> 비하·정치·수입 인증 금지<small>특정 집단·운송수단·소속·지역을 깎아내리는 글, 정치 이야기, 금액 자랑은 올릴 수 없습니다. 싸움이 나기 때문입니다.</small></div>'+
+  '<div class="loupin"><b>🔥 불 지피기</b> 일주일에 '+KB.FIRE_WEEK+'번, 이번 주 '+louFireLeft()+'번 남음<small>마음에 드는 남의 글에 붙입니다. 돈으로는 살 수 없고, 베스트는 공감이 만듭니다.</small></div>'+
+  '<div class="loupin"><b>제보</b> 가게를 골라 올리면 [가게 리뷰] 평판에 태그로 붙습니다<small>제보와 받은 공감이 쌓이면 꿀통 정보가 열립니다. (지금 기여도 '+louFame()+'/'+KB.HONEY_UNLOCK+')</small></div>'+
+  '<div class="loupin"><b>견본 안내</b> 다른 기사의 글은 견본입니다<small>서버가 붙기 전까지는 게임 속 기사들이 쓴 글처럼 보여 드립니다. 내 글은 이 기기에만 저장됩니다.</small></div>';
+  $('board').innerHTML=h;return}
+ list=LOUI.tab==='best'?louBest():louAll().sort(function(a,b){return a.age-b.age});
+ if(LOUI.tag)list=list.filter(function(p){return p.g===LOUI.tag});
+ pn=louPin();if(LOUI.tab==='all'&&pn&&(!LOUI.tag||LOUI.tag==='나눔'))list=list.filter(function(p){return p.id!==pn.id});
+ cap=LOUI.more*KB.LOU_PAGE;
+ h=louMine().filter(function(m){return m.p.nw}).map(function(m){return '<div class="loupin hot"><b>🔥 내 글이 베스트에 올랐습니다</b>'+esc(m.x)+'</div>'}).join('')+louPinHtml();
+ h+=list.slice(0,cap).map(louRow).join('');
+ if(!list.length)h+='<p class="small" style="margin:10px 2px">'+(LOUI.tab==='best'?'아직 베스트 글이 없습니다. 공감이 쌓이면 올라옵니다.':'이 말머리에는 아직 글이 없습니다.')+'</p>';
+ if(list.length>cap)h+='<button class="ghost" id="louMore" style="width:100%">더 보기 ('+(list.length-cap)+')</button>';
+ $('board').innerHTML=h;
+ /* 베스트 알림은 한 번 보이면 지움 */
+ try{if($('paneBoard')&&$('paneBoard').hidden===false&&$('v-lounge').classList.contains('on'))L.my.forEach(function(p){p.nw=0})}catch(e){}}
+function louView(id){var p=louFind(id),L=louS(),po,cm=[],j,n,h,kd='';if(!p)return;po=LOUC[p.g]||LOUC['식사'];
+ if(p.mine)p.cms.forEach(function(c){cm.push([LOUNICK[c[0]].replace('{d}',louDong(c[0])),tx(po[c[1]%po.length])])});
+ else{n=Math.min(p.cm,4);for(j=0;j<n;j++)cm.push([louNick(p.i*3+j+1),tx(po[(p.i+j)%po.length])])}
+ if(p.mine&&p.p.kd)KB.REP_KINDS.forEach(function(k){if(k[0]===p.p.kd)kd=k[1]});
+ h='<h3>['+p.g+'] '+(p.mine?'내 글':'글 보기')+'</h3><div class="loupic lous-'+(LOUSC.indexOf(p.im)>=0?p.im:'road')+'"></div><p class="loubig">'+esc(p.x)+'</p>'+
+  '<p class="small">'+esc(p.n)+' · '+louAgo(p.age)+' · 공감 '+p.lk+' · 댓글 '+p.cm+(p.fx?' · 불 1':'')+(p.mine?'':' · 견본')+'</p>';
+ if(p.mine&&p.p.sn)h+='<p class="small" style="color:var(--go)">제보 · '+esc(p.p.sn)+' · '+kd+' → 가게 리뷰 평판에 반영됐습니다</p>';
+ if(p.mine)h+=p.p.best?'<p class="small" style="color:var(--amber)">내 글이 🔥베스트에 올랐습니다</p>':'<p class="small">'+tx(['공감이 쌓이면 🔥베스트에 오릅니다. 반응은 시간이 지나며 붙습니다.','공감 쌓이면 🔥베스트 간다. 반응은 천천히 붙는다.'])+'</p>';
+ else h+='<div class="louact"><button data-loul="'+p.id+'"'+(L.lk[p.id]?' disabled':'')+'>공감 '+(L.lk[p.id]?'함':'')+'</button><button data-louf="'+p.id+'"'+(p.fx||louFireLeft()<=0?' disabled':'')+'>🔥 불 지피기 · '+(p.fx?'붙임':'이번 주 '+louFireLeft()+'번')+'</button></div><p class="small">'+tx(['불은 일주일에 '+KB.FIRE_WEEK+'번만, 돈으로는 살 수 없습니다.','불은 주 '+KB.FIRE_WEEK+'번. 돈으로 못 산다.'])+'</p>';
+ h+=cm.length?'<div class="loucm">'+cm.map(function(c){return '<p><b>'+esc(c[0])+'</b> '+esc(c[1])+'</p>'}).join('')+'</div>':'<p class="small">아직 댓글이 없습니다.</p>';
+ sheet(h,'info',{back:1})}
+function louLike(id){var L=louS();if(L.lk[id]){toast('이미 공감했습니다');return}L.lk[id]=1;save();louRender();louView(id)}
+function louFire(id){var L=louS(),p=louFind(id),was,now;if(!p||p.mine)return;if(L.fx[id]){toast('이미 불을 붙인 글입니다');return}
+ if(louFireLeft()<=0){toast(tx(['이번 주 불을 다 썼습니다. 다음 주에 다시 지필 수 있습니다','이번 주 불 끝. 다음 주에 또 피워라']));return}
+ was=louScore(p)>=KB.BEST_AT;L.fire.left--;L.fx[id]=1;now=louScore(louFind(id))>=KB.BEST_AT;save();
+ toast('불을 붙였습니다 · 이번 주 '+L.fire.left+'번 남음'+(now&&!was?' · 🔥베스트로 올라갔습니다':''));louRender();
+ try{if($('sheet').classList.contains('on'))louView(id)}catch(e){}}
+/* ---- 글쓰기 시트 ---- */
+function louWRead(){if(!LOUW)return;if($('louIn'))LOUW.x=$('louIn').value;if($('louStore'))LOUW.st=$('louStore').value}
+function louWOpen(){LOUW={g:LOUI.tag||'식사',im:'',x:'',st:'',kd:'',dn:0,ev:0,warn:'',auto:1};LOUW.im=louTagIm(LOUW.g);louWDraw()}
+function louWDraw(){var W=LOUW,pics=[],D=REG().d,h,i,sc=(S.today&&S.today.sc)||{},k,g;
+ pics.push([louTagIm(W.g),'기본 그림']);for(k in sc)if(LOUSC.indexOf(k)>=0&&k!==louTagIm(W.g)&&pics.length<4)pics.push([k,'오늘 · '+LOUSCN[k]]);
+ h='<h3>글쓰기</h3><p class="small">'+tx(['사진 한 장과 한 줄이면 됩니다. 제목은 없습니다.','사진 한 장에 한 줄. 제목 없다.'])+'</p><div class="louchips louw">'+LOUT.map(function(t){return '<button data-louwt="'+t[0]+'" class="'+(W.g===t[0]?'on':'')+'">'+t[0]+'</button>'}).join('')+'</div>';
+ if(W.g==='제보'){h+='<p class="small">가게를 고르고 종류를 고르세요. 가상 가게만 나옵니다. 제보는 [가게 리뷰] 평판에 붙습니다.</p><select id="louStore" aria-label="제보할 가게" style="width:100%"><option value="">가게 고르기</option>';
+  for(g=0;g<D.length;g++){h+='<optgroup label="'+D[g]+'">';for(i=g;i<STORES.length;i+=D.length)h+='<option value="'+i+'"'+(String(W.st)===String(i)?' selected':'')+'>'+esc(STORES[i][0])+'</option>';h+='</optgroup>'}
+  h+='</select><div class="louchips louw">'+KB.REP_KINDS.map(function(r){return '<button data-louwk="'+r[0]+'" class="'+(W.kd===r[0]?'on':'')+'">'+r[1]+'</button>'}).join('')+'</div>'}
+ h+='<div class="loupics">'+pics.map(function(q){return '<button data-louwi="'+q[0]+'" class="'+(W.im===q[0]?'on':'')+'"><span class="louth lous-'+q[0]+'"></span><small>'+q[1]+'</small></button>'}).join('')+'</div>'+
+  '<input type="text" id="louIn" maxlength="'+KB.LOU_LEN+'" value="'+esc(W.x)+'" placeholder="한 줄 ('+KB.LOU_LEN+'자까지)" aria-label="한 줄 글">'+
+  '<p class="small" id="louWarn" style="color:var(--stop);min-height:1.2em">'+esc(W.warn)+'</p>'+
+  '<button class="ghost" id="louDraft">오늘 있었던 일로 쓰기</button><button class="big" id="louSend">올리기</button>';
+ sheet(h,'info',{back:1})}
+function louWSend(){var W=LOUW,r;louWRead();r=louPost({g:W.g,x:W.x,im:W.im,st:W.st,kd:W.kd,ev:W.ev});
+ if(r.err){W.warn=r.err==='money'?'라운지 규칙: 수입 인증 금지 · 금액 대신 있었던 일을 적어 주세요':r.err==='rep'?'제보는 가게와 종류를 먼저 골라 주세요':'한 줄을 먼저 적어 주세요';louWDraw();return}
+ closeSheet();LOUW=null;LOUI.tab='all';LOUI.tag='';louRender();if(r.p.g==='제보'){renderRv();toast('올렸습니다 · 가게 리뷰 평판에 반영됐습니다')}else toast('라운지에 올렸습니다')}
+function louClick(b){var d=b.dataset||{},id=b.id,L,D;
+ if(d.loutab!==undefined){LOUI.tab=d.loutab;LOUI.more=1;louRender();return true}
+ if(d.loutag!==undefined){LOUI.tag=d.loutag;LOUI.more=1;louRender();return true}
+ if(d.louv!==undefined){louView(d.louv);return true}
+ if(d.loul!==undefined){louLike(d.loul);return true}
+ if(d.louf!==undefined){louFire(d.louf);return true}
+ if(d.louwt!==undefined){louWRead();if(LOUW){LOUW.g=d.louwt;if(LOUW.auto)LOUW.im=louTagIm(d.louwt);LOUW.warn='';louWDraw()}return true}
+ if(d.louwi!==undefined){louWRead();if(LOUW){LOUW.im=d.louwi;LOUW.auto=0;louWDraw()}return true}
+ if(d.louwk!==undefined){louWRead();if(LOUW){LOUW.kd=d.louwk;if(!LOUW.x&&LOUW.st!==''&&STORES[LOUW.st]){KB.REP_KINDS.forEach(function(r){if(r[0]===d.louwk)LOUW.x=(STORES[LOUW.st][0]+' '+r[1]).slice(0,KB.LOU_LEN)})}LOUW.warn='';louWDraw()}return true}
+ if(id==='louWrite'){louWOpen();return true}
+ if(id==='louMore'){LOUI.more++;louRender();return true}
+ if(id==='louSend'){if(LOUW)louWSend();return true}
+ if(id==='louDraft'){if(LOUW){louWRead();D=louDrafts();var q=D[LOUW.dn%D.length];LOUW.dn++;LOUW.g=q.g;LOUW.im=LOUSC.indexOf(q.im)>=0?q.im:louTagIm(q.g);LOUW.auto=0;LOUW.x=q.x.slice(0,KB.LOU_LEN);LOUW.ev=1;LOUW.warn='';if(q.kd)LOUW.kd=q.kd;louWDraw()}return true}
+ if(id==='retreat'){louRetreat(b);return true}
+ return false}
 var chatLog=[],chatTm=null;
 function addChat(n,t,c){chatLog.push([n,t,c]);if(chatLog.length>40)chatLog.shift();var el=$('chat');if(!el)return;
  el.innerHTML=chatLog.map(function(m){return m[2]==='sys'?'<div class="sys">'+m[1]+'</div>':'<div class="'+(m[2]||'')+'"><b>'+m[0]+'</b>'+m[1]+'</div>'}).join('');el.scrollTop=el.scrollHeight}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function renderLounge(){
- $('chanName').textContent=(S.region?REG().n:'전국')+' 채널 · 접속 '+(96+(S.day*7)%60)+'명 (예시)';
- if(!chatLog.length){addChat('','라운지에 들어왔습니다. 견본 대화가 흘러갑니다.','sys');for(var i=0;i<5;i++)addChat(pick(NICK),pick(LINES))}
- var my=(S.posts||[]).map(function(p){return [p[0],p[1],'나',0,0,1]});
- if($('diaryList'))$('diaryList').innerHTML=(S.diary||[]).map(function(d){return '<div class="dpost me"><small>나 · '+d[0]+'일 차 · '+d[2]+'건 · '+d[3]+'</small>'+esc(d[1])+'</div>'}).join('')+DSAMPLE.map(function(d){return '<div class="dpost"><small>'+d[0]+' · '+d[3]+' · 공감 '+d[2]+' (견본)</small>'+d[1]+'</div>'}).join('');
- $('board').innerHTML=celebHtml()+my.concat(BOARD).map(function(p){return '<div class="post"><span class="hd">['+p[0]+']</span>'+esc(p[1])+'<p>'+p[2]+(p[5]?' · 방금':' · 추천 '+p[3]+' · 댓글 '+p[4])+'</p></div>'}).join('');
-}
+  $('chanName').textContent=(S.region?REG().n:'전국')+' 채널 · 접속 '+(96+(S.day*7)%60)+'명 (예시)';
+  if(!chatLog.length){addChat('','라운지에 들어왔습니다. 견본 대화가 흘러갑니다.','sys');for(var i=0;i<5;i++)addChat(pick(NICK),pick(LINES))}
+  if($('diaryList'))$('diaryList').innerHTML=(S.diary||[]).map(function(d){return '<div class="dpost me"><small>나 · '+d[0]+'일 차 · '+d[2]+'건 · '+d[3]+'</small>'+esc(d[1])+'</div>'}).join('')+DSAMPLE.map(function(d){return '<div class="dpost"><small>'+d[0]+' · '+d[3]+' · 공감 '+d[2]+' (견본)</small>'+d[1]+'</div>'}).join('');
+  louRender();
+ }
 var VERD=['조리 상태 정확 · 추천','가끔 조리 대기가 길어짐','상습 구라조완 · 비추천'];
 function rvData(i){var st=STORES[i],D=REG().d,hab=(i+(S.seed||0))%5===0,my=S.rv&&S.rv[st[0]];
  return {i:i,name:st[0],dong:D[i%D.length],acc:S.clean[st[0]]?97:hab?52+(i*7)%14:86+(i*5)%12,wait:hab?12+(i%6):3+(i%5),kind:3+((i*3)%3)*(hab?0:1),n:18+(i*13)%140,
-  tags:(hab?['구라조완 제보 '+(4+i%9)+'건']:[]).concat(i%4===0?['기사 음료 챙겨 줌']:[],i%3===0?['화장실 개방']:[],i%5===2?['가게 앞 주차 가능']:[],i%7===3?['픽업 대기석 있음']:[]),my:my}}
+  tags:(hab?['구라조완 제보 '+(4+i%9)+'건']:[]).concat(i%4===0?['기사 음료 챙겨 줌']:[],i%3===0?['화장실 개방']:[],i%5===2?['가게 앞 주차 가능']:[],i%7===3?['픽업 대기석 있음']:[],louRepTags(st[0])),my:my}}
 function renderRv(){if(!S.region||!$('rvList'))return;var q=($('rvQ').value||'').trim(),out=[];
  for(var i=0;i<STORES.length;i++){var d=rvData(i);if(q&&d.name.indexOf(q)<0&&d.dong.indexOf(q)<0)continue;out.push(d)}
  out.sort(function(a,b){return a.acc-b.acc});
@@ -2694,7 +2972,7 @@ function msNext(i){var n=msGet().seg[i].n,t=msTiers(i),j;for(j=0;j<t.length;j++)
 function msTier(i,n){var t=msTiers(i),j,k=-1;for(j=0;j<t.length;j++)if(n>=t[j][0])k=j;return k}
 /* 막판: 이번 콜을 마치면 다음 단계에 닿고, 구간이 얼마 안 남았을 때 */
 function msLast(){var i=msNow();if(i<0||!appOn('dal'))return -1;var m=msGet(),n=m.seg[i].n,t=msTiers(i),j;if(msSeg(i)[1]-S.clock>KB.MS_LAST_MIN)return -1;for(j=0;j<t.length;j++)if(t[j][0]===n+1)return i;return -1}
-function msCrowdTxt(){if(msLast()<0)return '';var n=ri(13,22);return '<br><span class="small" style="color:var(--amber)">'+tx(['미션 막판이라 주변 기사들이 한꺼번에 나왔습니다 · 근처 기사 '+n+'명','다들 마지막 한 건을 노린다. 한 콜에 기사들이 우르르 몰려 나왔다 · 근처 기사 '+n+'명'])+'</span>'}
+function msCrowdTxt(){if(msLast()<0)return '';louFlag('ms');var n=ri(13,22);return '<br><span class="small" style="color:var(--amber)">'+tx(['미션 막판이라 주변 기사들이 한꺼번에 나왔습니다 · 근처 기사 '+n+'명','다들 마지막 한 건을 노린다. 한 콜에 기사들이 우르르 몰려 나왔다 · 근처 기사 '+n+'명'])+'</span>'}
 function msPay(a){S.cash+=a;S.today.bonus+=a;S.today.gross+=a;S.stat.gross+=a}
 function msChip(){var el=$('msChip');if(!el)return;var m=S.ms,on=m&&m.day===S.day&&(S.phase==='idle'||S.phase==='offer'||S.phase==='run'),best=null,i,L,nx,s;
  if(on){i=appOn('dal')?msNow():-1;if(i>=0){s=m.seg[i];nx=msNext(i);L=msSeg(i)[1]-S.clock;best=[L,MSN[i]+' 미션 '+(nx?s.n+'/'+nx[0]+'건':s.n+'건 · 최고 단계')+' · '+L+'분 남음',msLast()===i]}
@@ -3061,7 +3339,7 @@ function ready(){
 }
 /* v0.65: 비·눈 오는 콜사 벌서기 */
 function punOn(){return S.market==='콜사'&&S.wx!=='맑음'&&!isCar()}/* 차 안에 앉아 기다리는 자동차는 벌서지 않음 */
-function punTxt(){if(!punOn())return '';var n=Math.min(KB.PUNISH_MIN,S.punW||0);return '<br><span class="small" style="color:var(--amber)">'+tx(['벌서는 중 · '+n+'/'+KB.PUNISH_MIN+'분. 비·눈 오는 콜사입니다. 오래 버티면 기상할증 콜이 붙을 수도 있습니다. 피로가 더 쌓입니다.','벌서는 중 · '+n+'/'+KB.PUNISH_MIN+'분. 비에 콜사에 서 있는다. 버티면 할증 콜 하나쯤은 던져 준다. 몸만 먼저 지친다.'])+'</span>'}
+function punTxt(){if(!punOn())return '';louFlag('pun');var n=Math.min(KB.PUNISH_MIN,S.punW||0);return '<br><span class="small" style="color:var(--amber)">'+tx(['벌서는 중 · '+n+'/'+KB.PUNISH_MIN+'분. 비·눈 오는 콜사입니다. 오래 버티면 기상할증 콜이 붙을 수도 있습니다. 피로가 더 쌓입니다.','벌서는 중 · '+n+'/'+KB.PUNISH_MIN+'분. 비에 콜사에 서 있는다. 버티면 할증 콜 하나쯤은 던져 준다. 몸만 먼저 지친다.'])+'</span>'}
 /* v0.65: 주간 운행 시간 경고. 하루를 쉬면 풀립니다 */
 function weekHrs(){return Math.round((S.week.min||0)*KB.WEEK_SCALE/6)/10}
 function overWarn(){
@@ -3075,9 +3353,9 @@ function idle(){
  S.phase='idle';cur=null;mapIdle();
  if(msIdleHook()){hud();return}
  if(S.surge&&S.clock>=S.surge&&S.clock<S.surge+(S.surgeLen||40)&&!S.surgeSaid){S.surgeSaid=true;toast('단가 폭등. 지금 건당 8,000원까지 올라갑니다')}
- $('card').innerHTML=lastRc+(S.away&&S.tp>0?'<button class="opt" id="tpBtn" style="width:100%;margin-bottom:8px"><b>순간이동으로 내 동네 복귀</b><span>유배지에서 빈차로 나오지 않습니다 · 남은 '+S.tp+'장</span></button>':'')+'<div class="wait">주변 주문을 찾는 중…'+'<br><span class="small">'+heatTxt()+'</span>'+zoneTxt()+'<br><span class="small">'+gradeLines(true)+'</span>'+msCrowdTxt()+punTxt()+(S.rival?'<br><span class="small">콜배 · '+S.rival.n+' '+rivalNow()+'건 vs 나 '+S.today.cnt+'건</span>':'')+(quality()>0?'<br><span class="small" style="color:var(--go)">콜 수질 좋음 · 잘 타는 라이더로 인식되어 콜이 빨리 들어옵니다</span>':quality()<0?'<br><span class="small" style="color:var(--stop)">콜 수질 나쁨 · 목표 시간을 자주 넘겨 콜이 늦게 들어옵니다</span>':'')+(S.noRej===true?'<br><span class="small">노거절 프로모션 진행 중</span>':'')+(isPlus()?'<br><span class="small" style="color:'+(brRate()>KB.PLUS_DAY_REJ?'var(--stop)':'var(--mute)')+'">플러스 · 거절·배취 '+(S.br.rej+S.br.can)+'/'+S.br.off+'건 ('+Math.round(brRate()*100)+'%, 한도 '+Math.round(KB.PLUS_DAY_REJ*100)+'%)'+(S.prio<0?' · 우선순위 내려감':'')+'</span>':S.clock<21*60?'<br><span class="small">일반 · 저녁 피크에는 플러스 기사에게 먼저 배차됩니다</span>':'')+(S.grit?'<br><span class="small" style="color:var(--go)">버티는 중 · 좋은 일 확률 2배 · 마감까지 가면 +'+won(GRIT_BONUS)+'</span>':'')+'</div>'+vocabBtn()+'<div class="btns" style="grid-template-columns:1fr 1fr"><button class="ghost" id="rest">30분 휴식</button><button class="ghost" id="quit">오프라인 전환 (시마이)</button></div>';
+ $('card').innerHTML=lastRc+(S.away&&S.tp>0?'<button class="opt" id="tpBtn" style="width:100%;margin-bottom:8px"><b>순간이동으로 내 동네 복귀</b><span>유배지에서 빈차로 나오지 않습니다 · 남은 '+S.tp+'장</span></button>':'')+'<div class="wait">주변 주문을 찾는 중…'+'<br><span class="small">'+heatTxt()+'</span>'+zoneTxt()+louHzTxt()+'<br><span class="small">'+gradeLines(true)+'</span>'+msCrowdTxt()+punTxt()+(S.rival?'<br><span class="small">콜배 · '+S.rival.n+' '+rivalNow()+'건 vs 나 '+S.today.cnt+'건</span>':'')+(quality()>0?'<br><span class="small" style="color:var(--go)">콜 수질 좋음 · 잘 타는 라이더로 인식되어 콜이 빨리 들어옵니다</span>':quality()<0?'<br><span class="small" style="color:var(--stop)">콜 수질 나쁨 · 목표 시간을 자주 넘겨 콜이 늦게 들어옵니다</span>':'')+(S.noRej===true?'<br><span class="small">노거절 프로모션 진행 중</span>':'')+(isPlus()?'<br><span class="small" style="color:'+(brRate()>KB.PLUS_DAY_REJ?'var(--stop)':'var(--mute)')+'">플러스 · 거절·배취 '+(S.br.rej+S.br.can)+'/'+S.br.off+'건 ('+Math.round(brRate()*100)+'%, 한도 '+Math.round(KB.PLUS_DAY_REJ*100)+'%)'+(S.prio<0?' · 우선순위 내려감':'')+'</span>':S.clock<21*60?'<br><span class="small">일반 · 저녁 피크에는 플러스 기사에게 먼저 배차됩니다</span>':'')+(S.grit?'<br><span class="small" style="color:var(--go)">버티는 중 · 좋은 일 확률 2배 · 마감까지 가면 +'+won(GRIT_BONUS)+'</span>':'')+'</div>'+vocabBtn()+'<div class="btns" style="grid-template-columns:1fr 1fr"><button class="ghost" id="rest">30분 휴식</button><button class="ghost" id="quit">오프라인 전환 (시마이)</button></div>';
  hud();
- var back=!doja()&&S.lastBack&&S.market!=='콜사'&&Math.random()<KB.BACK_P,np=back?pfOf('dal'):pickPf(), w=back?0:R(1,4)*zoneW()*(S.market==='콜사'?2.4:S.market==='폭주'?.5:1)*(S.wx==='비'?.7:1)*(quality()>0?.6:quality()<0?1.4:1)*(isPlus()?(S.prio<0?1.5:S.prio>0?KB.SET_FAST:.8):(S.clock<21*60?1.5:1))*(doja()&&S.bike.slow?S.bike.slow:1)*gradeMul(np.id)*(accRate(np.id)<KB.ACC_WARN?KB.ACC_SLOW:1)*(msLast()>=0?1+(KB.MS_CROWD-1)*(KB.CROWD_BY[gradeIdx('dal')]||1):1)*(appsOnN()>=2?KB.MULTI_WAIT:1)*(isCar()&&(S.wx!=='맑음'||S.clock>=23*60)?KB.CAR_RAIN_WAIT:1);/* 자동차: 비·눈·새벽엔 콜이 빨리 옴 */
+ var back=!doja()&&S.lastBack&&S.market!=='콜사'&&Math.random()<KB.BACK_P,np=back?pfOf('dal'):pickPf(), w=back?0:R(1,4)*zoneW()*(S.market==='콜사'?2.4:S.market==='폭주'?.5:1)*(S.wx==='비'?.7:1)*(quality()>0?.6:quality()<0?1.4:1)*(isPlus()?(S.prio<0?1.5:S.prio>0?KB.SET_FAST:.8):(S.clock<21*60?1.5:1))*(doja()&&S.bike.slow?S.bike.slow:1)*gradeMul(np.id)*(accRate(np.id)<KB.ACC_WARN?KB.ACC_SLOW:1)*(msLast()>=0?1+(KB.MS_CROWD-1)*(KB.CROWD_BY[gradeIdx('dal')]||1):1)*(appsOnN()>=2?KB.MULTI_WAIT:1)*(isCar()&&(S.wx!=='맑음'||S.clock>=23*60)?KB.CAR_RAIN_WAIT:1)*(louHzHere()?KB.HONEY_WAIT:1);/* 라운지 꿀통 구역 보정 */ /* 자동차: 비·눈·새벽엔 콜이 빨리 옴 */
  S.lastBack=false;NPF=np;offBack=back;
  tm=setTimeout(function(){S.clock+=Math.round(w);S.sinceRest+=Math.round(w);if(vocabTick(w))return;if(punOn()){S.punW=(S.punW||0)+Math.round(w);S.sinceRest+=Math.round(w*KB.PUNISH_TIRE);if(S.punW>=KB.PUNISH_MIN&&!S.punHit){S.punHit=1;toast('오래 버텼습니다 · 다음 콜에 기상할증이 붙을 수도 있습니다')}}if(back)toast('뒷콜 배차');offer()},back?500:R(700,1500));
 }
@@ -4843,7 +5121,7 @@ function drawStory(){
  if(mood==='ko'&&bg!=='road'&&bg!=='phone'){var a3=f%4;[[12,60],[21,56],[30,60],[21,64]].forEach(function(q,qi){if(qi!==a3){r(q[0],q[1]+1,3,1,'#ffd23f');r(q[0]+1,q[1],1,3,'#ffd23f')}});r(17,73,8,2,'#fff');r(20,70,2,8,'#fff')}
  if(mood==='win'&&bg!=='road'&&bg!=='phone'&&!rdOn){r(34,74,7,14,'#3e6ad6');r(34,68,7,7,'#f0c9a0')}
 }
-function story(sc,html){stSc=sc;stF=0;$('stBody').innerHTML=html;$('stBody').className='stbody'+($('stBody').querySelectorAll&&$('stBody').querySelectorAll('.opt').length>3?' many':'');$('story').classList.add('on');drawStory();clearInterval(stTm);
+function story(sc,html){stSc=sc;if(sc&&sc[0]&&S.today&&LOUSC.indexOf(sc[0])>=0){S.today.sc=S.today.sc||{};S.today.sc[sc[0]]=1}/* 오늘 본 장면(라운지 사진 후보, 키만 저장) */stF=0;$('stBody').innerHTML=html;$('stBody').className='stbody'+($('stBody').querySelectorAll&&$('stBody').querySelectorAll('.opt').length>3?' many':'');$('story').classList.add('on');drawStory();clearInterval(stTm);
  if(!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))stTm=setInterval(function(){stF++;drawStory()},300)}
 function closeStory(){clearInterval(stTm);stSc=null;$('story').classList.remove('on')}
 var evCb=null;
@@ -5227,7 +5505,7 @@ function endShift(){
  var gb=0;if(S.grit&&S.clock>=SHIFT_END){gb=GRIT_BONUS;S.cash+=gb;t.gross+=gb;S.stat.gross+=gb}
  var ins=S.seized?0:insNow();S.cash-=LIVING+ins;hud();
  if(t.cnt>0){S.stat.work=(S.stat.work||0)+1;if(S.stat.work%7===0)starGrant(5,'7일 출근')}
- addChat('나','시마이. 오늘 '+t.cnt+'건, '+won(t.gross),'me');
+ addChat('나','시마이. 오늘 '+t.cnt+'건','me');/* 수입 인증 금지 — 금액은 안 올림 */
  var gk=[];['dal','quick'].forEach(function(a){var gi=gradeIdx(a);if(appOn(a)&&gi>=KB.GRADE_KEEP_IDX&&accRate(a)<KB.GRADE_KEEP_BY[gi]){gpAdd(a,-KB.GRADE_DROP);gk.push(a)}});/* 앱별 유지 조건 */
  var mixTxt=mixSay();
  var nwP=proudCheck();
@@ -5236,10 +5514,10 @@ function endShift(){
  (S.grit?'<div><span>끝까지 버틴 보너스</span><span>'+(gb?'+'+won(gb):'마감 전 퇴근')+'</span></div>':'')+
  (S.noRej?'<div><span>노거절 프로모션</span><span>'+(nr?'+'+won(nr):'실패')+'</span></div>':'')+
  '<div><span>'+accLine().replace(/ (\d+%|-) · /,'</span><span>$1 · ')+'</span></div>'+msDayRow()+appRows()+gk.map(function(a){return '<div><span style="color:var(--stop)">'+pfOf(a).n+' 수락률이 낮아 등급 점수가 깎였습니다</span><span style="color:var(--stop)">-'+KB.GRADE_DROP+'점</span></div>'}).join('')+'<div><span>시간당 매출</span><span>'+won(t.gross/hrs)+'</span></div><div><span>유류비</span><span>-'+won(t.fuel)+'</span></div><div><span>유상운송 보험료</span><span>-'+won(ins)+'</span></div><div><span>생활비 (밥값·월세)</span><span>-'+won(LIVING)+'</span></div>'+
- '<div class="sum"><span>리스료 내기 전 남긴 돈</span><span>'+won(t.gross-t.fuel-ins-LIVING)+'</span></div></div><label class="small" for="diaryIn" style="display:block;margin-top:12px">오늘의 일기 · 쓰면 라운지 “오늘의 글”에 올라갑니다 (안 써도 됩니다)</label><textarea class="diary" id="diaryIn" maxlength="200" placeholder="오늘 어땠나요? 한 줄이면 됩니다"></textarea><div class="chips">'+DCHIP.map(function(x,i){return '<button data-dq="'+i+'">'+x+'</button>'}).join('')+'</div><button class="big" id="next" style="margin-top:10px">하루 마감</button>','coin',{full:1});
+ '<div class="sum"><span>리스료 내기 전 남긴 돈</span><span>'+won(t.gross-t.fuel-ins-LIVING)+'</span></div></div><label class="small" for="diaryIn" style="display:block;margin-top:12px">오늘의 일기 · 쓰면 라운지 “오늘의 글”에 올라갑니다 (안 써도 됩니다)</label><textarea class="diary" id="diaryIn" maxlength="200" placeholder="오늘 어땠나요? 한 줄이면 됩니다"></textarea><div class="chips">'+DCHIP.map(function(x,i){return '<button data-dq="'+i+'">'+x+'</button>'}).join('')+'</div><button class="ghost" id="retreat" style="width:100%;margin-top:10px">'+(t.rpt?'퇴각 보고를 올렸습니다':'퇴각 보고 올리기 · 라운지')+'</button><button class="big" id="next" style="margin-top:10px">하루 마감</button>','coin',{full:1});
 }
 function nextDay(){
- var msg='', title='새 아침', before=S.prevHave===undefined?50000:S.prevHave;
+ louSync();var msg='', title='새 아침', before=S.prevHave===undefined?50000:S.prevHave;
  if(!S.own){
   if(S.seized){
    if(S.cash>=S.debt){S.cash-=S.debt;msg='미납금 '+won(S.debt)+'을 갚고 오토바이를 되찾았습니다.';S.debt=0;S.seized=false;S.overdue=0;title='오토바이 회수'}
@@ -5365,9 +5643,6 @@ function celeb(kind,lbl){
  '<p class="small" style="border-left:2px solid var(--line);padding-left:8px">'+esc(nk)+' · '+kt('“축하드립니다. 꼭 잘 되실 거예요.”','“꼭 잘 돼라. 부럽다 형.”')+'</p>'+
  nw.map(function(x){return '<p class="small" style="color:var(--amber)">뿌듯함 수첩에 한 줄 · '+x+'</p>'}).join('')+
  '<p class="small" style="color:var(--amber)">'+kt('라운지에 “탈딸 축하” 글이 올라갔습니다. 훈장 대신 별 '+(side?5:10)+'개를 받았습니다.','라운지에 “탈딸 축하” 글 올라갔다. 훈장 대신 별 '+(side?5:10)+'개 받았다.')+'</p><button class="big" id="celOk" data-k="'+kind+'">'+(side?'내일부터 저녁에만 탄다':'고맙습니다')+'</button>')}
-function celebHtml(){
- var L=S.celeb||[],C=[['새벽반장',['정말 축하드립니다. 꼭 잘 되실 거예요.','꼭 잘 돼라. 진짜로.']],['빗길조심',['앞날을 응원합니다.','부럽다 형. 나도 따라간다.']],['콜사생존자',['고생 많으셨습니다.','고생했다. 이제 비 안 맞아도 되네.']],['쿼터꿈나무',['덕분에 저도 힘이 납니다.','탈딸 축하합니다. 나도 단어장 편다.']]];
- return L.map(function(x){var j=esc(x.j||'');return '<div class="post" style="border-left:3px solid var(--amber)"><span class="hd">[탈딸 축하]</span>'+kt('나 '+(x.k==='side'?'부업 전환했습니다. 낮에는 '+j+', 저녁에만 탑니다.':j+' 합격했습니다.'),'나 '+(x.k==='side'?'부업 전환했다. 낮엔 '+j+', 저녁엔 조금만 탄다.':j+' 붙었다. 탈딸이다.'))+'<p>나 · '+x.d+'일 차 · 상단 고정</p>'+C.map(function(c){return '<p class="small" style="margin-top:4px"><b>'+c[0]+'</b> '+tx(c[1])+'</p>'}).join('')+'</div>'}).join('')}
 /* 배달 접기: 묻기 → 마지막 배달 → 결산 → 운영진 편지 */
 function endAskSheet(pend){
  if(pend)S.pendNext=1;
@@ -5417,6 +5692,7 @@ document.addEventListener('click',function(ev){
  if(b.dataset.gsel){GAR.sel=b.dataset.gsel;sfx('tick');renderGarage();return}
  if(b.dataset.me){sfx('tick');setFem(b.dataset.me==='f',true);return}
  if(b.id==='femBtn'){sfx('tick');setFem(!S.fem);return}
+ if(louClick(b))return;
  if(b.dataset.dq!==undefined){var di=$('diaryIn');if(di){di.value=(di.value?di.value+' ':'')+DCHIP[+b.dataset.dq]}return}
  if(b.dataset.fork!==undefined){if(forkCb)forkCb(+b.dataset.fork);return}
  if(b.dataset.cwhy!==undefined){var cw=b.dataset.cwhy;if(b.dataset.lock){toast(cw==='cook'?'아직 가게에서 기다린 시간이 짧습니다':'이번 콜에는 부딪히거나 넘어진 일이 없었습니다');return}closeSheet();var cwf=cwCb;cwCb=null;if(cwf)cwf(cw==='no'?null:cw);return}
@@ -5443,9 +5719,8 @@ document.addEventListener('click',function(ev){
   if(g.moto&&noLease()){toast('오토바이 전용입니다');return}
   if(S.cash>=g.price&&!S.gear[g.id]){S.cash-=g.price;S.gear[g.id]=true;if(g.helm)S.helm=g.id;else if(g.slot&&g.slot!=='phone')S.wear[g.slot]=g.id;if(g.id==='exG')delete S.gear.exF;toast(g.name+' 구매');renderAll();save()}return}
  switch(b.id){
-  case 'segChat':case 'segBoard':case 'segRv':case 'segBr':case 'segDex':['Chat','Board','Rv','Br','Dex'].forEach(function(n){var sb=$('seg'+n),pn=$('pane'+n);if(!sb||!pn)return;var on=b.id==='seg'+n;sb.classList.toggle('on',on);pn.hidden=!on});renderRv();renderBr();renderDex();break;
+  case 'segChat':case 'segBoard':case 'segRv':case 'segBr':case 'segDex':['Chat','Board','Rv','Br','Dex'].forEach(function(n){var sb=$('seg'+n),pn=$('pane'+n);if(!sb||!pn)return;var on=b.id==='seg'+n;sb.classList.toggle('on',on);pn.hidden=!on});renderRv();renderBr();renderDex();if(b.id==='segBoard')louRender();break;
   case 'chatSend':var ct=$('chatIn').value.trim();if(ct){addChat('나',esc(ct),'me');$('chatIn').value=''}break;
-  case 'postSend':var pt=$('postIn').value.trim();if(pt){S.posts=S.posts||[];S.posts.unshift([$('postTag').value,pt]);if(S.posts.length>20)S.posts.pop();$('postIn').value='';renderLounge();save()}break;
   case 'drvBtn':if(typeof THREE==='undefined'||D3===false){toast('이 기기에서는 3D 주행을 쓸 수 없습니다');break}DRIVE=!DRIVE;try{localStorage.setItem('calljabara-drive',DRIVE?'1':'0')}catch(e){}if(S.phase==='ready')ready();break;
   case 'fbBtn':if(CONFIG.feedback)window.open(CONFIG.feedback+(CONFIG.feedback.indexOf('?')<0?'?':'&')+'v='+CONFIG.version+'&day='+S.day,'_blank');break;
   case 'updBtn':try{if(!navigator.serviceWorker||!navigator.serviceWorker.getRegistration){toast('앱으로 설치한 뒤에 쓸 수 있습니다');break}
@@ -5871,8 +6146,8 @@ try{window.CJT={season:season,realWx:realWx,applyReal:applyReal,wxFromCode:wxFro
   else if(title==='flat')e=EV.flat;
   else{L=dexEvents().filter(function(x){return x.t===title});e=L[0]}
   if(!e)return false;c.ev=e;showEvent(c,function(){});return true}
-,tireAt:tireAt,wearFix:wearFix,wearing:wearing,fallMin:fallMin,mkCode:mkCode,readCode:readCode,applyCode:applyCode,pedHit:pedHit,pedHitEv:pedHitEv,pedPolice:pedPolice,swCheck:swCheck,getPend:function(){return PEND},fixDef:fixDef,fixLoaded:fixLoaded,setS:function(x){S=x},d3init:d3init,getD3:function(){return D3},funAsk:funAsk,showEvent:showEvent,getCur:function(){return cur},setCur:function(c){cur=c},runOp:runOp,memSet:memSet,mgPick:mgPick,heatAdd:heatAdd,yachaCost:yachaCost,miniAsk:miniAsk,mgFinish:mgFinish,renderDex:renderDex,pickEv:pickEv,genCall:genCall,nextDay:nextDay,memCall:memCall,EV:EV,dexSlots:dexSlots,dexEvents:dexEvents,getMGQ:function(){return MGQ},setMGQ:function(q){MGQ=q},evRes:evRes,pickFork:pickFork,FORKS:FORKS,forkVar:forkVar,eventVar:eventVar,deepSub:deepSub,vehAct:vehAct,nextGoal:nextGoal,stageN:stageN,fixLoaded:fixLoaded,idle:idle,hud:hud,msGet:msGet,msResolve:msResolve,msLast:msLast,renderAll:renderAll}}catch(e){}
-var CONFIG={version:'0.68.0',feedback:'',build:'2026-12-16'};
+,tireAt:tireAt,wearFix:wearFix,wearing:wearing,fallMin:fallMin,mkCode:mkCode,readCode:readCode,applyCode:applyCode,pedHit:pedHit,pedHitEv:pedHitEv,pedPolice:pedPolice,swCheck:swCheck,getPend:function(){return PEND},louPost:louPost,louS:louS,louSync:louSync,louFame:louFame,louDrafts:louDrafts,louMoney:louMoney,louAll:louAll,louBest:louBest,louScore:louScore,louSamples:louSamples,louHzZone:louZoneForTest,fixDef:fixDef,fixLoaded:fixLoaded,setS:function(x){S=x},d3init:d3init,getD3:function(){return D3},funAsk:funAsk,showEvent:showEvent,getCur:function(){return cur},setCur:function(c){cur=c},runOp:runOp,memSet:memSet,mgPick:mgPick,heatAdd:heatAdd,yachaCost:yachaCost,miniAsk:miniAsk,mgFinish:mgFinish,renderDex:renderDex,pickEv:pickEv,genCall:genCall,nextDay:nextDay,memCall:memCall,EV:EV,dexSlots:dexSlots,dexEvents:dexEvents,getMGQ:function(){return MGQ},setMGQ:function(q){MGQ=q},evRes:evRes,pickFork:pickFork,FORKS:FORKS,forkVar:forkVar,eventVar:eventVar,deepSub:deepSub,vehAct:vehAct,nextGoal:nextGoal,stageN:stageN,fixLoaded:fixLoaded,idle:idle,hud:hud,msGet:msGet,msResolve:msResolve,msLast:msLast,renderAll:renderAll}}catch(e){}
+var CONFIG={version:'0.69.0',feedback:'',build:'2026-12-16'};
 function hotLabel(){try{setTgl('hotBtn','말투',HOT?'현장 말투 그대로':'순하게 다듬은 말투',HOT,'매운맛','순한맛')}catch(e){}}hotLabel();
 try{$('inVer').textContent='v'+CONFIG.version.replace(/\.0$/,'')+' · 체험판'}catch(e){}
 try{$('verTxt').textContent='v'+CONFIG.version+' · '+CONFIG.build;if(CONFIG.feedback)$('fbBtn').hidden=false}catch(e){}
