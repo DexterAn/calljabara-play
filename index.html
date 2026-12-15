@@ -364,6 +364,10 @@ button.no{padding:10px 8px;font-size:14px;border-radius:14px}
 .stat3 .small{display:block;font-size:11.5px}
 .stat3 b{display:block;font:400 17px/1.25 var(--disp)}
 .stat3 .gd b{color:var(--gold);text-shadow:0 2px 0 rgba(0,0,0,.45)}.stat3 .gd .si{color:var(--gold)}
+.mchip{position:absolute;left:12px;bottom:8px;z-index:3;max-width:calc(100% - 24px);padding:4px 11px;border-radius:99px;font-size:12px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(18,21,27,.88);border:2px solid rgba(255,176,32,.6);color:#ffc93c;pointer-events:none}
+#app.driving .mchip{display:none}
+.mchip[hidden]{display:none}
+.mchip.hot{border-color:#ff5d6c;color:#ff8a82}
 #app.light .stat3 .gd b{color:#8a4b00;text-shadow:none}
 </style>
 <section class="view on" id="v-call">
@@ -375,6 +379,7 @@ button.no{padding:10px 8px;font-size:14px;border-radius:14px}
       <button class="h3b" id="h3bag" type="button" aria-label="내 가방"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 28V13a8 8 0 0 1 16 0v15zM12.5 7.5V6a3.5 3.5 0 0 1 7 0v1.5M12 18h8v5h-8z"/></svg>내 가방</button>
       <button class="h3b" id="h3shop" type="button" aria-label="아이템샵"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 11h20l-1.6 16H7.6zM11 11V9a5 5 0 0 1 10 0v2M12 16.5a4 4 0 0 0 8 0"/></svg>아이템샵</button></div>
     <div class="wx" id="mWx">초록 차양은 가게 · 빨간 문은 배달지</div>
+    <div class="mchip" id="msChip" hidden aria-live="polite"></div>
   </div>
   <div class="stage">
     <div id="card"><div class="wait">리스 계약을 고르면 첫 출근이 시작됩니다.</div></div>
@@ -397,6 +402,9 @@ button.no{padding:10px 8px;font-size:14px;border-radius:14px}
 <section class="view" id="v-pay">
   <h2>정산</h2>
   <div class="rows" id="payToday"></div>
+  <div class="gap"></div>
+  <h2>오늘 미션</h2>
+  <div class="rows" id="payMs"></div>
   <div class="gap"></div>
   <h2>주간 미션</h2>
   <div class="rows" id="payWeek"></div>
@@ -1805,7 +1813,29 @@ var KB={
  STRICT_N:2,        /* 그중 이만큼 빠지면 지사 전화 */
  GRADE_KEEP_ACC:.8, /* 기사 주장 · 확인 필요 — 등급 유지 수락률 */
  GRADE_DROP:120,    /* 유지 못 하고 하루를 마칠 때 깎는 등급 점수 */
- GRADE_KEEP_IDX:2   /* 유지 조건이 붙는 등급(블루=2) 이상 */
+ GRADE_KEEP_IDX:2,  /* 유지 조건이 붙는 등급(블루=2) 이상 */
+ /* ---- (2) 피크 미션 · 퀵잇 부스터 · 깜미 · 플러스 세트 (v0.64.0) ---- */
+ MS_DINNER:[18*60,21*60],       /* 대표님 답 12/15 — 달려요 저녁 피크 미션 구간 */
+ MS_LATE:[21*60+30,24*60],      /* 대표님 답 12/15 — 달려요 야식 피크 미션 구간 */
+ MS_TIERS:[[2,2000],[4,5000],[6,9000]], /* 게임 속도(하루 10~14콜)에 맞춰 줄인 값. 실제 기사 글은 4·7·10건 수준 · 확인 필요 — [달려요 완료 건수, 그 단계까지 받는 총 금액]. 임시값 */
+ MS_TIERS_LATE:[[2,1500],[4,4000]],       /* 게임 속도에 맞춘 값 · 확인 필요 — 야식 구간. 임시값 */
+ MS_ACC:.7,         /* 기사 주장 · 확인 필요 — 구간이 끝날 때 수락률이 이 이상이어야 보너스가 나감 */
+ MS_LAST_MIN:20,    /* 막판: 다음 단계까지 1건 남고 구간이 이만큼(분) 이하로 남았을 때 */
+ MS_CROWD:1.4,      /* 기사 주장 · 확인 필요 — 막판에 콜 대기 시간 배수(기사들이 몰려서 콜이 준다) */
+ MS_RUSH_RISK:1.8,  /* 막판 '서두른다' 선택 시 이번 배달 사고 확률 배수 */
+ MS_RUSH_MINS:2,    /* '서두른다'로 줄어드는 시간(분) */
+ MS_RUSH_FALL:.05,  /* 임시값 — 3D가 아닐 때 서두르다 넘어질 기본 확률(×MS_RUSH_RISK×탈것 위험) */
+ BOOST:[1000,1500], /* 대표님 답 12/15 — 퀵잇 피크 부스터 단가(무작위, 100원 단위) */
+ BOOST_P:.4,        /* 임시값 — 피크 구간 퀵잇 콜에 부스터가 붙는 확률. 수입 균형 때문에 둠 */
+ KM_P:.6,           /* 대표님 답 12/15 — 비·눈 오는 날 깜미(깜짝 미션)가 뿌려질 확률(하루 한 번) */
+ KM_MIN:60,         /* 대표님 답 12/15 — 깜미 제한 시간(분) */
+ KM_N:3,            /* 대표님 답 12/15 — 깜미 목표 달려요 콜 수 */
+ KM_BONUS:5000,     /* 대표님 답 12/15 — 깜미 보너스 */
+ KM_AT:[18*60+30,22*60+30], /* 임시값 — 깜미 알림이 오는 시각 범위 */
+ SET:[[18*60,20*60,5,'저녁'],[20*60,22*60,4,'야간'],[22*60,24*60,3,'마감']], /* 대표님 답 12/15 — 플러스 지사 세트 [시작,끝,목표 건수,이름] */
+ SET_FEW:2,         /* 일반 지사는 목표에서 이만큼 이상 모자라면 지사 전화 (빡빡한 지사는 1건만 모자라도) */
+ SET_FAST:.6,       /* 세트를 채운 다음 구간의 우선배차 — 콜 대기 배수 (낮을수록 빠름) */
+ SET_SLOW_MIN:5     /* 지사 전화에서 이해는 받았지만 숫자는 그대로일 때 통화 시간(분) */
 };
 var BIKES=[
  {id:'cub',tier:'C',v:22,ac:6.3,br:12,cn:12,name:'VG100 상용 (C급 · 구형)',fee:18000,speed:1.2,d:'C급 생계형 실속파. 가장 싼 리스, 하루 18,000원. 느리고 오르막에서 힘이 달리고 편의장비도 없습니다. 개밥그릇 소리를 듣는 차'},
@@ -1832,7 +1862,8 @@ var LIC=120000, RIDES=[
  {name:'T맥 560 (D급)',v:38,ac:27,br:32,cn:9.5,price:2200000,lic:1,speed:.8,fuel:2.2,tire:90,st:9,ins:8000,tier:'D',size:'XL',risk:1.6,col:'#14161c',d:'배달하기엔 아까운 급. 성능은 압도적이지만 차값·기름값·보험료(하루 +8,000원)가 큽니다. 사고 확률 1.6배, 차체가 커서 골목은 못 들어가고 빌라 앞에서는 한참 걸어야 합니다'},
  {name:'하야부시 1300 (D급)',v:46,ac:46,br:42,cn:7,price:3200000,lic:1,speed:.86,fuel:2.8,tire:120,st:13,ins:14000,tier:'D',size:'XL',risk:2.0,col:'#1b4fd6',d:'배달하기엔 아까운 급의 끝판왕. 가장 빠르지만 기름값 2.8배, 보험료 하루 +14,000원. 사고 확률 2배, 골목은 못 들어가고 배달 효율은 떨어집니다'}];
 function big(){return !doja()&&S.own&&(RIDE().size==='L'||RIDE().size==='XL')}
-function risk(){var k=(wearing('crocs')&&S.wx!=='맑음')?1.3:1;if(doja()||!S.own)return k;var r=RIDE().risk||1;if(r>1&&S.wx!=='맑음')r=1+(r-1)*1.5;return r*k}
+function risk(){return riskB()*(cur&&cur.rush?KB.MS_RUSH_RISK:1)}
+function riskB(){var k=(wearing('crocs')&&S.wx!=='맑음')?1.3:1;if(doja()||!S.own)return k;var r=RIDE().risk||1;if(r>1&&S.wx!=='맑음')r=1+(r-1)*1.5;return r*k}
 function RIDE(){return RIDES[S.ride||0]}
 /* ---------- 속도(docs/SPEED.md · 숫자는 모두 임시값) ---------- */
 var CRUISE=.7/* 손 안 대면 자동 순항 = 최고속의 70% */,KMH={moto:3,pas:1.4,kick:1.5,cyc:1.5,walk:.6}/* 3D 속도 → 속도계 km/h */,ZONE_KMH=30/* 보호구역 제한 */,OLDV={moto:26,pas:18,kick:17,cyc:15,walk:8}/* 예전 최고속(길 배치 기준) */,TANDEM_V={small:.8,big:.95}/* 텐덤(GROWTH.md 3절): 125 이하 ×0.8 · 300 이상 ×0.95. 아직 텐덤이 없어 S.tandem 이 켜질 때만 */;
@@ -2271,6 +2302,7 @@ function hud(){
  try{var gd=document.querySelector('#tabs [data-v="garage"] .dot'),gg=S.prog&&!S.own&&nextGoal();if(gd)gd.hidden=!(gg&&have()>=gg.p)||$('v-garage').classList.contains('on')}catch(e){}
  var pn=(S.notes||[]).length+(S.reviews||[]).length+(S.proud||[]).length,dp=$('dotPay');if(S.seenPay===undefined)S.seenPay=pn;if(dp)dp.hidden=!(pn>S.seenPay)||$('v-pay').classList.contains('on');
  {var ar=accRate();$('sAcc').textContent=S.accLog.length?Math.round(ar*100)+'%'+(S.accLog.length>=KB.ACC_MIN&&ar<.5?' · 꿀벌':''):'-';$('sAcc').style.color=S.accLog.length>=KB.ACC_MIN?(ar<KB.ACC_CUT?'var(--stop)':ar<KB.ACC_WARN?'var(--amber)':''):''}
+ msChip();
 }
 function mapIdle(){RUN=null;d3hide()}
 function mapCall(c){}
@@ -2280,6 +2312,7 @@ function pedLine(){var n=S.stat.pedHit||0,w=S.stat.walkRide||0;return (n?'<div><
 function renderPay(){
  var t=S.today,net=t.gross-t.fuel,hrs=Math.max(.5,(Math.min(S.clock,SHIFT_END)-SHIFT_START)/60);
  $('payToday').innerHTML='<div><span>배달 건수</span><span>'+t.cnt+'건</span></div><div><span>'+accLine().replace(/ (\d+%|-) · /,'</span><span>$1 · ').replace('수락률(최근 '+KB.ACC_WIN+'콜)','수락률 (최근 '+KB.ACC_WIN+'콜)')+'</span></div><div><span>매출</span><span>'+won(t.gross)+'</span></div><div><span>시간당 매출</span><span>'+(t.cnt?won(t.gross/hrs):'-')+'</span></div><div><span>원천세 3.3% (매출에서 이미 빠짐)</span><span>'+won(t.tax||0)+'</span></div><div><span>유류비</span><span>-'+won(t.fuel)+'</span></div><div class="sum"><span>오늘 순수익 (고정비 전)</span><span>'+won(net)+'</span></div>';
+if($('payMs'))$('payMs').innerHTML=msRows();
  $('payWeek').innerHTML='<div><span>이번 주 '+WEEK_GOAL+'건 채우기</span><span>'+S.week.cnt+' / '+WEEK_GOAL+'건</span></div><div><span>달성 보너스</span><span>'+(S.week.done?'지급 완료':won(WEEK_BONUS))+'</span></div><div><span>남은 기간</span><span>'+(7-((S.day-1)%7))+'일</span></div>';
  var s=S.stat;
  $('payAll').innerHTML='<div><span>플랫폼 등급</span><span>'+gradeTxt()+'</span></div><div><span>보험 요율</span><span>'+(doja()?'시간제':INSN[S.insLv||0]+' · 하루 '+won(insNow()))+'</span></div><div><span>벌점</span><span>'+(S.pts||0)+' / 40점</span></div><div><span>별</span><span>'+stars()+'개</span></div><div><span>총 배달</span><span>'+s.cnt+'건</span></div><div><span>총 매출</span><span>'+won(s.gross)+'</span></div><div><span>연체</span><span>'+s.overdue+'회</span></div><div><span>압류</span><span>'+s.seized+'회</span></div><div><span>수락률 (최근 '+KB.ACC_WIN+'콜)</span><span>'+(S.accLog.length?Math.round(accRate()*100)+'%':'-')+(S.offered?' · 누적 '+S.accepted+'/'+S.offered+'건':'')+'</span></div><div><span>목표 시간 내 완료 (최근 10건)</span><span>'+((S.prof||[]).length?(S.prof.reduce(function(a,b){return a+b},0))+' / '+S.prof.length+'건 · 콜 수질 '+(quality()>0?'좋음':quality()<0?'나쁨':'보통'):'-')+'</span></div><div><span>배달 완료율</span><span>'+(s.accN?Math.round((s.doneN||0)/s.accN*100)+'%':'-')+'</span></div><div><span>고객 평점 (추천 비율)</span><span>'+(function(){var g=s.heart+Math.round((s.doneN||0)*.15),b=s.bad||0;return g+b?Math.round(g/(g+b)*100)+'%':'-'})()+'</span></div><div><span>출근한 날 (꾸준함)</span><span>'+(s.work||0)+'일 · '+rankName()+'</span></div><div><span>보람 (감사 인사)</span><span>'+s.heart+'번</span></div><div><span>충동을 하루 묵힌 횟수</span><span>'+S.hold+'번</span></div>'+pedLine();
@@ -2496,7 +2529,7 @@ function brDash(mini){
  '<div class="small" style="color:#6a7282;margin-top:6px">실시간 오늘의 실적</div><div class="pct">'+pct.toFixed(1)+'%</div><div class="pb"><i style="width:'+Math.min(100,pct)+'%"></i></div>'+
  '<div class="kv"><span>배정 물량 <b>'+goal+'건</b></span><span>처리 물량 <b>'+done.toFixed(1)+'건</b></span><span>잔여 물량 <b>'+(goal-done>0?(goal-done).toFixed(1)+'건':'+'+(done-goal).toFixed(1)+'건 추가')+'</b></span>'+
  '<span>총 거절·배취 수 <b>'+rj.toFixed(1)+'건</b></span><span>거절률 <b class="'+(rate>10?'bad':'')+'">'+rate.toFixed(1)+'%</b></span></div>';
- if(!mini)h+='<div class="pk">'+P.map(function(x){return '<div class="'+(x.now?'now':'')+'"><span>'+x.n+(x.now?' · 진행중':'')+'</span><b>'+Math.round(x.done/x.goal*100)+'%</b><span>목표/완료</span><span>'+x.goal+'/'+x.done+'</span></div>'}).join('')+'</div>';
+ h+=msSetLine();if(!mini)h+='<div class="pk">'+P.map(function(x){return '<div class="'+(x.now?'now':'')+'"><span>'+x.n+(x.now?' · 진행중':'')+'</span><b>'+Math.round(x.done/x.goal*100)+'%</b><span>목표/완료</span><span>'+x.goal+'/'+x.done+'</span></div>'}).join('')+'</div>';
  return h+brTable(mini?5:0)+'</div>';
 }
 function brSay(who,t){S.brLog.push([hhmm(S.clock),who,t]);if(S.brLog.length>12)S.brLog.shift()}
@@ -2511,13 +2544,99 @@ function brCheck(){
   story(['phone',null,'angry'],'<h3>지사 단톡방</h3><div class="stname">'+(top?'다른 기사':'지사장')+'</div><p><b>“남들 배려하면서 탑시다. 본인만 생각하지 말고.”</b><br>'+(top?'거절 순위표 맨 위에 내 이름이 올라갔고, 다른 기사가 대놓고 한마디 했습니다. ':'')+'지사장이 “거절 적당히 하세요”라며 내 배차 우선순위를 내렸습니다.</p>'+brDash(true)+'<p class="small">손해: 거절률을 10% 아래로 하루를 마칠 때까지 콜이 늦게 들어옵니다. 내가 거절한 콜은 같은 지사의 다른 기사가 떠안습니다.</p><button class="big" id="okBreath">알겠습니다</button>');return true}
  return false;
 }
+/* ---------- v0.64.0 피크 미션 · 깜미 · 퀵잇 부스터 · 플러스 세트 (docs/KUBAE.md (2)) ---------- */
+var MSN=['저녁','야식'];
+function msSeg(i){return i?KB.MS_LATE:KB.MS_DINNER}
+function msTiers(i){return i?KB.MS_TIERS_LATE:KB.MS_TIERS}
+function mhm(m){return z2(Math.floor(m/60))+':'+z2(m%60)}
+function msGet(){var m=S.ms,i;if(m&&m.day===S.day)return m;
+ m=S.ms={day:S.day,seg:[{n:0,done:0,pay:0,lost:0,ask:0,said:0},{n:0,done:0,pay:0,lost:0,ask:0,said:0}],km:null,set:[],setPh:0,setVow:0,prioEnd:0,rush:0};
+ if(S.wx!=='맑음'&&Math.random()<KB.KM_P)m.km={at:ri(KB.KM_AT[0],KB.KM_AT[1]),start:0,end:0,n:0,ok:0,fail:0};
+ for(i=0;i<KB.SET.length;i++)m.set.push({n:0,res:''});
+ return m}
+function msPeak(){var t=S.clock;return (t>=KB.MS_DINNER[0]&&t<KB.MS_DINNER[1])||(t>=KB.MS_LATE[0]&&t<KB.MS_LATE[1])}
+function msNow(){var i,r;for(i=0;i<2;i++){r=msSeg(i);if(S.clock>=r[0]&&S.clock<r[1])return i}return -1}
+function msNext(i){var n=msGet().seg[i].n,t=msTiers(i),j;for(j=0;j<t.length;j++)if(n<t[j][0])return t[j];return null}
+function msTier(i,n){var t=msTiers(i),j,k=-1;for(j=0;j<t.length;j++)if(n>=t[j][0])k=j;return k}
+/* 막판: 이번 콜을 마치면 다음 단계에 닿고, 구간이 얼마 안 남았을 때 */
+function msLast(){var i=msNow();if(i<0)return -1;var m=msGet(),n=m.seg[i].n,t=msTiers(i),j;if(msSeg(i)[1]-S.clock>KB.MS_LAST_MIN)return -1;for(j=0;j<t.length;j++)if(t[j][0]===n+1)return i;return -1}
+function msCrowdTxt(){if(msLast()<0)return '';var n=ri(13,22);return '<br><span class="small" style="color:var(--amber)">'+tx(['미션 막판이라 주변 기사들이 한꺼번에 나왔습니다 · 근처 기사 '+n+'명','다들 마지막 한 건을 노린다. 한 콜에 기사들이 우르르 몰려 나왔다 · 근처 기사 '+n+'명'])+'</span>'}
+function msPay(a){S.cash+=a;S.today.bonus+=a;S.today.gross+=a;S.stat.gross+=a}
+function msChip(){var el=$('msChip');if(!el)return;var m=S.ms,on=m&&m.day===S.day&&(S.phase==='idle'||S.phase==='offer'||S.phase==='run'),best=null,i,L,nx,s;
+ if(on){i=msNow();if(i>=0){s=m.seg[i];nx=msNext(i);L=msSeg(i)[1]-S.clock;best=[L,MSN[i]+' 미션 '+(nx?s.n+'/'+nx[0]+'건':s.n+'건 · 최고 단계')+' · '+L+'분 남음',msLast()===i]}
+  if(m.km&&m.km.start&&!m.km.ok&&!m.km.fail&&S.clock<m.km.end){L=m.km.end-S.clock;if(!best||L<best[0])best=[L,'깜미 '+m.km.n+'/'+KB.KM_N+'건 · '+L+'분 남음',true]}}
+ el.hidden=!best;if(best){el.textContent=best[1];el.classList.toggle('hot',!!best[2])}}
+function msRows(){var m=S.ms,h='',i,s,k,r,st,tl;
+ if(!m||m.day!==S.day)return '<div><span>달려요 피크 미션</span><span>출근하면 시작됩니다</span></div>';
+ for(i=0;i<2;i++){s=m.seg[i];r=msSeg(i);tl=msTiers(i);k=msTier(i,s.n)+1;
+  st=s.done?(s.pay?'<b style="color:var(--go)">+'+won(s.pay)+' 지급</b>':s.lost?'<b style="color:var(--stop)">수락률 부족 · 못 받음</b>':'미달'):(S.clock>=r[0]?'진행 중':'대기');
+  h+='<div><span>'+MSN[i]+' 미션 '+mhm(r[0])+'~'+mhm(r[1])+' (달려요)</span><span>'+s.n+'건 · '+k+'/'+tl.length+'단계 · '+st+'</span></div>'}
+ h+='<div><span>단계 (저녁)</span><span>'+KB.MS_TIERS.map(function(x){return x[0]+'건 '+won(x[1])}).join(' · ')+'</span></div><div><span>단계 (야식)</span><span>'+KB.MS_TIERS_LATE.map(function(x){return x[0]+'건 '+won(x[1])}).join(' · ')+'</span></div><div><span>받는 조건</span><span>구간이 끝날 때 수락률 '+Math.round(KB.MS_ACC*100)+'% 이상</span></div>';
+ if(m.km&&m.km.start)h+='<div><span>깜짝 미션 (달려요 '+KB.KM_N+'건 · '+KB.KM_MIN+'분)</span><span>'+(m.km.ok?'<b style="color:var(--go)">성공 +'+won(KB.KM_BONUS)+'</b>':m.km.fail?'<b style="color:var(--stop)">시간 끝 · '+m.km.n+'/'+KB.KM_N+'건</b>':m.km.n+'/'+KB.KM_N+'건 · 진행 중')+'</span></div>';
+ if(isPlus())h+='<div><span>지사 세트</span><span>'+msSetTxt()+'</span></div>';
+ return h}
+function msDayRow(){var m=S.ms;if(!m||m.day!==S.day)return '';var a=m.seg[0],b=m.seg[1],pay=a.pay+b.pay+(m.km&&m.km.ok?KB.KM_BONUS:0);return '<div><span>피크 미션 (달려요) 저녁 '+a.n+'건 · 야식 '+b.n+'건'+(m.km&&m.km.start?' · 깜미 '+(m.km.ok?'성공':'실패'):'')+'</span><span style="color:'+(pay?'var(--go)':'var(--mute)')+'">'+(pay?'+'+won(pay):'0원')+'</span></div>'+((a.lost||b.lost)?'<div><span style="color:var(--stop)">수락률이 모자라 미션 보너스가 나가지 않았습니다</span><span style="color:var(--stop)">-'+won(a.lost+b.lost)+'</span></div>':'')}
+function msSetTxt(){var m=S.ms;if(!m||m.day!==S.day)return '-';return KB.SET.map(function(g,i){var x=m.set[i];return g[3]+' '+(S.clock>=g[0]||x.n?x.n+'/'+g[2]:'-/'+g[2])+(x.res==='ok'?' 완료':x.res==='miss'?' 미달':S.clock>=g[0]&&S.clock<g[1]?' 진행':'')}).join(' · ')}
+function msSetLine(){var m=S.ms;if(!isPlus()||!m||m.day!==S.day)return '';return '<div style="margin:6px 0 2px">'+KB.SET.map(function(g,i){var x=m.set[i],on=S.clock>=g[0]&&S.clock<g[1];return '<span class="chip"'+(x.res==='miss'?' style="background:#fde2e2"':x.res==='ok'?' style="background:#dff3e4"':'')+'>세트 '+g[3]+' '+(S.clock>=g[0]||x.n?x.n+'/'+g[2]:'-/'+g[2])+(x.res==='ok'?' 완료':x.res==='miss'?' 미달':on?' 진행':'')+'</span>'}).join('')+'</div>'}
+/* 완료 때마다: 달려요 미션·깜미·세트 건수를 센다. 돌려주는 글은 완료 알림 끝에 붙는다 */
+function msDone(c,n){var m=msGet(),note='',i,s,r,nx,t0;
+ if(c.pf.id==='dal'){
+  for(i=0;i<2;i++){r=msSeg(i);if(S.clock>=r[0]&&S.clock<=r[1]){s=m.seg[i];t0=msTier(i,s.n);s.n+=n;if(msTier(i,s.n)>t0){nx=msTiers(i)[msTier(i,s.n)];note+=' · '+MSN[i]+' 미션 '+nx[0]+'건 달성 · 구간 끝에 '+won(nx[1])}}}
+  if(m.km&&m.km.start&&!m.km.ok&&!m.km.fail&&S.clock>=m.km.start&&S.clock<=m.km.end){m.km.n+=n;if(m.km.n>=KB.KM_N){m.km.ok=1;msPay(KB.KM_BONUS);sfx('combo');note+=' · 깜짝 미션 성공 +'+won(KB.KM_BONUS)}}}
+ if(isPlus())for(i=0;i<KB.SET.length;i++){r=KB.SET[i];if(S.clock>=r[0]&&S.clock<=r[1])m.set[i].n+=n}
+ return note}
+/* 구간이 끝났는지 보고 보너스를 정리한다. force=true 는 하루를 마칠 때(끝나지 않은 구간도 지금까지로 정리) */
+function msResolve(force){var m=msGet(),i,s,r,k,a,say='';
+ for(i=0;i<2;i++){s=m.seg[i];r=msSeg(i);if(s.done)continue;if(S.clock<r[1]&&!(force&&S.clock>=r[0]))continue;
+  s.done=1;k=msTier(i,s.n);
+  if(k>=0){a=msTiers(i)[k][1];
+   if(accRate()>=KB.MS_ACC){s.pay=a;msPay(a);sfx('combo');say+=MSN[i]+' 미션 '+s.n+'건 · 보너스 +'+won(a)+'. '}
+   else{s.lost=a;say+=MSN[i]+' 미션 '+s.n+'건을 채웠지만 수락률이 모자라 미션 보너스가 나가지 않았습니다. '}}}
+ if(m.km&&m.km.start&&!m.km.ok&&!m.km.fail&&(S.clock>=m.km.end||force)){m.km.fail=1;say+='깜짝 미션 시간이 끝났습니다 ('+m.km.n+'/'+KB.KM_N+'건). '}
+ if(say&&!force){toast(say.trim());lastRc=(lastRc||'')+'<div class="small" style="margin:0 0 8px">'+say+'</div>';hud()}
+ if(force){msSetCheck(true);S.msHist=S.msHist||[];S.msHist.push([m.seg[0].n,msTier(0,m.seg[0].n)+1,m.seg[1].n,msTier(1,m.seg[1].n)+1,m.km?(m.km.ok?1:0):-1,m.set[0].n,m.set[1].n,m.set[2].n,m.seg[0].pay+m.seg[1].pay+(m.km&&m.km.ok?KB.KM_BONUS:0),m.rush,m.setPh,m.set[0].res+','+m.set[1].res+','+m.set[2].res]);if(S.msHist.length>30)S.msHist.shift()}}
+/* idle 앞머리에서: 지사 세트 점검(전화 가능) → 미션 시작 알림 → 깜미 알림. 화면을 띄웠으면 true */
+function msIdleHook(){var m=msGet(),i,s,r;
+ if(msSetCheck(false))return true;
+ for(i=0;i<2;i++){s=m.seg[i];r=msSeg(i);if(!s.said&&S.clock>=r[0]&&S.clock<r[1]){s.said=1;toast(MSN[i]+' 미션이 시작됐습니다 · 달려요 콜 '+msTiers(i)[0][0]+'건부터 보너스')}}
+ if(m.km&&!m.km.start&&S.clock>=m.km.at&&S.clock<SHIFT_END-30){m.km.start=S.clock;m.km.end=S.clock+KB.KM_MIN;
+  sheet('<h3>깜짝 미션</h3><p><b>'+tx(['지금부터 '+KB.KM_MIN+'분 안에 달려요 콜 '+KB.KM_N+'건이면 +'+won(KB.KM_BONUS),'비 오니까 또 뿌린다. 깜미. '+KB.KM_MIN+'분 안에 달려요 '+KB.KM_N+'건 하면 '+won(KB.KM_BONUS)])+'</b></p><p>'+tx(['날씨가 궂은 날 앱이 뿌리는 깜짝 미션입니다. 기상할증과 겹쳐 받을 수 있습니다. 달려요 콜만 세고, 시간 안에 못 채우면 아무것도 없습니다.','날이 궂으면 앱이 이런 걸 던진다. 기상할증이랑 겹쳐 받긴 한다. 달려요 콜만 세고, 시간 넘기면 아무것도 없다.'])+'</p><p class="small">'+tx(['무리해서 달리면 사고가 납니다. 위반으로 번 시간은 길게 보면 손해입니다.','미끄러운 길에서 무리하다 넘어지면 수리비가 더 크다. 위반으로 번 시간은 결국 손해다.'])+'</p><button class="big" id="okBreath">알겠습니다</button>','info');return true}
+ return false}
+/* 플러스 지사 세트: 구간이 끝날 때 채웠는지 본다 */
+function msSetCheck(force){if(!isPlus())return false;var m=msGet(),i,g,x,lack,need,r=false;
+ if(S.prio>0&&m.prioEnd&&S.clock>=m.prioEnd){S.prio=0;m.prioEnd=0}
+ for(i=0;i<KB.SET.length;i++){g=KB.SET[i];x=m.set[i];if(x.res||(S.clock<g[1]&&!(force&&S.clock>=g[0])))continue;lack=g[2]-x.n;
+  if(lack<=0){x.res='ok';brSay('지사장',g[3]+' 세트 채우셨네요. 고맙습니다');if(!force&&i<KB.SET.length-1&&S.prio>=0){S.prio=1;m.prioEnd=KB.SET[i+1][1];toast('세트를 채웠습니다 · 다음 구간 우선배차')}}
+  else{x.res='miss';brSay('지사장',g[3]+' 세트 '+x.n+'/'+g[2]+'건입니다. 조금만 더 부탁드려요');need=S.brStrict?1:KB.SET_FEW;
+   if(m.setVow&&!force){m.setVow=0;S.prio=-1;brSay('지사장','아까 말씀드렸는데요… 우선순위는 제가 못 지켜 드려요')}
+   else if(!force&&lack>=need&&!m.setPh&&!r){m.setPh=1;msSetPhone(g,x);r=true}}}
+ return r}
+function msSetPhone(g,x){
+ brSay('지사장','(전화)');
+ story(['phone',null,''],'<h3>지사 전화</h3><div class="stname">지사장</div><p><b>'+tx(['“'+brName()+'입니다. '+g[3]+' 세트가 '+x.n+'건, 목표가 '+g[2]+'건이었어요. 저도 본사에 물량 보고해야 해서요.”','“기사님, '+g[3]+' 세트 '+g[2]+'개 중에 '+x.n+'개요. 이거 제가 숫자로 올려야 돼요. 위에서 저한테 먼저 물어봐요.”'])+'</b><br>'+tx(['지사장 목소리는 미안한 쪽입니다. 기사님을 몰아붙이려는 게 아니라, 자기 숫자가 급한 목소리입니다.','탓하는 말투는 아닌데, 위에서 받은 압박이 목소리에 그대로 묻어 있다.'])+'</p>'+
+ '<button class="opt" data-sph="explain"><b>'+tx(['사정을 설명한다','“그 시간엔 콜이 잘 안 왔습니다” 말한다'])+'</b><span>'+tx(['이해해 줄 수도, 아닐 수도 있다','통할 때도 있고 아닐 때도 있다'])+'</span></button>'+
+ '<button class="opt" data-sph="ok"><b>'+tx(['알겠다고 하고 끊는다','“네, 다음 세트는 채우겠습니다” 하고 끊는다'])+'</b><span>'+tx(['다음 세트도 비면 곤란해진다','다음에도 비면 그땐 진짜 곤란하다'])+'</span></button>'+
+ '<button class="opt" data-sph="argue"><b>'+tx(['“세트는 제가 정하는 게 아닙니다” 하고 따진다','“콜이 안 오는 걸 어쩌라고요” 따진다'])+'</b><span>'+tx(['속은 시원하지만 배차 우선순위가 내려간다','시원한 건 잠깐, 우선순위가 내려간다'])+'</span></button>')}
+function sphRes(w){var t,m=msGet();
+ if(w==='explain'){if(Math.random()<.6)t=tx(['“아, 그 시간엔 그랬군요. 알겠어요, 위에는 제가 얘기해 볼게요.” 전화가 따뜻하게 끊깁니다.','“…그런 거면 말을 하지. 알았어요, 위에는 내가 돌려 말할게요.” 한숨 섞인 목소리로 끊깁니다.']);
+  else{S.clock+=KB.SET_SLOW_MIN;S.sinceRest+=KB.SET_SLOW_MIN;t=tx(['“사정은 알겠는데요, 숫자는 그대로라서요. 저도 어쩔 수가 없어요.” 이해는 받았지만 통화가 길어져 '+KB.SET_SLOW_MIN+'분이 갔습니다.','“사정은 알겠는데 숫자가 안 봐줘요.” 이해는 받았는데 달라진 건 없고, '+KB.SET_SLOW_MIN+'분만 갔습니다.'])}}
+ else if(w==='ok'){m.setVow=1;t=tx(['“네, 고맙습니다.” 전화가 끊깁니다. 다음 세트도 비면 지사장도 더는 막아 주지 못합니다.','“…네, 알겠습니다.” 끊고 나니 어깨가 무겁다. 다음 세트도 비면 지사장도 더는 못 막아 준다.'])}
+ else{S.prio=-1;S.clock+=5;S.sinceRest+=5;t=tx(['“세트는 제가 정하는 게 아닙니다.” 잠깐 말이 끊기더니 “…기록에 남겠습니다.” 하고 끊깁니다. 배차 순서가 뒤로 밀리고 통화에 5분이 갔습니다.','“콜이 안 오는 걸 어쩌라고요.” 수화기 너머가 조용해졌다가 “기록에 남깁니다.” 하고 끊깁니다. 배차 순서가 뒤로 밀리고 5분이 갔습니다.'])}
+ closeStory();hud();sheet('<h3>지사 전화</h3><p>'+t+'</p><button class="big" id="okBreath">알겠습니다</button>','info');save()}
+/* 막판 콜을 수락할 때 한 번 묻는다 (구간마다 1번) */
+function rushAsk(){var c=cur,i=msLast(),s,m,nx,L;if(!c||!c.pf||c.pf.id!=='dal'||i<0)return false;m=msGet();s=m.seg[i];if(s.ask)return false;s.ask=1;m.rush++;stop();
+ nx=msTiers(i)[msTier(i,s.n+1)];L=msSeg(i)[1]-S.clock;
+ sheet('<h3>미션 막판입니다</h3><p><b>'+tx(['이 콜을 마치면 '+(s.n+1)+'건, '+won(nx[1])+' 단계입니다.','신호 두 개만 씹으면 '+(s.n+1)+'건인데…'])+'</b></p><p>'+tx(['구간이 끝나기까지 '+L+'분 남았고, 이 배달은 '+c.mins+'분쯤 걸립니다. 마음이 급해지는 시간입니다.','구간 끝까지 '+L+'분, 이 배달은 '+c.mins+'분쯤. 마음이 먼저 달려 나간다.'])+'</p>'+
+ '<button class="opt" data-rush="safe"><b>'+tx(['안전운전으로 간다','평소대로 간다. 몇 천 원 벌려다 수리비 내지 않는다'])+'</b><span>'+tx(['시간은 그대로','시간도 사고 위험도 그대로'])+'</span></button>'+
+ '<button class="opt" data-rush="hurry"><b>'+tx(['서두른다','그래도 서두른다'])+'</b><span>'+tx(['이번 배달 '+KB.MS_RUSH_MINS+'분 단축 · 사고 확률 ×'+KB.MS_RUSH_RISK,KB.MS_RUSH_MINS+'분 줄이는 대신 사고 확률 ×'+KB.MS_RUSH_RISK+'. 넘어지면 시간도 돈도 같이 샌다'])+'</span></button>','info');return true}
+function rushRes(w){closeSheet();if(w==='hurry'&&cur){cur.rush=1;cur.mins=Math.max(1,cur.mins-KB.MS_RUSH_MINS);toast('서두릅니다 · '+KB.MS_RUSH_MINS+'분 단축 · 사고 위험 ↑')}accept()}
 function renderBr(){
  if(!$('brBox'))return;var can=S.phase==='ready';
  var sw='<button class="opt" id="affBtn" style="width:100%;margin-top:10px"><b>소속 바꾸기 (지금: '+(isPlus()?'플러스':'일반')+')</b><span>'+(can?'일반과 플러스 조건을 다시 고릅니다':'출근 전에만 바꿀 수 있습니다')+'</span></button>';
  if(!isPlus()){$('brBox').innerHTML='<p class="small">일반 기사는 지사 소속이 아니어서 관리 화면에 잡히지 않습니다. 거절은 무제한이지만 단가가 낮고 저녁 피크에는 콜이 늦게 옵니다.</p>'+sw;return}
  var r=brRate();
  $('brBox').innerHTML='<p class="small" style="margin-bottom:8px">지사장이 보는 관리 화면입니다. 현실에서는 지사장이 이 화면을 캡처해 단톡방에 올립니다. 지사와 기사 이름은 모두 가상이며 수치는 견본입니다.</p>'+
- '<div class="rows" style="margin-bottom:10px"><div><span>내 거절·배취율 (한도 '+Math.round(KB.PLUS_DAY_REJ*100)+'%)'+(S.brStrict?' · 빡빡한 지사':'')+'</span><span style="color:'+(r>KB.PLUS_DAY_REJ?'var(--stop)':'var(--go)')+'">'+(S.br.rej+S.br.can)+' / '+S.br.off+'건 · '+Math.round(r*100)+'%</span></div><div><span>배차 우선순위</span><span>'+(S.prio<0?'내려감':'정상')+'</span></div></div>'+
+ '<div class="rows" style="margin-bottom:10px"><div><span>내 거절·배취율 (한도 '+Math.round(KB.PLUS_DAY_REJ*100)+'%)'+(S.brStrict?' · 빡빡한 지사':'')+'</span><span style="color:'+(r>KB.PLUS_DAY_REJ?'var(--stop)':'var(--go)')+'">'+(S.br.rej+S.br.can)+' / '+S.br.off+'건 · '+Math.round(r*100)+'%</span></div><div><span>배차 우선순위</span><span>'+(S.prio<0?'내려감':S.prio>0?'높음 (세트 달성)':'정상')+'</span></div></div>'+
  brDash(false)+'<h2 style="margin-top:14px">지사 단톡방</h2><div class="chat">'+(S.brLog.length?S.brLog.map(function(m){return '<div><b>'+m[1]+'</b> '+esc(m[2])+' <span class="small">'+m[0]+'</span></div>'}).join(''):'<div class="small">오늘은 아직 조용합니다.</div>')+'</div>'+sw;
 }
 function renderAll(){hud();renderPay();renderGarage();renderRank();renderLounge();renderRv();renderBr();renderDex()}
@@ -2780,12 +2899,14 @@ function ready(){
  renderAll();save();
 }
 function idle(){
+ msResolve(false);
  if(S.clock>=SHIFT_END){endShift();return}
  S.phase='idle';cur=null;mapIdle();
+ if(msIdleHook()){hud();return}
  if(S.surge&&S.clock>=S.surge&&S.clock<S.surge+(S.surgeLen||40)&&!S.surgeSaid){S.surgeSaid=true;toast('단가 폭등. 지금 건당 8,000원까지 올라갑니다')}
- $('card').innerHTML=lastRc+(S.away&&S.tp>0?'<button class="opt" id="tpBtn" style="width:100%;margin-bottom:8px"><b>순간이동으로 내 동네 복귀</b><span>유배지에서 빈차로 나오지 않습니다 · 남은 '+S.tp+'장</span></button>':'')+'<div class="wait">주변 주문을 찾는 중…'+'<br><span class="small">'+heatTxt()+'</span>'+zoneTxt()+'<br><span class="small">'+gradeTxt()+(gradeIdx()===0?' · 등급이 낮아 콜이 늦게 옵니다':'')+'</span>'+(S.rival?'<br><span class="small">콜배 · '+S.rival.n+' '+rivalNow()+'건 vs 나 '+S.today.cnt+'건</span>':'')+(quality()>0?'<br><span class="small" style="color:var(--go)">콜 수질 좋음 · 잘 타는 라이더로 인식되어 콜이 빨리 들어옵니다</span>':quality()<0?'<br><span class="small" style="color:var(--stop)">콜 수질 나쁨 · 목표 시간을 자주 넘겨 콜이 늦게 들어옵니다</span>':'')+(S.noRej===true?'<br><span class="small">노거절 프로모션 진행 중</span>':'')+(isPlus()?'<br><span class="small" style="color:'+(brRate()>KB.PLUS_DAY_REJ?'var(--stop)':'var(--mute)')+'">플러스 · 거절·배취 '+(S.br.rej+S.br.can)+'/'+S.br.off+'건 ('+Math.round(brRate()*100)+'%, 한도 '+Math.round(KB.PLUS_DAY_REJ*100)+'%)'+(S.prio<0?' · 우선순위 내려감':'')+'</span>':S.clock<21*60?'<br><span class="small">일반 · 저녁 피크에는 플러스 기사에게 먼저 배차됩니다</span>':'')+(S.grit?'<br><span class="small" style="color:var(--go)">버티는 중 · 좋은 일 확률 2배 · 마감까지 가면 +'+won(GRIT_BONUS)+'</span>':'')+'</div><div class="btns" style="grid-template-columns:1fr 1fr"><button class="ghost" id="rest">30분 휴식</button><button class="ghost" id="quit">오프라인 전환 (시마이)</button></div>';
+ $('card').innerHTML=lastRc+(S.away&&S.tp>0?'<button class="opt" id="tpBtn" style="width:100%;margin-bottom:8px"><b>순간이동으로 내 동네 복귀</b><span>유배지에서 빈차로 나오지 않습니다 · 남은 '+S.tp+'장</span></button>':'')+'<div class="wait">주변 주문을 찾는 중…'+'<br><span class="small">'+heatTxt()+'</span>'+zoneTxt()+'<br><span class="small">'+gradeTxt()+(gradeIdx()===0?' · 등급이 낮아 콜이 늦게 옵니다':'')+'</span>'+msCrowdTxt()+(S.rival?'<br><span class="small">콜배 · '+S.rival.n+' '+rivalNow()+'건 vs 나 '+S.today.cnt+'건</span>':'')+(quality()>0?'<br><span class="small" style="color:var(--go)">콜 수질 좋음 · 잘 타는 라이더로 인식되어 콜이 빨리 들어옵니다</span>':quality()<0?'<br><span class="small" style="color:var(--stop)">콜 수질 나쁨 · 목표 시간을 자주 넘겨 콜이 늦게 들어옵니다</span>':'')+(S.noRej===true?'<br><span class="small">노거절 프로모션 진행 중</span>':'')+(isPlus()?'<br><span class="small" style="color:'+(brRate()>KB.PLUS_DAY_REJ?'var(--stop)':'var(--mute)')+'">플러스 · 거절·배취 '+(S.br.rej+S.br.can)+'/'+S.br.off+'건 ('+Math.round(brRate()*100)+'%, 한도 '+Math.round(KB.PLUS_DAY_REJ*100)+'%)'+(S.prio<0?' · 우선순위 내려감':'')+'</span>':S.clock<21*60?'<br><span class="small">일반 · 저녁 피크에는 플러스 기사에게 먼저 배차됩니다</span>':'')+(S.grit?'<br><span class="small" style="color:var(--go)">버티는 중 · 좋은 일 확률 2배 · 마감까지 가면 +'+won(GRIT_BONUS)+'</span>':'')+'</div><div class="btns" style="grid-template-columns:1fr 1fr"><button class="ghost" id="rest">30분 휴식</button><button class="ghost" id="quit">오프라인 전환 (시마이)</button></div>';
  hud();
- var back=!doja()&&S.lastBack&&S.market!=='콜사'&&Math.random()<.55, w=back?0:R(1,4)*zoneW()*(S.market==='콜사'?2.4:S.market==='폭주'?.5:1)*(S.wx==='비'?.7:1)*(quality()>0?.6:quality()<0?1.4:1)*(isPlus()?(S.prio<0?1.5:.8):(S.clock<21*60?1.5:1))*(doja()&&S.bike.slow?S.bike.slow:1)*GRADES[gradeIdx()][2]*(accRate()<KB.ACC_WARN?KB.ACC_SLOW:1);
+ var back=!doja()&&S.lastBack&&S.market!=='콜사'&&Math.random()<.55, w=back?0:R(1,4)*zoneW()*(S.market==='콜사'?2.4:S.market==='폭주'?.5:1)*(S.wx==='비'?.7:1)*(quality()>0?.6:quality()<0?1.4:1)*(isPlus()?(S.prio<0?1.5:S.prio>0?KB.SET_FAST:.8):(S.clock<21*60?1.5:1))*(doja()&&S.bike.slow?S.bike.slow:1)*GRADES[gradeIdx()][2]*(accRate()<KB.ACC_WARN?KB.ACC_SLOW:1)*(msLast()>=0?KB.MS_CROWD:1);
  S.lastBack=false;
  tm=setTimeout(function(){S.clock+=Math.round(w);S.sinceRest+=Math.round(w);if(back)toast('뒷콜 배차');offer()},back?500:R(700,1500));
 }
@@ -2816,6 +2937,7 @@ var hm=hmDay()?S.intro.hm:null,n1=f.n+1,bHot=false,bSurge=false;
  if(c.ret)fee=9000+c.dist*1500;
  if(S.surge&&S.clock>=S.surge&&S.clock<S.surge+(S.surgeLen||40)&&!c.ret&&!c.rich){fee=Math.max(fee,R(6000,8000));c.tags.push(['단가 폭등','plus'])}
  if((S.wx==='비'&&S.gihal)||S.lucky){fee+=1000;c.tags.push(['기상할증 +1,000','plus'])}
+ if(pf.id==='quick'&&msPeak()&&Math.random()<KB.BOOST_P){var bo=ri(KB.BOOST[0]/100,KB.BOOST[1]/100)*100;fee+=bo;c.boost=bo;c.tags.push(['부스터 +'+bo.toLocaleString('ko-KR'),'plus'])}
  if(S.clock>=19*60&&S.clock<20.5*60){var p=pick([500,1000,1500]);fee+=p;c.tags.push(['저피 +'+p.toLocaleString('ko-KR'),'plus'])}
  if(!c.ret&&!c.rich&&!doja()&&(bSurge||Math.random()<(wearing('box')?.3:.16)*(zk==='rush'?1.6:zk==='calm'?.4:1))){var bad=S.wx!=='맑음',fr=2600+ri(-2,2)*100+(bad?ri(2,12)*100:0),bk=3600+ri(-2,3)*100+(bad?ri(3,15)*100:0);
   c.fb=[fr,bk];fee=fr+bk+(far?0:Math.round(c.dist*200));mult=1.4;c.bundle=true;if(wearing('box')&&Math.random()<.35){var b3=3200+ri(-2,3)*100;c.fb.push(b3);fee+=b3;mult=1.75;c.bundle=3;c.tags.push(['3배차 · 풀배차','plus'])}else c.tags.push(['2배차','plus'])}
@@ -2891,7 +3013,7 @@ function offer(){
  S.phase='offer';cur=genCall();var c=cur;mapCall(c);c.at=performance.now();
  $('card').innerHTML='<div class="call quest" style="--sec:'+offSec()+'s"><svg class="ring" aria-hidden="true"><rect x="3" y="3" rx="16" ry="16" pathLength="100"/></svg><div class="top"><span class="pf" style="--c:'+c.pf.c+'">'+c.pf.n+'</span>'+
  c.tags.map(function(t){return '<span class="tag '+t[1]+'">'+t[0]+'</span>'}).join('')+'</div>'+
- '<div class="fee">'+won(c.fee)+'</div>'+(c.fb?'<div class="small">앞단 '+won(c.fb[0])+' · 뒷단 '+won(c.fb[1])+(c.fb[2]?' · 셋째 '+won(c.fb[2]):'')+(S.wx!=='맑음'?' · 날씨로 단가 변동':'')+'</div>':'')+'<div class="path"><div><b>픽업</b>'+c.sd+' · '+(c.emoji?c.emoji+' ':'')+sn(c)+'</div>'+(c.star?'<div><b>가게</b><span style="color:var(--amber)">★'+c.star+'</span> ('+c.rvn.toLocaleString('ko-KR')+') <span class="small">· '+c.sub+' · 결제 '+won(c.price)+'</span></div>':'')+'<div><b>전달</b>'+c.dd+' · '+c.dest+'</div><div><b>주문</b>'+c.menu+'</div><div><b>조리</b>'+c.cook+(c.ck?' <span class="small">· 보통 '+c.ck[0]+'~'+c.ck[1]+'분</span>':'')+'</div><div><b>기사평</b><span style="color:'+(c.acc<70?'var(--stop)':'var(--go)')+'">조리 상태 정확 '+c.acc+'%</span> <span class="small">· 기사 '+c.rv+'명</span></div></div>'+
+ '<div class="fee">'+won(c.fee)+'</div>'+(c.pf.id==='quick'&&!S.qNote&&(S.qNote=1)?'<div class="small" style="margin:2px 0 4px">'+tx(['퀵잇은 미션이 없어졌습니다. 대신 바쁜 시간에 부스터가 붙습니다.','퀵잇은 미션이 없어졌다. 대신 바쁜 시간엔 부스터라는 걸 붙여 준다.'],c)+'</div>':'')+(c.fb?'<div class="small">앞단 '+won(c.fb[0])+' · 뒷단 '+won(c.fb[1])+(c.fb[2]?' · 셋째 '+won(c.fb[2]):'')+(S.wx!=='맑음'?' · 날씨로 단가 변동':'')+'</div>':'')+'<div class="path"><div><b>픽업</b>'+c.sd+' · '+(c.emoji?c.emoji+' ':'')+sn(c)+'</div>'+(c.star?'<div><b>가게</b><span style="color:var(--amber)">★'+c.star+'</span> ('+c.rvn.toLocaleString('ko-KR')+') <span class="small">· '+c.sub+' · 결제 '+won(c.price)+'</span></div>':'')+'<div><b>전달</b>'+c.dd+' · '+c.dest+'</div><div><b>주문</b>'+c.menu+'</div><div><b>조리</b>'+c.cook+(c.ck?' <span class="small">· 보통 '+c.ck[0]+'~'+c.ck[1]+'분</span>':'')+'</div><div><b>기사평</b><span style="color:'+(c.acc<70?'var(--stop)':'var(--go)')+'">조리 상태 정확 '+c.acc+'%</span> <span class="small">· 기사 '+c.rv+'명</span></div></div>'+
  '<div class="small">픽업까지 '+c.pick+'km(무급) · 배달 '+(c.pf.id==='quick'?'직선 ':c.pf.id==='dn'?'구역 ':'')+c.dist+'km · 목표 '+c.aim+'분'+(S.seized?' · 자전거 이동':'')+(tired()?' · 피로로 느려짐':'')+'</div>'+
  '<div class="tbar count"><i style="animation-duration:'+offSec()+'s"></i></div><div class="btns"><button class="no" id="rej">'+(c.forced?'강배 거절':'거절')+'</button><button class="ok" id="acc">주문 수락</button></div></div>';
  hud();
@@ -3965,11 +4087,13 @@ function accept(){
 function complete(c){
  var fuel=(S.seized||doja()||(!S.own&&S.bike.ev))?0:Math.round((c.real+c.pick)*150*(S.own?RIDE().fuel:1)*(1+Math.min(.2,(c.topT||0)*.02))/* 최고속을 오래 끌면 기름을 조금 더 먹음 */), n=c.bundle===3?3:c.bundle?2:1, bonus=0, note='';
  if(!S.own&&S.bike.ev&&!S.seized){S.batt+=n;if(S.batt>=8){S.batt=0;c.mins+=6;note=' · 배터리 교체 6분'}}
+ if(c.rush){if(!c.drv&&Math.random()<KB.MS_RUSH_FALL*risk()){var rfm=fallMin(8),rfc=fallCost(20000);c.mins+=rfm;S.cash-=rfc;note+=' · 서두르다 넘어졌습니다 · +'+rfm+'분, 수리비 '+won(rfc)}else note+=' · 서두른 만큼 '+KB.MS_RUSH_MINS+'분 줄었습니다'}
  var pn=null,NOTEHTML='';if(c.ruined){c.fee=Math.round(c.fee*.5/10)*10;c.tip=0;note+=' · 차에 치여 음식을 쏟았습니다. 배달료가 반으로 줄었습니다'}/* 임시값 */
  var noisy=S.gear.exF&&S.clock>=22*60&&['villa','apt','op'].indexOf(c.dtype)>=0&&Math.random()<.25;
  if(noisy){S.stat.bad=(S.stat.bad||0)+1;c.tip=Math.min(c.tip,0);note+=' · 배기음 민원으로 팁이 사라졌습니다'}
  if(((c.bump>0)||c.real>=4||c.mins>c.aim+3)&&Math.random()<.3){var fl=wearing('thermo')?400:1000;/* 임시값 */c.tip-=fl;note+=' · 음식 상태 리뷰 -'+won(fl)+(wearing('thermo')?' (보온 가방 덕에 줄어듦)':'')}
  S.combo++; if(S.combo%3===0){bonus=1000;note+=' · 3연속 완료 보너스'}
+ if(c.boost)note+=' · 퀵잇 부스터 +'+won(c.boost)+' 포함';
  if(c.far){note+=' · 유배지였습니다. 빈차로 나와야 합니다';S.exile[c.dd]=1}
  var td=S.today;td.dt=td.dt||{};td.dt[c.dtype]=(td.dt[c.dtype]||0)+n;if(S.clock>=22*60)td.late=(td.late||0)+n;if(S.wx!=='맑음'){td.wet=(td.wet||0)+n;S.stat.wet=(S.stat.wet||0)+n}if(c.mins<=c.aim)td.fast=(td.fast||0)+n;
  S.today.km=(S.today.km||0)+c.real+c.pick;S.today.log=S.today.log||[];if(S.today.log.length<40)S.today.log.push([REG().d.indexOf(c.sd),c.away?-1:c.di]);
@@ -3981,6 +4105,7 @@ function complete(c){
  if(c.fast){S.shops[c.store]=(S.shops[c.store]||0)+1;if(S.shops[c.store]===2)note+=' · '+c.store+' 단골 기사가 됐습니다'}
  if(!S.week.done&&S.week.cnt>=WEEK_GOAL){S.week.done=true;addStar(10,'주간 미션');S.today.bonus+=WEEK_BONUS;S.cash+=WEEK_BONUS;S.today.gross+=WEEK_BONUS;S.stat.gross+=WEEK_BONUS;note=' · 주간 미션 달성 +'+won(WEEK_BONUS)}
  if(!S.goalHit&&S.today.cnt>=S.dayGoal){S.goalHit=true;addStar(1,'하루 목표');S.tp=Math.min(3,(S.tp||0)+1);S.today.bonus+=DAY_BONUS;S.cash+=DAY_BONUS;S.today.gross+=DAY_BONUS;S.stat.gross+=DAY_BONUS;note=' · 오늘 목표 달성 +'+won(DAY_BONUS)+', 순간이동권 +1'+', 큰 목표 '+Math.round(have()/OWN_PRICE*100)+'% 지점'}
+ note+=msDone(c,n);
  flowPush(c.tags.some(function(t){return /꿀콜|복귀콜/.test(t[0])})?'good':(c.tags.some(function(t){return /똥콜|똥장타/.test(t[0])})||get-fuel<2500)?'bad':'mid');
  if(c.pk)persDone(c);
  if(c.first)note+=' · “첫 배달이세요? 힘내요” 손님 팁 5,000원';
@@ -4814,7 +4939,7 @@ function routeMap(){
  return '<p class="small" style="margin:10px 0 4px">오늘 탄 동선 · 노란 원은 픽업, 검은 네모는 전달'+(L.some(function(x){return x[1]<0})?' · 오른쪽 아래는 유배지':'')+'</p><svg viewBox="0 0 '+W+' '+H+'" style="width:100%;background:#e9edf3;border-radius:12px" role="img" aria-label="오늘 배달 동선">'+h+'</svg>';
 }
 function endShift(){
- stop();S.phase='settle';var t=S.today,hrs=Math.max(.5,(Math.min(S.clock,SHIFT_END)-SHIFT_START)/60),nr=0;
+ stop();S.phase='settle';msResolve(true);var t=S.today,hrs=Math.max(.5,(Math.min(S.clock,SHIFT_END)-SHIFT_START)/60),nr=0;
  if(S.noRej===true&&t.cnt>0){nr=NOREJ;S.cash+=nr;t.gross+=nr;S.stat.gross+=nr}
  var cbw=0,cbTxt='';if(S.rival&&t.cnt>0){var rn=rivalNow();if(t.cnt>rn){cbw=3000;starGrant(1,'콜배 승');S.cash+=cbw;t.gross+=cbw;S.stat.gross+=cbw;S.stat.cbw=(S.stat.cbw||0)+1}cbTxt='<div><span>콜배 · '+S.rival.n+' '+rn+'건 vs 나 '+t.cnt+'건</span><span style="color:'+(cbw?'var(--go)':'var(--mute)')+'">'+(cbw?'승 · +'+won(cbw):t.cnt===rn?'무승부':'패')+'</span></div>'}
  var gb=0;if(S.grit&&S.clock>=SHIFT_END){gb=GRIT_BONUS;S.cash+=gb;t.gross+=gb;S.stat.gross+=gb}
@@ -4827,7 +4952,7 @@ function endShift(){
  cbTxt+'<div><span>그중 팁·보상금</span><span>'+won(t.tip)+'</span></div><div><span>그중 목표·연속 보너스</span><span>'+won(t.bonus)+'</span></div>'+
  (S.grit?'<div><span>끝까지 버틴 보너스</span><span>'+(gb?'+'+won(gb):'마감 전 퇴근')+'</span></div>':'')+
  (S.noRej?'<div><span>노거절 프로모션</span><span>'+(nr?'+'+won(nr):'실패')+'</span></div>':'')+
- '<div><span>'+accLine().replace(/ (\d+%|-) · /,'</span><span>$1 · ')+'</span></div>'+(gk?'<div><span style="color:var(--stop)">수락률이 낮아 등급 점수가 깎였습니다</span><span style="color:var(--stop)">-'+KB.GRADE_DROP+'점</span></div>':'')+'<div><span>시간당 매출</span><span>'+won(t.gross/hrs)+'</span></div><div><span>유류비</span><span>-'+won(t.fuel)+'</span></div><div><span>유상운송 보험료</span><span>-'+won(ins)+'</span></div><div><span>생활비 (밥값·월세)</span><span>-'+won(LIVING)+'</span></div>'+
+ '<div><span>'+accLine().replace(/ (\d+%|-) · /,'</span><span>$1 · ')+'</span></div>'+msDayRow()+(gk?'<div><span style="color:var(--stop)">수락률이 낮아 등급 점수가 깎였습니다</span><span style="color:var(--stop)">-'+KB.GRADE_DROP+'점</span></div>':'')+'<div><span>시간당 매출</span><span>'+won(t.gross/hrs)+'</span></div><div><span>유류비</span><span>-'+won(t.fuel)+'</span></div><div><span>유상운송 보험료</span><span>-'+won(ins)+'</span></div><div><span>생활비 (밥값·월세)</span><span>-'+won(LIVING)+'</span></div>'+
  '<div class="sum"><span>리스료 내기 전 남긴 돈</span><span>'+won(t.gross-t.fuel-ins-LIVING)+'</span></div></div><label class="small" for="diaryIn" style="display:block;margin-top:12px">오늘의 일기 · 쓰면 라운지 “오늘의 글”에 올라갑니다 (안 써도 됩니다)</label><textarea class="diary" id="diaryIn" maxlength="200" placeholder="오늘 어땠나요? 한 줄이면 됩니다"></textarea><div class="chips">'+DCHIP.map(function(x,i){return '<button data-dq="'+i+'">'+x+'</button>'}).join('')+'</div><button class="big" id="next" style="margin-top:10px">하루 마감</button>','coin',{full:1});
 }
 function nextDay(){
@@ -4849,7 +4974,7 @@ function nextDay(){
  var delta=have()-S.debt-before;S.prevHave=have()-S.debt;
  if(!S.leaseFree){S.avg.push(delta);if(S.avg.length>5)S.avg.shift()}
  S.rested=S.leaseFree;S.leaseFree=false;S.goalHit=false;S.rejStreak=0;S.grit=false;S.warm=false;S.at=S.home;S.away=false;
- if(S.aff==='plus'&&S.br.off>=8){if(brRate()<=KB.PLUS_DAY_REJ&&S.prio<0){S.prio=0;msg+=' 지사에서 배차 우선순위를 되돌렸습니다.'}}S.br={off:0,rej:0,can:0,warn:0,ph:0,vow:0,vowAt:0};S.brLog=[];S.day++;S.clock=SHIFT_START;S.today={cnt:0,gross:0,fuel:0,tip:0,bonus:0};S.combo=0;S.noRej=false;S.sinceRest=0;S.lastBack=false;
+ if(S.aff==='plus'&&S.br.off>=8){if(brRate()<=KB.PLUS_DAY_REJ&&S.prio<0){S.prio=0;msg+=' 지사에서 배차 우선순위를 되돌렸습니다.'}}S.br={off:0,rej:0,can:0,warn:0,ph:0,vow:0,vowAt:0};S.brLog=[];if(S.prio>0)S.prio=0;S.day++;S.clock=SHIFT_START;S.today={cnt:0,gross:0,fuel:0,tip:0,bonus:0};S.combo=0;S.noRej=false;S.sinceRest=0;S.lastBack=false;
  if((S.day-1)%7===0)S.restUsed=false;
  if((S.day-1)%7===0){S.week={cnt:0,done:false,net:0};if(S.cleanWk&&!doja()&&S.insLv<4){S.insLv++;msg+=' 한 주를 위반 없이 탔습니다. 보험이 '+INSN[S.insLv]+'로 내려가 하루 '+won(insNow())+'이 됩니다.'}if(S.cleanWk&&S.pts>0){S.pts=Math.max(0,S.pts-10);msg+=' 벌점이 10점 줄었습니다.'}S.cleanWk=true}
  S.heat=Math.max(0,(S.heat||0)-10);/* 새 아침: 분노 -10 */
@@ -4903,6 +5028,8 @@ document.addEventListener('click',function(ev){
  if(b.dataset.fork!==undefined){if(forkCb)forkCb(+b.dataset.fork);return}
  if(b.dataset.cwhy!==undefined){var cw=b.dataset.cwhy;if(b.dataset.lock){toast(cw==='cook'?'아직 가게에서 기다린 시간이 짧습니다':'이번 콜에는 부딪히거나 넘어진 일이 없었습니다');return}closeSheet();var cwf=cwCb;cwCb=null;if(cwf)cwf(cw==='no'?null:cw);return}
  if(b.dataset.bph!==undefined){bphRes(b.dataset.bph);return}
+ if(b.dataset.sph!==undefined){sphRes(b.dataset.sph);return}
+ if(b.dataset.rush!==undefined){rushRes(b.dataset.rush);return}
  if(b.dataset.aff){S.aff=b.dataset.aff;S.prio=0;S.brStrict=isPlus()&&Math.random()<KB.STRICT_P;closeSheet();toast(isPlus()?'플러스 소속으로 뜁니다':'일반 기사로 뜁니다');if(isPlus()&&!S.brLog.length)brSay('지사장','오늘 저녁 피크 목표 150건입니다. 거절 적당히 합시다');renderAll();save();return}
  if(b.dataset.goal){S.dayGoal=+b.dataset.goal;closeSheet();ready();return}
  if(b.dataset.ev!==undefined&&cur&&cur.ev){var evi=+b.dataset.ev,op=cur.ev.o[evi],mk=typeof op.mg==='function'?op.mg(cur):op.mg,mn=typeof op.mini==='function'?op.mini(cur):op.mini;
@@ -4968,7 +5095,7 @@ document.addEventListener('click',function(ev){
   case 'temptBuy':S.cash-=S.tempt.p;S.splurge++;S.tempt=null;closeSheet();nextDay();break;
   case 'temptHold':S.hold++;S.heldMsg='어제 “'+S.tempt.t+'”를 하루 묵혔습니다. '+won(S.tempt.p)+'만큼 목표에 가까운 채로 아침을 맞습니다. 아직도 필요하다면 그때 사도 늦지 않습니다.';S.tempt=null;closeSheet();nextDay();break;
   case 'rest':stop();if(S.clock+30>=SHIFT_END){toast('쉬기엔 마감이 가깝습니다');idle()}else{S.clock+=30;S.sinceRest=0;S.combo=0;toast('30분 쉬었습니다. 피로 회복');idle()}break;
-  case 'acc':accept();break;
+  case 'acc':if(rushAsk())break;accept();break;
   case 'rej':reject();break;
   case 'noteOk':closeStory();idle();break;
   case 'mgLuck':{var q=MGQ;MGQ=null;if(q)mgFinish(q,undefined,true)}break;
@@ -5322,8 +5449,8 @@ introStart(function(){if(S.bike&&S.why)ready();else contract()});
 })();
 
 /* ---------- 테스트 배포 설정: 이 세 줄만 고치면 됩니다 ---------- */
-try{window.CJT={season:season,realWx:realWx,applyReal:applyReal,wxFromCode:wxFromCode,wxText:wxText,getS:function(){return S},tireAt:tireAt,wearFix:wearFix,wearing:wearing,fallMin:fallMin,mkCode:mkCode,readCode:readCode,applyCode:applyCode,pedHit:pedHit,pedHitEv:pedHitEv,pedPolice:pedPolice,swCheck:swCheck,getPend:function(){return PEND},fixDef:fixDef,fixLoaded:fixLoaded,setS:function(x){S=x},d3init:d3init,getD3:function(){return D3},funAsk:funAsk,showEvent:showEvent,getCur:function(){return cur},setCur:function(c){cur=c},runOp:runOp,memSet:memSet,mgPick:mgPick,heatAdd:heatAdd,yachaCost:yachaCost,miniAsk:miniAsk,mgFinish:mgFinish,renderDex:renderDex,pickEv:pickEv,genCall:genCall,nextDay:nextDay,memCall:memCall,EV:EV,dexSlots:dexSlots,dexEvents:dexEvents,getMGQ:function(){return MGQ},setMGQ:function(q){MGQ=q},evRes:evRes,pickFork:pickFork,FORKS:FORKS,forkVar:forkVar,eventVar:eventVar,deepSub:deepSub,vehAct:vehAct,nextGoal:nextGoal,stageN:stageN,fixLoaded:fixLoaded}}catch(e){}
-var CONFIG={version:'0.63.0',feedback:'',build:'2026-12-15'};
+try{window.CJT={season:season,realWx:realWx,applyReal:applyReal,wxFromCode:wxFromCode,wxText:wxText,getS:function(){return S},tireAt:tireAt,wearFix:wearFix,wearing:wearing,fallMin:fallMin,mkCode:mkCode,readCode:readCode,applyCode:applyCode,pedHit:pedHit,pedHitEv:pedHitEv,pedPolice:pedPolice,swCheck:swCheck,getPend:function(){return PEND},fixDef:fixDef,fixLoaded:fixLoaded,setS:function(x){S=x},d3init:d3init,getD3:function(){return D3},funAsk:funAsk,showEvent:showEvent,getCur:function(){return cur},setCur:function(c){cur=c},runOp:runOp,memSet:memSet,mgPick:mgPick,heatAdd:heatAdd,yachaCost:yachaCost,miniAsk:miniAsk,mgFinish:mgFinish,renderDex:renderDex,pickEv:pickEv,genCall:genCall,nextDay:nextDay,memCall:memCall,EV:EV,dexSlots:dexSlots,dexEvents:dexEvents,getMGQ:function(){return MGQ},setMGQ:function(q){MGQ=q},evRes:evRes,pickFork:pickFork,FORKS:FORKS,forkVar:forkVar,eventVar:eventVar,deepSub:deepSub,vehAct:vehAct,nextGoal:nextGoal,stageN:stageN,fixLoaded:fixLoaded,idle:idle,hud:hud,msGet:msGet,msResolve:msResolve,msLast:msLast,renderAll:renderAll}}catch(e){}
+var CONFIG={version:'0.64.0',feedback:'',build:'2026-12-15'};
 function hotLabel(){try{setTgl('hotBtn','말투',HOT?'현장 말투 그대로':'순하게 다듬은 말투',HOT,'매운맛','순한맛')}catch(e){}}hotLabel();
 try{$('inVer').textContent='v'+CONFIG.version.replace(/\.0$/,'')+' · 체험판'}catch(e){}
 try{$('verTxt').textContent='v'+CONFIG.version+' · '+CONFIG.build;if(CONFIG.feedback)$('fbBtn').hidden=false}catch(e){}
