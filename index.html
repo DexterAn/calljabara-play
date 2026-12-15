@@ -1842,6 +1842,7 @@ var KEY='calljabara-v6', SHIFT_START=18*60, SHIFT_END=24*60, LIVING=20000, INS=2
 
 /* v0.63.0 쿠배갤 조사 반영 — 기사들이 말한 숫자는 모두 여기 한 곳에 둡니다. 다음 단계 값도 여기에 더합니다 */
 var KB={
+ HURT_K:{walk:.05,cyc:.3,kick:.3,pas:.35}, /* 대표님 12/16 — 사고 치료비·수리비 배율. 도보는 거의 안 나옴, 자전거·킥보드는 조금. 그 밖(오토바이·자동차)은 1 */
  WALK_RUN:1.7,      /* 임시값 — 도보에서 조이스틱을 앞으로 밀면 걷는 속도의 몇 배로 뛰나 (숨 게이지가 닳음) */
  /* ---- (1) 수락률과 배취 ---- */
  ACC_WIN:50,        /* 기사 주장 · 확인 필요 — 수락률은 최근 몇 콜로 보나 */
@@ -2205,7 +2206,8 @@ function talk(){var g=S.helm&&gearOf(S.helm);return (g&&g.talk||0)+((S.inn||0)>=
 function fallMin(m){var d=0,h=isCar()?'':S.helm;if(h==='hD')d+=1;if(h==='hN')d-=1;if(h==='hA'||h==='hX')d-=2;
  if(wearing('safety'))d-=1;if(wearing('boots'))d-=2;if(wearing('mesh'))d-=1;if(wearing('pad'))d-=2;if(wearing('crocs')&&S.wx!=='맑음')d+=2;
  m=Math.max(1,m+d);if(isCar())m=Math.max(1,Math.round(m*KB.CAR_EASY_FALL));/* 자동차는 몸 다침이 적음 */if(wearing('airbag'))m=Math.max(1,Math.round(m/2));return m}
-function fallCost(x){return wearing('airbag')?Math.round(x/2/1000)*1000:x}
+function hurtK(){var d=doja();return d&&KB.HURT_K[d]!=null?KB.HURT_K[d]:1}
+function fallCost(x){x=Math.max(x>0?1000:0,Math.round(x*hurtK()/1000)*1000);return wearing('airbag')?Math.round(x/2/1000)*1000:x}
 function stairAdj(){var d=0;if(wearing('crocs'))d-=1;if(wearing('safety'))d+=1;if(wearing('boots'))d+=1;return d}
 function hexs(n){return '#'+('000000'+n.toString(16)).slice(-6)}
 function helmMap(){var m={};GEAR.forEach(function(g){if(g.helm)m[g.id]=g.col});return m}
@@ -4438,7 +4440,7 @@ var FORKS=[
   kn:['아는 샛길로 간다','빠삭한 동네 · 확실',function(c){c.mins-=3;return ['시장 뒤 샛길로 빠졌습니다 · -3분',1]},'n']},
  {id:'yellow',miss:'망설이다 신호를 놓쳤습니다',t:'노란불',cam:true,d:'교차로 30미터 앞에서 신호가 바뀝니다.',o:[
   ['선다','안전 · 그대로',function(c){return ['정지선에 섰습니다. 옆 차로 오토바이는 그대로 지나갑니다',0]}],
-  ['그대로 지나간다','위반 · 단속 위험',function(c){if(c.cam){cw('신호위반 범칙금'),S.cash-=FINE;addPts(15,'신호위반');c.mins+=1;return ['후면단속 카메라에 뒤 번호판이 찍혔습니다 · 범칙금 '+won(FINE),-1]}if(Math.random()<.04*risk()){c.mins+=8;cw('접촉 사고 수리비'),S.cash-=20000;return ['좌회전하던 차와 부딪힐 뻔해 넘어졌습니다 · +8분, 수리비 20,000원',-1]}c.mins-=1;return ['이번에는 아무 일도 없었습니다 · -1분',0]}]]},
+  ['그대로 지나간다','위반 · 단속 위험',function(c){if(c.cam){cw('신호위반 범칙금'),S.cash-=FINE;addPts(15,'신호위반');c.mins+=1;return ['후면단속 카메라에 뒤 번호판이 찍혔습니다 · 범칙금 '+won(FINE),-1]}if(Math.random()<.04*risk()){c.mins+=8;var yc=fallCost(20000);cw('접촉 사고 수리비'),S.cash-=yc;return ['좌회전하던 차와 부딪힐 뻔해 넘어졌습니다 · +8분, 수리비 '+won(yc),-1]}c.mins-=1;return ['이번에는 아무 일도 없었습니다 · -1분',0]}]]},
  {id:'jam',miss:'멍하니 서 있다가 신호 한 번을 더 받았습니다',t:'꽉 막힌 도로',d:'퇴근 차량이 두 차로를 다 막고 서 있습니다.',o:[
   ['차 뒤에서 기다린다','확실 · +1분',function(c){c.mins+=1;return ['신호 두 번을 기다렸습니다 · +1분',0]}],
   ['한 블록 돌아간다','확실 · 그대로',function(c){return ['돌아서 빠져나왔습니다',0]}],
@@ -4840,7 +4842,7 @@ var EV={
  {t:'좌회전 금지, P턴 구간',d:'배달지는 길 건너 바로 저기인데 좌회전이 안 됩니다. 정석대로 P턴하면 세 블록을 돌아야 합니다.',at:.62,o:[
   {l:'횡단보도에서 내려 끌바로 건넌다',s:'합법 · 조금 힘듦',f:function(c){c.mins+=1;return '시동을 끄고 끌고 건넜습니다. 고수들이 시급을 지키는 방법입니다. 손해: 1분.'}},
   {l:'정석대로 P턴한다',s:'합법 · 오래 걸림',f:function(c){c.mins+=4;return '세 블록을 돌아 도착했습니다. 손해: 4분. P턴이 많은 동네에서는 이 시간이 쌓여 시급이 떨어집니다.'}},
-  {l:['그냥 중앙선을 넘어 불법 유턴한다','에라 모르겠다, 중앙선 넘어 유턴 박는다'],s:'위반 · 가장 빠름',f:function(c){if(Math.random()<.25){cw('중앙선 침범 범칙금'),S.cash-=60000;addPts(30,'중앙선 침범');c.mins+=6;return '단속 카메라에 찍혔습니다. 손해: 범칙금 60,000원, 벌점 30점, 6분. 오늘 번 배달 열 건이 날아갔습니다.'}if(Math.random()<.15){c.mins+=20;cw('넘어질 뻔한 사고 수리비'),S.cash-=30000;return '마주 오던 차와 부딪힐 뻔해 넘어졌습니다. 손해: 20분, 수리비 30,000원.'}return '이번에는 아무 일도 없었습니다. 아낀 시간: 약 3분.'}}]},
+  {l:['그냥 중앙선을 넘어 불법 유턴한다','에라 모르겠다, 중앙선 넘어 유턴 박는다'],s:'위반 · 가장 빠름',f:function(c){if(Math.random()<.25){cw('중앙선 침범 범칙금'),S.cash-=60000;addPts(30,'중앙선 침범');c.mins+=6;return '단속 카메라에 찍혔습니다. 손해: 범칙금 60,000원, 벌점 30점, 6분. 오늘 번 배달 열 건이 날아갔습니다.'}if(Math.random()<.15){c.mins+=20;var pc=fallCost(30000);cw('넘어질 뻔한 사고 수리비'),S.cash-=pc;return '마주 오던 차와 부딪힐 뻔해 넘어졌습니다. 손해: 20분, 수리비 '+won(pc)+'.'}return '이번에는 아무 일도 없었습니다. 아낀 시간: 약 3분.'}}]},
  {rare:1,t:'깜빡이 없이 끼어든 차',at:.66,d:function(c){c.drv=pick(['정장 차림 아저씨','SUV를 모는 아주머니','외제차를 탄 청년','승합차 사장님','초보운전 딱지를 붙인 차']);return '옆 차로 승용차가 깜빡이도 없이 밀고 들어왔습니다. 급브레이크를 잡아 겨우 섰고 배달통이 덜컹합니다. 신호에 나란히 서자 '+c.drv+'이(가) 창문을 내립니다. <b>“오토바이가 왜 거기로 다녀요!”</b>'},o:[
   {l:['영상이 찍혔다고 알려 주고 간다','“블박에 다 찍혔어요. 신고합니다” 하고 간다'],s:['증거가 있으면 통함','캠 없으면 허세'],f:function(c){if(S.gear.cam||S.gear.hcam){c.tip+=ev15(2000);return '상대가 말없이 창문을 올립니다. 영상을 첨부해 신고했고, 며칠 뒤 상대에게 범칙금이 나갔다는 알림이 옵니다. 보상: 사고 예방 포상 '+won(ev15(2000))+', 그리고 통쾌함.'}if(Math.random()<.4)return '상대가 움찔하고 창문을 올렸습니다. 사실 블랙박스는 없습니다. 보상: 없음. 들키지 않았을 뿐입니다.';c.mins+=3;return '“찍어 봐, 어디.” 블랙박스가 없다는 걸 들켰습니다. 한참 훈계를 들었습니다. 손해: 3분.'}},
   {l:['“창문 좀 내려 보세요” 야차 뜰래?','헬멧 벗고 창문 두드린다. 야차 뜰래?'],s:['일이 커질 것 같긴 하다','도로 위 싸움은 손해라는 걸 안다'],mg:'blocks',mgL:4,f:function(c,w){c.fx='fight';S.stat.bad=(S.stat.bad||0)+1;if(typeof w==='boolean'?w:Math.random()<.2){c.fres='win';c.mins+=4;return '기싸움에서 이겼습니다. 상대가 “알았어요, 미안해요” 하고 창문을 올린 채 가 버렸습니다. 속은 시원합니다. 손해: 4분.'}c.fres='ko';if(Math.random()<.5){c.mins+=22;cw('싸움 합의금'),S.cash-=50000;return '기싸움에서 밀렸습니다. 상대 차 블랙박스에 창문 두드리는 장면이 다 찍혔습니다. 협박으로 신고당했습니다. 손해: 조사 22분, 합의금 50,000원. 끼어든 건 저쪽인데 물어 준 건 이쪽입니다.'}c.mins+=12;cw('싸움 합의금'),S.cash-=10000;return '상대가 한 수 위였습니다. 말 한마디 못 하고 밀려났고 그사이 오토바이가 넘어졌습니다. 손해: 12분, 수리비 10,000원.'}},
@@ -4951,7 +4953,7 @@ EV.chun=EV.pool.filter(function(e){return e.chun})[0];
  if((e=ev('좌회전 금지, P턴 구간')))e.walk={t:'길 건너 바로 저기인데',d:'배달지는 길 건너 바로 저기인데 건널목이 저 멀리 있습니다. 건널목까지 돌아가면 두 블록을 걸어야 합니다.',o:[
   {l:'건널목까지 걸어가 초록불에 건넌다',s:'안전 · 조금 걸림',f:function(c){c.mins+=2;return '건널목까지 걸어가 초록불에 맞춰 건넜습니다. 손해: 2분. 걸음이 가장 확실한 길입니다.'}},
   {l:'지하도로 내려가 건넌다',s:'안전 · 계단이 있음',f:function(c){c.mins+=1;return '계단을 내려가 지하도로 건넜습니다. 손해: 1분. 비가 와도 젖지 않았습니다.'}},
-  {l:['차가 끊길 때 무단횡단한다','에라 모르겠다, 차 사이로 무단횡단한다'],s:'위반 · 위험 · 가장 빠름',f:function(c){if(Math.random()<.2){cw('무단횡단 범칙금'),S.cash-=20000;c.mins+=3;return '건너다 경찰에게 걸렸습니다. 손해: 범칙금 20,000원, 3분.'}if(Math.random()<.12){c.mins+=12;cw('넘어짐 치료비'),S.cash-=30000;return '달려오는 차에 놀라 넘어졌습니다. 다행히 스치기만 했습니다. 손해: 12분, 치료비 30,000원.'}return '이번에는 아무 일도 없었습니다. 아낀 시간: 약 2분.'}}]};
+  {l:['차가 끊길 때 무단횡단한다','에라 모르겠다, 차 사이로 무단횡단한다'],s:'위반 · 위험 · 가장 빠름',f:function(c){if(Math.random()<.2){cw('무단횡단 범칙금'),S.cash-=20000;c.mins+=3;return '건너다 경찰에게 걸렸습니다. 손해: 범칙금 20,000원, 3분.'}if(Math.random()<.12){c.mins+=12;var wc=fallCost(30000);cw('넘어짐 치료비'),S.cash-=wc;return '달려오는 차에 놀라 넘어졌습니다. 다행히 스치기만 했습니다. 손해: 12분, 치료비 '+won(wc)+'.'}return '이번에는 아무 일도 없었습니다. 아낀 시간: 약 2분.'}}]};
  if((e=ev('“눈 똑바로 떠”')))e.walk={sub:[['가게 앞 인도를 시동 끄고 끌고 가는데','가게 앞 인도를 걸어가는데'],['헬멧이 휘청합니다','가방이 휘청합니다'],['헬멧 쓰고 다니니까 앞이 안 보여?','가방 메고 다니니까 앞이 안 보여?'],['헬멧을 빤히 봅니다','얼굴을 빤히 봅니다'],['라이더 선배','배달 선배'],['같이 타던','같이 뛰던'],['헬멧이 바닥을 굴렀습니다','배달 가방이 바닥을 굴렀습니다']]};
  if((e=ev('무단횡단')))e.walk={sub:[['헬멧 벗고 ',''],['헬멧을 벗고 ','']]};
  if((e=EV.good.filter(function(x){return x.t==='비에 젖지 않게'})[0]))e.walk={sub:[['헬멧의 물기를 닦고 간다','어깨의 물기를 닦고 간다']]};
@@ -6259,7 +6261,7 @@ try{window.CJT={season:season,realWx:realWx,applyReal:applyReal,wxFromCode:wxFro
   else{L=dexEvents().filter(function(x){return x.t===title});e=L[0]}
   if(!e)return false;c.ev=e;showEvent(c,function(){});return true}
 ,tireAt:tireAt,wearFix:wearFix,wearing:wearing,fallMin:fallMin,mkCode:mkCode,readCode:readCode,applyCode:applyCode,pedHit:pedHit,pedHitEv:pedHitEv,pedPolice:pedPolice,swCheck:swCheck,getPend:function(){return PEND},louPost:louPost,louS:louS,louSync:louSync,louFame:louFame,louDrafts:louDrafts,louMoney:louMoney,louAll:louAll,louBest:louBest,louScore:louScore,louSamples:louSamples,louHzZone:louZoneForTest,fixDef:fixDef,fixLoaded:fixLoaded,setS:function(x){S=x},d3init:d3init,getD3:function(){return D3},funAsk:funAsk,showEvent:showEvent,getCur:function(){return cur},setCur:function(c){cur=c},runOp:runOp,memSet:memSet,mgPick:mgPick,heatAdd:heatAdd,yachaCost:yachaCost,miniAsk:miniAsk,mgFinish:mgFinish,renderDex:renderDex,pickEv:pickEv,genCall:genCall,nextDay:nextDay,memCall:memCall,EV:EV,dexSlots:dexSlots,dexEvents:dexEvents,getMGQ:function(){return MGQ},setMGQ:function(q){MGQ=q},evRes:evRes,pickFork:pickFork,FORKS:FORKS,forkVar:forkVar,eventVar:eventVar,deepSub:deepSub,vehAct:vehAct,nextGoal:nextGoal,stageN:stageN,fixLoaded:fixLoaded,idle:idle,hud:hud,msGet:msGet,msResolve:msResolve,msLast:msLast,renderAll:renderAll}}catch(e){}
-var CONFIG={version:'0.69.2',feedback:'',build:'2026-12-16'};
+var CONFIG={version:'0.69.3',feedback:'',build:'2026-12-16'};
 function hotLabel(){try{setTgl('hotBtn','말투',HOT?'현장 말투 그대로':'순하게 다듬은 말투',HOT,'매운맛','순한맛')}catch(e){}}hotLabel();
 try{$('inVer').textContent='v'+CONFIG.version.replace(/\.0$/,'')+' · 체험판'}catch(e){}
 try{$('verTxt').textContent='v'+CONFIG.version+' · '+CONFIG.build;if(CONFIG.feedback)$('fbBtn').hidden=false}catch(e){}
