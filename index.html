@@ -347,6 +347,14 @@ input[type=text]:focus{border-color:var(--amber);outline:0}
 .call .ring rect{width:calc(100% - 6px);height:calc(100% - 6px);fill:none;stroke:#ffd86b;stroke-width:6;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:0;animation:ringDrain var(--sec,10s) linear forwards}
 @keyframes ringDrain{0%{stroke-dashoffset:0;stroke:#ffd86b}65%{stroke:#ffd86b}100%{stroke-dashoffset:100;stroke:#ff4a3d}}
 .btns{display:grid;grid-template-columns:1fr 2.2fr;gap:10px;align-items:stretch}
+/* v0.67 앱 켜기·끄기 한 줄 + 비교 카드(두 콜 나란히) */
+.appsBar{display:grid;gap:6px}.appsRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.appb{padding:9px 4px;border-radius:14px;font-size:15px;line-height:1.15;--c1:#34479a;--c2:#233276;--cd:#0b1240;border-left:7px solid var(--c)}
+.appb small{display:block;font-size:11px;font-weight:600;margin-top:2px}
+.appb:not(.on){filter:grayscale(1);opacity:.55}.appb[data-lk]{opacity:.45}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dside{display:flex;flex-direction:column;gap:6px;min-width:0;padding:8px;border-radius:14px;background:rgba(0,0,0,.18);border:2px solid var(--line)}
+.dside .fee{font-size:26px}.dside .dtags{display:flex;flex-wrap:wrap;gap:4px}.dside .tag{font-size:10.5px;padding:2px 6px}.dside .small{font-size:11.5px}.dside button.ok{padding:12px 6px;font-size:16px;margin-top:auto}
+.missln{opacity:.95}.dside .missln{font-size:11px}
 .quest .btns{position:sticky;bottom:6px;z-index:2}/* 카드가 길어도 수락·거절은 화면 아래에 붙어 있다 */
 button.no{padding:10px 8px;font-size:14px;border-radius:14px}
 .btns button.ok{padding:16px 10px}
@@ -1811,14 +1819,14 @@ var KB={
  STRICT_P:.35,      /* 플러스를 고를 때 빡빡한 지사를 만날 확률 */
  STRICT_WIN:10,     /* 빡빡한 지사가 보는 최근 콜 수 */
  STRICT_N:2,        /* 그중 이만큼 빠지면 지사 전화 */
- GRADE_KEEP_ACC:.8, /* 기사 주장 · 확인 필요 — 등급 유지 수락률 */
+ GRADE_KEEP_ACC:.8, /* (v0.67부터는 GRADE_KEEP_BY 를 씀 — 옛 값 보관) */
  GRADE_DROP:120,    /* 유지 못 하고 하루를 마칠 때 깎는 등급 점수 */
  GRADE_KEEP_IDX:2,  /* 유지 조건이 붙는 등급(블루=2) 이상 */
  /* ---- (2) 피크 미션 · 퀵잇 부스터 · 깜미 · 플러스 세트 (v0.64.0) ---- */
  MS_DINNER:[18*60,21*60],       /* 대표님 답 12/15 — 달려요 저녁 피크 미션 구간 */
  MS_LATE:[21*60+30,24*60],      /* 대표님 답 12/15 — 달려요 야식 피크 미션 구간 */
- MS_TIERS:[[2,2000],[4,5000],[6,9000]], /* 게임 속도(하루 10~14콜)에 맞춰 줄인 값. 실제 기사 글은 4·7·10건 수준 · 확인 필요 — [달려요 완료 건수, 그 단계까지 받는 총 금액]. 임시값 */
- MS_TIERS_LATE:[[2,1500],[4,4000]],       /* 게임 속도에 맞춘 값 · 확인 필요 — 야식 구간. 임시값 */
+ MS_TIERS:[[2,1200],[4,3000],[6,5000]], /* v0.67: 앱을 하나만 켤 수 있게 되며 모든 콜이 달려요 미션에 쌓여 금액을 [2000,5000,9000]에서 내림. 게임 속도(하루 10~14콜)에 맞춰 줄인 값. 실제 기사 글은 4·7·10건 수준 · 확인 필요 — [달려요 완료 건수, 그 단계까지 받는 총 금액]. 임시값 */
+ MS_TIERS_LATE:[[2,800],[4,2000]],       /* v0.67: [1500,4000]에서 내림(위와 같은 까닭). 게임 속도에 맞춘 값 · 확인 필요 — 야식 구간. 임시값 */
  MS_ACC:.7,         /* 기사 주장 · 확인 필요 — 구간이 끝날 때 수락률이 이 이상이어야 보너스가 나감 */
  MS_LAST_MIN:20,    /* 막판: 다음 단계까지 1건 남고 구간이 이만큼(분) 이하로 남았을 때 */
  MS_CROWD:1.4,      /* 기사 주장 · 확인 필요 — 막판에 콜 대기 시간 배수(기사들이 몰려서 콜이 준다) */
@@ -1894,7 +1902,17 @@ var KB={
  CAR_JAM:1.3,           /* 기사 주장 · 확인 필요 — 18~20시 막히는 시간 이동 시간 배수 */
  CAR_JAM_AT:[18*60,20*60], /* 막히는 시간대 */
  CAR_SPEED:1.05,        /* 임시값 — 자동차 기본 이동 시간 배수(오토 젯트 1.05와 같음) */
- CAR_EASY_FALL:.4       /* 임시값 — 자동차는 몸 다침이 적어 사고 시간 손해를 이 배수로 줄임 */
+ CAR_EASY_FALL:.4,      /* 임시값 — 자동차는 몸 다침이 적어 사고 시간 손해를 이 배수로 줄임 */
+ /* ---- (5) 두 앱 골라 타기 · 등급의 양면 (v0.67.0) ---- */
+ APPS_DEF:{dal:1,quick:1,dn:0}, /* 임시값 — 처음 켜 두는 앱(달려요·퀵잇). 동네콜은 꺼 둠 */
+ DAL_FEE:.82,          /* 임시값 — 달려요 단가 배수(예전 .95). 한 앱만 켤 수 있게 되어 달려요 수입이 늘어, 20일 수입이 v0.66과 ±10% 안에 들도록 내림 */
+ BACK_P:.35,            /* 임시값 — 달려요를 마친 뒤 뒷콜이 꽂힐 확률(예전 .55). 예전엔 다음 콜 앱이 무작위라 뒷콜을 달려요가 받는 일이 드물었는데, 이제 뒷콜은 같은 앱(달려요)이라 한 앱만 켜면 대기가 크게 줄어 내림 */
+ MULTI_WAIT:.8,         /* 기사 주장 · 확인 필요 — 두 앱 이상 켜면 콜 사이 대기 시간 배수(콜이 더 자주 옴). 대신 동시 배차는 없음 */
+ DUAL_P:.2,             /* 임시값 — 달려요·퀵잇을 같이 켰을 때 두 콜이 동시에 뜨는 비교 카드 확률 */
+ GRADE_KEEP_BY:[0,0,.75,.8,.85], /* 기사 주장 · 확인 필요 — 등급(새내기·그린·블루·골드·퍼플)별 유지 수락률. 높을수록 거절 여유가 줄어 '목줄' */
+ RAIN_BONUS:[0,0,0,.2,.4], /* 기사 주장 · 확인 필요 — 등급별 우천 할증 비율(비·눈 오는 날 단가에 곱함). 골드 +20%, 퍼플 +40%(마스터 후기 40%) */
+ CROWD_BY:[1,1,1,.75,.5],  /* 임시값 — 미션 막판 몰림(MS_CROWD)을 등급별로 덜 타는 정도. 1=그대로, 낮을수록 덜 탐 */
+ MIX_DAYS:2             /* 임시값 — 두 앱을 섞어 탄 날이 이만큼 쌓이면 와리가리 선배 한마디 */
 };
 var K3={};/* 검사용 횟수(저장 안 함): 새 상황이 몇 번 나왔는지 */
 function k3(n){K3[n]=(K3[n]||0)+1}
@@ -1951,7 +1969,7 @@ function bikeOf(id){return BIKES.filter(function(x){return x.id===id})[0]}
 function rideCost(i){return RIDES[i].price-(S.own?Math.round(RIDE().price*.5):depBack())}
 function target(){if(!S.own){var g=stageN()>=0?nextGoal():null;return g?g.p:OWN_PRICE}var i=(S.ride||0)+1;return i<RIDES.length?rideCost(i)+(RIDES[i].lic&&!S.lic?LIC:0):0}
 var PF=[
- {id:'dal',n:'달려요',c:'#ffb020',fee:.95,jodae:.7,back:true,d:'단가는 낮은 편. 바쁠 때 뒷콜이 미리 꽂혀 대기가 없습니다. 거리는 내비 기준이라지만 자체 계산이라 실제보다 조금 짧게 나옵니다'},
+ {id:'dal',n:'달려요',c:'#ffb020',fee:KB.DAL_FEE,jodae:.7,back:true,d:'단가는 낮은 편. 바쁠 때 뒷콜이 미리 꽂혀 대기가 없습니다. 거리는 내비 기준이라지만 자체 계산이라 실제보다 조금 짧게 나옵니다'},
  {id:'quick',n:'퀵잇',c:'#4fd1c5',fee:1.08,jodae:1.8,d:'단가는 조금 높지만 조대에 자주 걸립니다. 거리를 직선으로 계산해서, 직선 3km면 실제로는 4.5km를 달립니다'},
  {id:'dn',n:'동네콜',c:'#b79cff',fee:1,jodae:1,cut:500,d:'일반대행(일대). 기본 4,000원에 3km까지 같은 값입니다. 지사 수수료가 건당 500원(지사 소속), 프리·부업 기사는 15%가 빠집니다'}];
 var STORES0=[
@@ -2218,6 +2236,7 @@ var TEMPT=[
  {t:'블루투스 헤드셋',p:110000,d:'11만 원. 있으면 좋긴 합니다.'}];
 function fresh(){return {v:6,prog:(SIM&&!(process.env&&process.env.PROG==='1'))?0:1,owned:{walk:1},dep:0,depCut:0,leaseId:'',region:null,home:0,at:0,away:false,dong:{},grit:false,shops:{},met:{},reviews:[],warm:false,why:'',dayGoal:25,save:0,autoSave:false,restUsed:false,leaseFree:false,rested:false,rage:0,rejStreak:0,notes:[],avg:[],goalHit:false,hold:0,splurge:0,heldMsg:'',phase:'contract',day:1,clock:SHIFT_START,cash:50000,wx:'맑음',gihal:false,market:'보통',bike:null,own:false,seized:false,
  debt:0,overdue:0,offered:0,accepted:0,combo:0,gear:{},wear:{},noRej:false,sinceRest:0,batt:0,lastBack:false,mg:{st:{},win:{},play:{},best:{}},mem:{},dex:{},inn:0,later:[],mgBag:[],mgLast:'',evHist:[],chunDoor:{},honey:0,heat:0,
+ apps:{dal:KB.APPS_DEF.dal,quick:KB.APPS_DEF.quick,dn:KB.APPS_DEF.dn},gpA:{dal:0,quick:0},accLogA:{dal:[],quick:[],dn:[]},
  today:{cnt:0,gross:0,fuel:0,tip:0,bonus:0},sign:{},week:{cnt:0,done:false,min:0},stat:{cnt:0,gross:0,overdue:0,seized:0,heart:0}}}
 var S=fresh(), cur=null, tm=null, raf=null, RUN=null, UI='dark', stepCb=null, lastRc='';
 try{UI=localStorage.getItem('calljabara-ui')||'dark'}catch(e){}
@@ -2264,7 +2283,7 @@ function applyUI(){skyBtn();sndLabel();autoLabel();ctlLabel();lefLabel();calmLab
 function fixLoaded(){if(S.own&&(S.ride||0)>=RIDES.length)S.ride=RIDES.length-1;S.prog=S.prog||0;S.owned=S.owned||{walk:1};S.dep=S.dep||0;S.depCut=S.depCut||0;S.leaseId=S.leaseId||'';/* 예전 저장은 그대로: 도자킥이면 그 탈것을 가진 것으로, 리스 중이면 그 리스를 이어서 */if(S.bike&&S.bike.doja)S.owned[S.bike.doja]=1;if(S.bike&&S.bike.car)S.owned.car=1;if(S.bike&&!S.bike.doja&&!S.bike.car&&!S.own&&!S.leaseId)S.leaseId=S.bike.id; S.phase='ready'; S.clock=SHIFT_START; S.mg=S.mg||{};['st','win','play','best'].forEach(function(k){S.mg[k]=S.mg[k]||{}})}
 function fixDef(imp){
 wearFix();S.mem=S.mem||{};S.dex=S.dex||{};S.inn=S.inn||0;S.later=S.later||[];S.mgBag=S.mgBag||[];S.mgLast=S.mgLast||'';S.evHist=S.evHist||[];S.chunDoor=S.chunDoor||{};S.honey=S.honey||0;S.heat=S.heat||0;S.fav=S.fav||{};pairSync();flowInit();S.stat=S.stat||{};S.stat.funW=S.stat.funW||0;S.stat.funL=S.stat.funL||0;S.funDue=S.funDue||null;
-S.pts=S.pts||0;S.susp=S.susp||0;S.insLv=S.insLv||0;S.gp=S.gp||0;S.starPaid=S.starPaid||0;S.starFree=(S.starFree||0)+(S.star||0);S.star=0;/* 옛 저장의 별(S.star)만 한 번 옮김 — 전에는 stars()를 더해 앱을 열 때마다 별이 불어났음 */S.led=S.led||[];S.lots=S.lots||[];S.look=S.look||{};S.cos=S.cos||{};if(S.cleanWk===undefined)S.cleanWk=true;S.br=S.br||{off:0,rej:0,can:0,warn:0};S.accLog=S.accLog||[];S.brStrict=!!S.brStrict;S.accWarned=!!S.accWarned;S.brLog=S.brLog||[];S.liar=S.liar||{};S.exile=S.exile||{};S.chunMemo=S.chunMemo||{};S.clean=S.clean||{};S.ban=S.ban||{};S.sign=S.sign||{};S.week=S.week||{cnt:0,done:false};S.week.min=S.week.min||0;if(S.seed===undefined)S.seed=Math.floor(Math.random()*5);
+S.pts=S.pts||0;S.susp=S.susp||0;S.insLv=S.insLv||0;S.gp=S.gp||0;S.starPaid=S.starPaid||0;S.starFree=(S.starFree||0)+(S.star||0);S.star=0;/* 옛 저장의 별(S.star)만 한 번 옮김 — 전에는 stars()를 더해 앱을 열 때마다 별이 불어났음 */S.led=S.led||[];S.lots=S.lots||[];S.look=S.look||{};S.cos=S.cos||{};if(S.cleanWk===undefined)S.cleanWk=true;S.br=S.br||{off:0,rej:0,can:0,warn:0};S.accLog=S.accLog||[];S.brStrict=!!S.brStrict;S.accWarned=!!S.accWarned;if(!S.gpA)S.gpA={dal:S.gp||0,quick:S.gp||0};if(!S.accLogA)S.accLogA={dal:S.accLog.slice(),quick:S.accLog.slice(),dn:[]};if(!S.apps)S.apps=S.aff==='plus'?{dal:1,quick:0,dn:0}:{dal:KB.APPS_DEF.dal,quick:KB.APPS_DEF.quick,dn:KB.APPS_DEF.dn};if(!S.apps.dal&&!S.apps.quick&&!S.apps.dn)S.apps.dal=1;/* v0.67 옛 저장 이전: 등급 점수는 두 앱 모두에, 수락률 기록도 두 앱 모두에 이어받음 */S.brLog=S.brLog||[];S.liar=S.liar||{};S.exile=S.exile||{};S.chunMemo=S.chunMemo||{};S.clean=S.clean||{};S.ban=S.ban||{};S.sign=S.sign||{};S.week=S.week||{cnt:0,done:false};S.week.min=S.week.min||0;if(S.seed===undefined)S.seed=Math.floor(Math.random()*5);
 }
 try{var sv=JSON.parse(localStorage.getItem(KEY)||'null'); if(sv&&sv.v===6&&sv.bike&&sv.why&&sv.region){S=sv; fixLoaded()}}catch(e){}
 fixDef(false);
@@ -2368,7 +2387,7 @@ function hud(){
  if(S.region&&S.why)$('mWx').textContent=(S.away?'유배지 · 빈차 복귀 중':REG().d[S.at])+' · '+wxText()+crowdWord();setNum('sGross',S.today.gross);
  try{var gd=document.querySelector('#tabs [data-v="garage"] .dot'),gg=S.prog&&!S.own&&nextGoal();if(gd)gd.hidden=!(gg&&have()>=gg.p)||$('v-garage').classList.contains('on')}catch(e){}
  var pn=(S.notes||[]).length+(S.reviews||[]).length+(S.proud||[]).length,dp=$('dotPay');if(S.seenPay===undefined)S.seenPay=pn;if(dp)dp.hidden=!(pn>S.seenPay)||$('v-pay').classList.contains('on');
- {var ar=accRate();$('sAcc').textContent=S.accLog.length?Math.round(ar*100)+'%'+(S.accLog.length>=KB.ACC_MIN&&ar<.5?' · 꿀벌':''):'-';$('sAcc').style.color=S.accLog.length>=KB.ACC_MIN?(ar<KB.ACC_CUT?'var(--stop)':ar<KB.ACC_WARN?'var(--amber)':''):''}
+ {var ab=accHud(),ar=ab?ab.r:1;$('sAcc').textContent=ab?(appsOnN()>1?{dal:'달 ',quick:'퀵 ',dn:'동 '}[ab.a]:'')+Math.round(ar*100)+'%'+(ab.n>=KB.ACC_MIN&&ar<.5?' · 꿀벌':''):'-';$('sAcc').style.color=ab&&ab.n>=KB.ACC_MIN?(ar<KB.ACC_CUT?'var(--stop)':ar<KB.ACC_WARN?'var(--amber)':''):''}
  msChip();
 }
 function mapIdle(){RUN=null;d3hide()}
@@ -2378,11 +2397,11 @@ function pedTitle(n){return n>=10?' · 인도의 무법자':''}
 function pedLine(){var n=S.stat.pedHit||0,w=S.stat.walkRide||0;return (n?'<div><span>들이받은 행인</span><span>'+n+'명'+pedTitle(n)+'</span></div>':'')+(w?'<div><span>인도 주행 단속</span><span>'+w+'회</span></div>':'')}
 function renderPay(){
  var t=S.today,net=t.gross-t.fuel,hrs=Math.max(.5,(Math.min(S.clock,SHIFT_END)-SHIFT_START)/60);
- $('payToday').innerHTML='<div><span>배달 건수</span><span>'+t.cnt+'건</span></div><div><span>'+accLine().replace(/ (\d+%|-) · /,'</span><span>$1 · ').replace('수락률(최근 '+KB.ACC_WIN+'콜)','수락률 (최근 '+KB.ACC_WIN+'콜)')+'</span></div><div><span>매출</span><span>'+won(t.gross)+'</span></div><div><span>시간당 매출</span><span>'+(t.cnt?won(t.gross/hrs):'-')+'</span></div><div><span>원천세 3.3% (매출에서 이미 빠짐)</span><span>'+won(t.tax||0)+'</span></div><div><span>유류비</span><span>-'+won(t.fuel)+'</span></div><div class="sum"><span>오늘 순수익 (고정비 전)</span><span>'+won(net)+'</span></div>';
+ $('payToday').innerHTML='<div><span>배달 건수</span><span>'+t.cnt+'건</span></div>'+appRows()+'<div><span>'+accLine().replace(/ (\d+%|-) · /,'</span><span>$1 · ').replace('수락률(최근 '+KB.ACC_WIN+'콜)','수락률 (최근 '+KB.ACC_WIN+'콜)')+'</span></div><div><span>매출</span><span>'+won(t.gross)+'</span></div><div><span>시간당 매출</span><span>'+(t.cnt?won(t.gross/hrs):'-')+'</span></div><div><span>원천세 3.3% (매출에서 이미 빠짐)</span><span>'+won(t.tax||0)+'</span></div><div><span>유류비</span><span>-'+won(t.fuel)+'</span></div><div class="sum"><span>오늘 순수익 (고정비 전)</span><span>'+won(net)+'</span></div>';
 if($('payMs'))$('payMs').innerHTML=msRows();
  $('payWeek').innerHTML='<div><span>이번 주 '+WEEK_GOAL+'건 채우기</span><span>'+S.week.cnt+' / '+WEEK_GOAL+'건</span></div><div><span>달성 보너스</span><span>'+(S.week.done?'지급 완료':won(WEEK_BONUS))+'</span></div><div><span>남은 기간</span><span>'+(7-((S.day-1)%7))+'일</span></div><div><span>이번 주 운행 시간 (환산)</span><span>'+weekHrs()+'시간'+(weekHrs()>=KB.WEEK_HRS_WARN?' · 경고':'')+'</span></div>';
  var s=S.stat;
- $('payAll').innerHTML='<div><span>플랫폼 등급</span><span>'+gradeTxt()+'</span></div><div><span>보험 요율</span><span>'+(isCar()?'유상운송 · 하루 '+won(insNow()):doja()?'시간제':INSN[S.insLv||0]+' · 하루 '+won(insNow()))+'</span></div><div><span>벌점</span><span>'+(S.pts||0)+' / 40점</span></div><div><span>별</span><span>'+stars()+'개</span></div><div><span>총 배달</span><span>'+s.cnt+'건</span></div><div><span>총 매출</span><span>'+won(s.gross)+'</span></div><div><span>연체</span><span>'+s.overdue+'회</span></div><div><span>압류</span><span>'+s.seized+'회</span></div><div><span>수락률 (최근 '+KB.ACC_WIN+'콜)</span><span>'+(S.accLog.length?Math.round(accRate()*100)+'%':'-')+(S.offered?' · 누적 '+S.accepted+'/'+S.offered+'건':'')+'</span></div><div><span>목표 시간 내 완료 (최근 10건)</span><span>'+((S.prof||[]).length?(S.prof.reduce(function(a,b){return a+b},0))+' / '+S.prof.length+'건 · 콜 수질 '+(quality()>0?'좋음':quality()<0?'나쁨':'보통'):'-')+'</span></div><div><span>배달 완료율</span><span>'+(s.accN?Math.round((s.doneN||0)/s.accN*100)+'%':'-')+'</span></div><div><span>고객 평점 (추천 비율)</span><span>'+(function(){var g=s.heart+Math.round((s.doneN||0)*.15),b=s.bad||0;return g+b?Math.round(g/(g+b)*100)+'%':'-'})()+'</span></div><div><span>출근한 날 (꾸준함)</span><span>'+(s.work||0)+'일 · '+rankName()+'</span></div><div><span>보람 (감사 인사)</span><span>'+s.heart+'번</span></div><div><span>충동을 하루 묵힌 횟수</span><span>'+S.hold+'번</span></div>'+pedLine();
+ $('payAll').innerHTML=''+gradeRows()+'<div><span>보험 요율</span><span>'+(isCar()?'유상운송 · 하루 '+won(insNow()):doja()?'시간제':INSN[S.insLv||0]+' · 하루 '+won(insNow()))+'</span></div><div><span>벌점</span><span>'+(S.pts||0)+' / 40점</span></div><div><span>별</span><span>'+stars()+'개</span></div><div><span>총 배달</span><span>'+s.cnt+'건</span></div><div><span>총 매출</span><span>'+won(s.gross)+'</span></div><div><span>연체</span><span>'+s.overdue+'회</span></div><div><span>압류</span><span>'+s.seized+'회</span></div><div><span>수락률 (최근 '+KB.ACC_WIN+'콜)</span><span>'+(S.accLog.length?Math.round(accRate()*100)+'%':'-')+(S.offered?' · 누적 '+S.accepted+'/'+S.offered+'건':'')+'</span></div><div><span>목표 시간 내 완료 (최근 10건)</span><span>'+((S.prof||[]).length?(S.prof.reduce(function(a,b){return a+b},0))+' / '+S.prof.length+'건 · 콜 수질 '+(quality()>0?'좋음':quality()<0?'나쁨':'보통'):'-')+'</span></div><div><span>배달 완료율</span><span>'+(s.accN?Math.round((s.doneN||0)/s.accN*100)+'%':'-')+'</span></div><div><span>고객 평점 (추천 비율)</span><span>'+(function(){var g=s.heart+Math.round((s.doneN||0)*.15),b=s.bad||0;return g+b?Math.round(g/(g+b)*100)+'%':'-'})()+'</span></div><div><span>출근한 날 (꾸준함)</span><span>'+(s.work||0)+'일 · '+rankName()+'</span></div><div><span>보람 (감사 인사)</span><span>'+s.heart+'번</span></div><div><span>충동을 하루 묵힌 횟수</span><span>'+S.hold+'번</span></div>'+pedLine();
  if($('proud'))$('proud').innerHTML=(S.proud||[]).length?S.proud.slice().reverse().map(function(x){return '<div class="note" style="background:var(--panel);color:var(--ink);border:1px solid var(--line)"><small>'+x[1]+'일 차</small>'+proudText(x[0])+'</div>'}).join(''):'<p class="small">배달하며 쌓인 일들이 한 줄씩 적힙니다. 돈과 상관없는 기록입니다.</p>';
  $('notes').innerHTML=S.notes.length?S.notes.map(function(i){return '<div class="note"><small>'+noteHead(i)+'</small>'+NOTES[i][1]+'</div>'}).join(''):'<p class="small">고객이 남긴 쪽지와, 기사에게는 들리지 않는 속마음이 여기에 모입니다.</p>';
  $('reviews').innerHTML=S.reviews.length?S.reviews.map(function(x){return '<div class="note" style="background:#e6f6ec;color:#0f3320"><small style="color:#1f7a47">고객 후기 · '+x[1]+'</small>'+REVIEWS[x[0]]+'</div>'}).join(''):'<p class="small">콜을 빠르게 받아 같은 가게를 다시 찾으면, 사장님이 내 배달에 달린 후기를 보여 줍니다.</p>';
@@ -2523,15 +2542,24 @@ function isPlus(){return S.aff==='plus'}
 function brName(){return (S.region?REG().n:'우리')+'중앙(가상)'}
 function brRate(){return S.br.off?(S.br.rej+S.br.can)/S.br.off:0}
 /* v0.63.0 최근 콜 기준 수락률: 1=수락 후 완료, 0=거절·배취 */
-function accRate(){var L=S.accLog||[],i,a=0;if(L.length<KB.ACC_MIN)return 1;for(i=0;i<L.length;i++)a+=L[i];return a/L.length}
-function accPush(v){S.accLog=S.accLog||[];S.accLog.push(v);while(S.accLog.length>KB.ACC_WIN)S.accLog.shift()}
+/* v0.67: 앱별 기록. S.accLog 는 앱 구분 없이 합친 기록(통계·빡빡한 지사용), S.accLogA 는 달려요·퀵잇·동네콜 따로 */
+function accLogOf(a){S.accLogA=S.accLogA||{dal:[],quick:[],dn:[]};return S.accLogA[a]||(S.accLogA[a]=[])}
+function rateOf(L){var i,a=0;if(L.length<KB.ACC_MIN)return 1;for(i=0;i<L.length;i++)a+=L[i];return a/L.length}
+function accRate(app){return rateOf(app?accLogOf(app):(S.accLog||[]))}
+function accPush(v,app){S.accLog=S.accLog||[];S.accLog.push(v);while(S.accLog.length>KB.ACC_WIN)S.accLog.shift();if(app){var L=accLogOf(app);L.push(v);while(L.length>KB.ACC_WIN)L.shift()}}
+function missBook(c){S.offered++;S.br.off++;S.br.rej++;S.today.rej=(S.today.rej||0)+1;accPush(0,c.pf.id)}/* 비교 카드에서 고르지 않은 쪽: 그 앱의 거절로 기록 */
+function accLow(){var k=['dal','quick','dn'],i;for(i=0;i<3;i++)if(appOn(k[i])&&accLogOf(k[i]).length>=KB.ACC_MIN&&accRate(k[i])<KB.ACC_WARN)return k[i];return ''}
+function accHud(){var k=['dal','quick','dn'],i,L,r,b=null;for(i=0;i<3;i++){if(!appOn(k[i]))continue;L=accLogOf(k[i]);if(!L.length)continue;r=rateOf(L);if(!b||r<b.r)b={r:r,n:L.length,a:k[i]}}return b}
+/* v0.67: 앱별 줄 · 두 앱을 섞어 탄 날이 쌓이면 와리가리 선배 한마디(한 번) */
+function appRows(){var A=S.today.app||{},k=['dal','quick','dn'],h='',i,a,x;for(i=0;i<3;i++){a=k[i];x=A[a];if(!x&&!appOn(a))continue;h+='<div><span>'+pfOf(a).n+'</span><span>'+(x?x.n+'건 · '+won(x.g):'0건')+' · 수락률 '+(accLogOf(a).length?Math.round(accRate(a)*100)+'%':'-')+'</span></div>'}return h}
+function mixSay(){var A=S.today.app||{},n=0;['dal','quick','dn'].forEach(function(a){if(A[a]&&A[a].n>0)n++});if(n>=2){S.mixDays=(S.mixDays||0)+1;if(S.mixDays>=KB.MIX_DAYS&&!S.mixSaid){S.mixSaid=1;return '<div class="deed" style="border-left-color:var(--amber)"><b style="color:var(--amber)">와리가리 선배 한마디</b><br>'+kt('“두 앱 번갈아 켜 보고 정산해 봤는데요, 결국 시간당으로 따지면 한 앱 탄 거랑 비슷하더라고요. 등급 하나를 확실히 키우는 것도 방법입니다.”','“와리가리 해 봤는데 정산해 보니까 결국 시간당 한 앱 탄 거랑 똑같더라. 등급 하나 확실히 키우는 것도 방법이다.”')+'</div>'}}return ''}
 function accLine(){var t=S.today,n=S.accLog.length;return '수락률(최근 '+KB.ACC_WIN+'콜) '+(n?Math.round(accRate()*100)+'%':'-')+' · 거절 '+(t.rej||0)+' · 배취 '+(t.can||0)+'(조리지연 '+(t.canCook||0)+')'}
 /* 배취 기록은 이 함수 하나로 모읍니다. why: cook(조리지연)·crash(사고·고장)·plain(그냥 취소) */
 function cancelBook(c,why,mins){
  var plus=isPlus(),free=!plus&&why==='cook'&&KB.GEN_COOK_FREE,t=S.today;
  flowPush('bad');S.accepted--;S.combo=0;S.clock+=mins;S.sinceRest+=mins;if(S.noRej===true)S.noRej='lost';
  S.br.can++;t.can=(t.can||0)+1;if(why==='cook')t.canCook=(t.canCook||0)+1;
- if(!free)accPush(0);
+ if(!free)accPush(0,c.pf.id);
  toast(plus?'배취 · 플러스는 사유 상관없이 거절로 잡힙니다':free?'배취 · 조리지연이라 수락률에는 안 들어갑니다':'배취 · 수락률 하락');
 }
 var cwCb=null;
@@ -2549,7 +2577,7 @@ function cancelDone(c,why,mins){cancelBook(c,why,mins);stop();if(afterMiss()){sa
 /* 거절·배취 뒤에 한 번씩 보는 것: 첫 선배 한마디 → 지사 전화 → 단톡방 경고 */
 function afterMiss(){return accNote()||brPhone()||brCheck()}
 function accNote(){
- if(S.accWarned||S.accLog.length<KB.ACC_MIN||accRate()>=KB.ACC_WARN)return false;S.accWarned=true;
+ if(S.accWarned||!accLow())return false;S.accWarned=true;
  sheet('<h3>선배 기사 한마디</h3><p><b>'+tx(['“콜 거르는 건 자유인데요, 수락률이 떨어지면 앱이 먼저 기사님을 거릅니다.”','“콜 거르는 건 자유인데, 수락률 떨어지면 앱이 먼저 너를 거른다.”'])+'</b></p><p>'+tx(['같이 달리던 선배가 지나가며 한마디 하고 갑니다. 콜이 늦게 들어오기 시작한 게 그 때문이라는 말입니다.','지나가던 선배가 한마디 던지고 간다. 콜이 늦게 오기 시작한 게 그래서라는 얘기다.'])+'</p><button class="big" id="okBreath">알겠습니다</button>','info');return true}
 function brPhone(){
  if(!isPlus()||!S.brStrict||S.br.ph||S.br.off<3)return false;
@@ -2567,10 +2595,21 @@ function bphRes(w){
  else if(w==='ok'){S.br.vow=1;S.br.vowAt=S.br.rej+S.br.can;t=tx(['“네, 고맙습니다.” 전화가 끊깁니다. 오늘은 한 번만 더 빠져도 곤란해집니다.','“…네, 알겠습니다.” 끊고 나니 어깨가 무겁습니다. 오늘 한 번만 더 빼면 진짜로 찍힙니다.'])}
  else{S.prio=-1;S.clock+=5;S.sinceRest+=5;t=tx(['“제가 고르는 콜입니다.” 잠깐 말이 끊기더니 “…기록에 남겠습니다.” 하고 끊깁니다. 배차 순서가 뒤로 밀리고, 통화에 5분이 갔습니다.','“내가 고르는 거 아닙니까.” 수화기 너머가 조용해졌다가 “기록에 남깁니다.” 하고 끊깁니다. 배차 순서가 뒤로 밀리고 5분이 갔습니다.'])}
  closeStory();hud();sheet('<h3>'+sub+'</h3><p>'+t+'</p><button class="big" id="okBreath">알겠습니다</button>','info');save()}
+/* v0.67: 앱 켜기·끄기. 플러스는 소속 앱 하나로 고정 */
+function affFix(k){k=k||affApp();S.apps={dal:k==='dal'?1:0,quick:k==='quick'?1:0,dn:0}}
+function appTgl(a){if(S.phase!=='ready')return;
+ if(isPlus()){toast(kt('지사 계약상 한 앱만 탑니다. 바꾸려면 소속을 다시 고르세요','지사 계약이라 앱은 하나만이다. 바꾸려면 소속부터 다시 골라라'));return}
+ if(a==='dn'&&doja()){toast('도보·자전거·킥보드는 동네콜을 받을 수 없습니다');return}
+ if(appOn(a)&&appsOnN()<=1){toast(kt('하나는 켜 둬야 콜이 옵니다','다 끄면 콜은 어디서 오냐. 하나는 켜 둬라'));return}
+ S.apps[a]=appOn(a)?0:1;sfx('tick');ready()}
+function appBar(){var h='<div class="appsBar"><div class="small" style="text-align:center">'+kt('오늘 켤 콜 앱 · 켠 앱에서만 콜이 옵니다','오늘 켤 앱. 켠 데서만 콜이 뜬다')+'</div><div class="appsRow">';
+ PF.forEach(function(p){var on=appOn(p.id);h+='<button type="button" class="appb'+(on?' on':'')+'" data-app="'+p.id+'" style="--c:'+p.c+'" aria-pressed="'+(on?'true':'false')+'"'+(isPlus()||(p.id==='dn'&&doja())?' data-lk="1"':'')+'>'+p.n+'<small>'+(on?'켬':'끔')+'</small></button>'});
+ h+='</div><div class="small" style="text-align:center">'+(isPlus()?kt('지사 계약상 한 앱만 탑니다 · 소속 앱 '+pfOf(affApp()).n,'지사 계약이라 앱은 하나뿐이다 · '+pfOf(affApp()).n,null):appsOnN()>=2?kt('두 앱 이상 켜면 콜이 더 자주 오지만, 한 앱 콜을 하는 중에는 다른 앱 콜을 못 받습니다','두 앱 켜면 콜은 자주 뜬다. 한 건 하는 동안 다른 앱 콜은 못 받는다',null):kt('한 앱만 켜면 그 앱의 등급과 수락률에 집중됩니다','한 앱만 켜면 그 앱 등급을 키우는 데 몰아줄 수 있다',null))+'</div></div>';return h}
 function askAff(){
  sheet('<h3>어떻게 뛰시겠어요?</h3><p class="small">같은 앱이라도 일반 기사와 지사 소속(플러스) 기사는 조건이 다릅니다. 현직 기사 이야기를 참고한 값이며, 출근 전에 라운지의 지사 탭에서 바꿀 수 있습니다.</p>'+
  '<button class="opt" data-aff="gen"><b>일반 · 편하게 탄다</b><span>거절 무제한. 단가는 기본. 저녁 피크에는 플러스 기사에게 먼저 배차되어 콜이 늦게 옵니다. 부업에 맞습니다</span></button>'+
- '<button class="opt" data-aff="plus"><b>플러스 · 지사 소속으로 오래 탄다</b><span>달려요·퀵잇 콜 단가 +500~700원, 콜도 먼저 옵니다. 대신 거절은 10건 중 1건까지. 넘기면 지사 단톡방에 내 이름이 올라옵니다. 본업에 맞습니다</span></button>','bike');
+ '<button class="opt" data-aff="plus" data-aff-app="dal"><b>플러스 · 지사 소속(달려요)으로 오래 탄다</b><span>달려요 콜 단가 +500~700원, 콜도 먼저 옵니다. 대신 앱은 소속 앱 하나만, 거절은 10건 중 1건까지. 넘기면 지사 단톡방에 내 이름이 올라옵니다. 본업에 맞습니다</span></button>'+
+ '<button class="opt" data-aff="plus" data-aff-app="quick"><b>플러스 · 지사 소속(퀵잇)</b><span>같은 조건에 퀵잇 한 앱으로 고정됩니다. 퀵잇은 미션이 없는 대신 바쁜 시간에 부스터가 붙습니다</span></button>','bike');
 }
 function brPeaks(){
  var sd=S.day*37+(S.region?S.region.length:3),f=function(k){return ((sd*(k+3)*7919)%100)/100};
@@ -2594,7 +2633,7 @@ function brTable(max){
 function brDash(mini){
  var P=brPeaks(),goal=0,done=0,i;for(i=0;i<P.length;i++){goal+=P[i].goal;done+=P[i].done}
  var L=brRiders(),rj=0;L.forEach(function(r){rj+=r.rj});var rate=rj/Math.max(1,done+rj)*100,pct=done/goal*100,cur=P.filter(function(x){return x.now})[0];
- var h='<div class="dash"><h4>'+brName()+'</h4><span class="chip">'+(S.clock<21*60?'저녁 피크(18:00~20:55)':'저녁 논피크(21:00~24:00)')+' | 할당량 소진 중</span><span class="chip">'+hhmm(S.clock)+' 업데이트</span>'+(S.brStrict?'<span class="chip">빡빡한 지사 · 최근 '+KB.STRICT_WIN+'콜 중 '+KB.STRICT_N+'건</span>':'')+
+ var h='<div class="dash"><h4>'+brName()+'</h4><span class="chip">'+(S.clock<21*60?'저녁 피크(18:00~20:55)':'저녁 논피크(21:00~24:00)')+' | 할당량 소진 중</span><span class="chip">'+hhmm(S.clock)+' 업데이트</span>'+'<span class="chip">소속 앱 · '+pfOf(affApp()).n+'</span>'+(S.brStrict?'<span class="chip">빡빡한 지사 · 최근 '+KB.STRICT_WIN+'콜 중 '+KB.STRICT_N+'건</span>':'')+
  '<div class="small" style="color:#6a7282;margin-top:6px">실시간 오늘의 실적</div><div class="pct">'+pct.toFixed(1)+'%</div><div class="pb"><i style="width:'+Math.min(100,pct)+'%"></i></div>'+
  '<div class="kv"><span>배정 물량 <b>'+goal+'건</b></span><span>처리 물량 <b>'+done.toFixed(1)+'건</b></span><span>잔여 물량 <b>'+(goal-done>0?(goal-done).toFixed(1)+'건':'+'+(done-goal).toFixed(1)+'건 추가')+'</b></span>'+
  '<span>총 거절·배취 수 <b>'+rj.toFixed(1)+'건</b></span><span>거절률 <b class="'+(rate>10?'bad':'')+'">'+rate.toFixed(1)+'%</b></span></div>';
@@ -2628,11 +2667,11 @@ function msNow(){var i,r;for(i=0;i<2;i++){r=msSeg(i);if(S.clock>=r[0]&&S.clock<r
 function msNext(i){var n=msGet().seg[i].n,t=msTiers(i),j;for(j=0;j<t.length;j++)if(n<t[j][0])return t[j];return null}
 function msTier(i,n){var t=msTiers(i),j,k=-1;for(j=0;j<t.length;j++)if(n>=t[j][0])k=j;return k}
 /* 막판: 이번 콜을 마치면 다음 단계에 닿고, 구간이 얼마 안 남았을 때 */
-function msLast(){var i=msNow();if(i<0)return -1;var m=msGet(),n=m.seg[i].n,t=msTiers(i),j;if(msSeg(i)[1]-S.clock>KB.MS_LAST_MIN)return -1;for(j=0;j<t.length;j++)if(t[j][0]===n+1)return i;return -1}
+function msLast(){var i=msNow();if(i<0||!appOn('dal'))return -1;var m=msGet(),n=m.seg[i].n,t=msTiers(i),j;if(msSeg(i)[1]-S.clock>KB.MS_LAST_MIN)return -1;for(j=0;j<t.length;j++)if(t[j][0]===n+1)return i;return -1}
 function msCrowdTxt(){if(msLast()<0)return '';var n=ri(13,22);return '<br><span class="small" style="color:var(--amber)">'+tx(['미션 막판이라 주변 기사들이 한꺼번에 나왔습니다 · 근처 기사 '+n+'명','다들 마지막 한 건을 노린다. 한 콜에 기사들이 우르르 몰려 나왔다 · 근처 기사 '+n+'명'])+'</span>'}
 function msPay(a){S.cash+=a;S.today.bonus+=a;S.today.gross+=a;S.stat.gross+=a}
 function msChip(){var el=$('msChip');if(!el)return;var m=S.ms,on=m&&m.day===S.day&&(S.phase==='idle'||S.phase==='offer'||S.phase==='run'),best=null,i,L,nx,s;
- if(on){i=msNow();if(i>=0){s=m.seg[i];nx=msNext(i);L=msSeg(i)[1]-S.clock;best=[L,MSN[i]+' 미션 '+(nx?s.n+'/'+nx[0]+'건':s.n+'건 · 최고 단계')+' · '+L+'분 남음',msLast()===i]}
+ if(on){i=appOn('dal')?msNow():-1;if(i>=0){s=m.seg[i];nx=msNext(i);L=msSeg(i)[1]-S.clock;best=[L,MSN[i]+' 미션 '+(nx?s.n+'/'+nx[0]+'건':s.n+'건 · 최고 단계')+' · '+L+'분 남음',msLast()===i]}
   if(m.km&&m.km.start&&!m.km.ok&&!m.km.fail&&S.clock<m.km.end){L=m.km.end-S.clock;if(!best||L<best[0])best=[L,'깜미 '+m.km.n+'/'+KB.KM_N+'건 · '+L+'분 남음',true]}}
  el.hidden=!best;if(best){el.textContent=best[1];el.classList.toggle('hot',!!best[2])}}
 function msRows(){var m=S.ms,h='',i,s,k,r,st,tl;
@@ -2659,7 +2698,7 @@ function msResolve(force){var m=msGet(),i,s,r,k,a,say='';
  for(i=0;i<2;i++){s=m.seg[i];r=msSeg(i);if(s.done)continue;if(S.clock<r[1]&&!(force&&S.clock>=r[0]))continue;
   s.done=1;k=msTier(i,s.n);
   if(k>=0){a=msTiers(i)[k][1];
-   if(accRate()>=KB.MS_ACC){s.pay=a;msPay(a);sfx('combo');say+=MSN[i]+' 미션 '+s.n+'건 · 보너스 +'+won(a)+'. '}
+   if(accRate('dal')>=KB.MS_ACC){s.pay=a;msPay(a);sfx('combo');say+=MSN[i]+' 미션 '+s.n+'건 · 보너스 +'+won(a)+'. '}
    else{s.lost=a;say+=MSN[i]+' 미션 '+s.n+'건을 채웠지만 수락률이 모자라 미션 보너스가 나가지 않았습니다. '}}}
  if(m.km&&m.km.start&&!m.km.ok&&!m.km.fail&&(S.clock>=m.km.end||force)){m.km.fail=1;say+='깜짝 미션 시간이 끝났습니다 ('+m.km.n+'/'+KB.KM_N+'건). '}
  if(say&&!force){toast(say.trim());lastRc=(lastRc||'')+'<div class="small" style="margin:0 0 8px">'+say+'</div>';hud()}
@@ -2716,8 +2755,20 @@ function addPts(n,why){S.pts=(S.pts||0)+n;S.cleanWk=false;S.ptsDay=S.day;S.clean
  else setTimeout(function(){toast((why||'위반')+' · 벌점 +'+n+' (누적 '+S.pts+'/40)')},1700)}
 var INSF=[1,.8,.6,.45,.3],INSN=['첫 가입 요율','무사고 1단계','무사고 2단계','무사고 3단계','무사고 최저 요율'];
 var GRADES=[['새내기',0,1.35],['그린',300,1.15],['블루',900,1],['골드',1800,.9],['퍼플',3000,.8]];
-function gradeIdx(){var g=S.gp||0,i=0,k;for(k=0;k<GRADES.length;k++)if(g>=GRADES[k][1])i=k;return i}
-function gradeTxt(){var i=gradeIdx(),nx=GRADES[i+1];return '등급 '+GRADES[i][0]+' · '+(S.gp||0).toLocaleString('ko-KR')+'점'+(nx?' ('+nx[0]+'까지 '+(nx[1]-(S.gp||0)).toLocaleString('ko-KR')+')':'')+(i>=KB.GRADE_KEEP_IDX?'<br><span class="small">유지 조건 수락률 '+Math.round(KB.GRADE_KEEP_ACC*100)+'%</span>':'')}
+/* v0.67: 등급은 앱별(S.gpA={dal,quick}). 동네콜은 등급이 없음. app 을 안 주면 지금 콜의 앱, 없으면 켜 둔 앱 중 점수가 높은 쪽 */
+function appOn(a){return !!(S.apps&&S.apps[a])}
+function appsOnN(){return (appOn('dal')?1:0)+(appOn('quick')?1:0)+(appOn('dn')?1:0)}
+function pfOf(id){return PF.filter(function(x){return x.id===id})[0]}
+function gpOf(a){return (S.gpA&&S.gpA[a])||0}
+function gpAdd(a,d){if(a!=='dal'&&a!=='quick')return;S.gpA=S.gpA||{dal:0,quick:0};S.gpA[a]=Math.max(0,(S.gpA[a]||0)+d)}
+function gApp(){if(cur&&cur.pf&&cur.pf.id!=='dn')return cur.pf.id;if(appOn('dal')&&appOn('quick'))return gpOf('quick')>gpOf('dal')?'quick':'dal';return appOn('quick')?'quick':'dal'}
+function gradeIdx(app){app=app||gApp();if(app==='dn')return 0;var g=gpOf(app),i=0,k;for(k=0;k<GRADES.length;k++)if(g>=GRADES[k][1])i=k;return i}
+function gradeMul(app){return app==='dn'?1:GRADES[gradeIdx(app)][2]}
+function affApp(){return appOn('dal')?'dal':appOn('quick')?'quick':'dal'}
+function gradeLines(hint){var L=[],a=['dal','quick'],i;for(i=0;i<2;i++)if(appOn(a[i]))L.push(gradeTxt(a[i])+(hint&&gradeIdx(a[i])===0?' · 등급이 낮아 콜이 늦게 옵니다':''));if(!L.length)L.push('동네콜은 등급이 없습니다');return L.join('<br>')}
+function gradeRow(a){var i=gradeIdx(a),nx=GRADES[i+1],g=gpOf(a),kp=i>=KB.GRADE_KEEP_IDX?KB.GRADE_KEEP_BY[i]:0,r=accRate(a);return '<div><span>'+pfOf(a).n+' 등급'+(appOn(a)?'':' (꺼 둠)')+'</span><span>'+GRADES[i][0]+' · '+g.toLocaleString('ko-KR')+'점'+(nx?' (다음까지 '+(nx[1]-g).toLocaleString('ko-KR')+')':'')+(kp?' · 유지 수락률 '+Math.round(kp*100)+'% (지금 '+Math.round(r*100)+'%)':'')+'</span></div>'}
+function gradeRows(){return gradeRow('dal')+gradeRow('quick')}
+function gradeTxt(app){app=app||gApp();var i=gradeIdx(app),nx=GRADES[i+1],g=gpOf(app);return pfOf(app).n+' 등급 '+GRADES[i][0]+' · '+g.toLocaleString('ko-KR')+'점'+(nx?' ('+nx[0]+'까지 '+(nx[1]-g).toLocaleString('ko-KR')+')':'')+(i>=KB.GRADE_KEEP_IDX?'<br><span class="small">유지 조건 수락률 '+Math.round(KB.GRADE_KEEP_BY[i]*100)+'% · 지금 '+Math.round(accRate(app)*100)+'%</span>':'')}
 /* 별 원장: 유료 별과 무료 별을 따로 관리하고, 쓸 때는 유료 별부터(충전 순서대로) 차감해 그만큼만 매출로 인식합니다.
    정책(유료 우선 · 선입선출)은 STAR_POLICY 한 곳에서 바꿉니다. 서버를 붙이면 이 구조 그대로 star_ledger 테이블이 됩니다. */
 var STAR_POLICY={paidFirst:true};
@@ -2974,7 +3025,8 @@ function skipDay(planned){
 function ready(){
  lastRc='';S.phase='ready';stop();mapIdle();if(!S.aff&&S.bike&&S.why&&S.region)askAff();$('mWx').textContent=wxText();realWxStart();
  if(S.susp>0){$('card').innerHTML='<div style="display:grid;gap:8px"><div class="wait"><b style="font-size:18px;color:var(--stop)">면허 정지 중 · '+S.susp+'일 남음</b><br><span class="small">벌점이 40점을 넘었습니다. 오늘은 출근할 수 없고, 쉬는 동안에도 고정비 '+won(fixed())+'이 나갑니다.</span></div><button class="big" id="suspGo">하루를 보낸다</button>'+whyQ()+'</div>';renderAll();save();return}
- $('card').innerHTML='<div style="display:grid;gap:12px"><button class="big" id="go">배달 시작하기<small>온라인 전환</small></button>'+
+ if(isPlus()&&(appsOnN()!==1||appOn('dn')))affFix();else if(!appsOnN())S.apps.dal=1;
+ $('card').innerHTML='<div style="display:grid;gap:12px">'+appBar()+'<button class="big" id="go">배달 시작하기<small>온라인 전환</small></button>'+
  '<button class="opt" id="goNR"><b>오늘은 빡배</b><span>노거절 프로모션 · 거절·놓침 0회로 마감하면 +'+won(NOREJ)+'. 똥콜이 와도 가야 합니다</span></button>'+
  tglBtn('drvBtn','주행 방식',d3ok()?'직접 운전 (3D)':'자동 주행',d3ok(),'3D','자동')+tglBtn('wxBtn','실제 날씨','오늘 하늘을 게임에 가져와요',!S.realWxOff,'켬','끔')+'<p class="small" style="text-align:center">근무 18:00~24:00 · 하루 고정비 '+won(fixed())+(S.rested?' · 어제 푹 쉬어 컨디션 좋음':'')+'</p>'+
  ''+whyQ()+''+
@@ -2992,20 +3044,22 @@ function overWarn(){
  sheet('<h3>장시간 운행 안내</h3><p><b>'+tx(['[플랫폼 안내] 이번 주 누적 운행 시간이 '+weekHrs()+'시간입니다.','이번 주 운행 '+weekHrs()+'시간. 앱이 “쉬세요” 문구를 띄운다.'])+'</b></p><p>'+tx(['충분한 휴식 없이 계속 운행하면 사고 위험이 커질 수 있습니다. 운행은 계속할 수 있지만, 오늘은 눈이 침침하고 반응이 늦어질 수 있습니다.','버튼은 “확인” 하나뿐이다. 눈이 뻑뻑하고 신호등이 한 박자 늦게 보인다. 이 상태로 달리라는 건지 쉬라는 건지.'])+'</p><p class="small">오늘 하루 · 3D 시야 가장자리가 어두워지고 사고 확률 ×'+KB.TIRED_RISK+' · 하루를 쉬면 풀립니다 (게임의 근무 6시간을 실제 '+Math.round(6*KB.WEEK_SCALE)+'시간으로 쳐서 셉니다)</p><button class="big" id="okBreath">확인하고 달린다</button>','warn');return true}
 function veilOn(on){try{var v=$('veil');if(!v){if(!on||!$('d3ui')||!document.createElement)return;v=document.createElement('div');v.id='veil';v.setAttribute('aria-hidden','true');v.style.cssText='position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 36%,rgba(8,10,18,.55) 70%,rgba(8,10,18,.9) 100%)';$('d3ui').parentNode.insertBefore(v,$('d3ui'))}v.hidden=!on;v.style.display=on?'block':'none'}catch(e){}}
 function idle(){
- msResolve(false);
+ DUAL=null;msResolve(false);
  if(S.clock>=SHIFT_END){endShift();return}
  S.phase='idle';cur=null;mapIdle();
  if(msIdleHook()){hud();return}
  if(S.surge&&S.clock>=S.surge&&S.clock<S.surge+(S.surgeLen||40)&&!S.surgeSaid){S.surgeSaid=true;toast('단가 폭등. 지금 건당 8,000원까지 올라갑니다')}
- $('card').innerHTML=lastRc+(S.away&&S.tp>0?'<button class="opt" id="tpBtn" style="width:100%;margin-bottom:8px"><b>순간이동으로 내 동네 복귀</b><span>유배지에서 빈차로 나오지 않습니다 · 남은 '+S.tp+'장</span></button>':'')+'<div class="wait">주변 주문을 찾는 중…'+'<br><span class="small">'+heatTxt()+'</span>'+zoneTxt()+'<br><span class="small">'+gradeTxt()+(gradeIdx()===0?' · 등급이 낮아 콜이 늦게 옵니다':'')+'</span>'+msCrowdTxt()+punTxt()+(S.rival?'<br><span class="small">콜배 · '+S.rival.n+' '+rivalNow()+'건 vs 나 '+S.today.cnt+'건</span>':'')+(quality()>0?'<br><span class="small" style="color:var(--go)">콜 수질 좋음 · 잘 타는 라이더로 인식되어 콜이 빨리 들어옵니다</span>':quality()<0?'<br><span class="small" style="color:var(--stop)">콜 수질 나쁨 · 목표 시간을 자주 넘겨 콜이 늦게 들어옵니다</span>':'')+(S.noRej===true?'<br><span class="small">노거절 프로모션 진행 중</span>':'')+(isPlus()?'<br><span class="small" style="color:'+(brRate()>KB.PLUS_DAY_REJ?'var(--stop)':'var(--mute)')+'">플러스 · 거절·배취 '+(S.br.rej+S.br.can)+'/'+S.br.off+'건 ('+Math.round(brRate()*100)+'%, 한도 '+Math.round(KB.PLUS_DAY_REJ*100)+'%)'+(S.prio<0?' · 우선순위 내려감':'')+'</span>':S.clock<21*60?'<br><span class="small">일반 · 저녁 피크에는 플러스 기사에게 먼저 배차됩니다</span>':'')+(S.grit?'<br><span class="small" style="color:var(--go)">버티는 중 · 좋은 일 확률 2배 · 마감까지 가면 +'+won(GRIT_BONUS)+'</span>':'')+'</div><div class="btns" style="grid-template-columns:1fr 1fr"><button class="ghost" id="rest">30분 휴식</button><button class="ghost" id="quit">오프라인 전환 (시마이)</button></div>';
+ $('card').innerHTML=lastRc+(S.away&&S.tp>0?'<button class="opt" id="tpBtn" style="width:100%;margin-bottom:8px"><b>순간이동으로 내 동네 복귀</b><span>유배지에서 빈차로 나오지 않습니다 · 남은 '+S.tp+'장</span></button>':'')+'<div class="wait">주변 주문을 찾는 중…'+'<br><span class="small">'+heatTxt()+'</span>'+zoneTxt()+'<br><span class="small">'+gradeLines(true)+'</span>'+msCrowdTxt()+punTxt()+(S.rival?'<br><span class="small">콜배 · '+S.rival.n+' '+rivalNow()+'건 vs 나 '+S.today.cnt+'건</span>':'')+(quality()>0?'<br><span class="small" style="color:var(--go)">콜 수질 좋음 · 잘 타는 라이더로 인식되어 콜이 빨리 들어옵니다</span>':quality()<0?'<br><span class="small" style="color:var(--stop)">콜 수질 나쁨 · 목표 시간을 자주 넘겨 콜이 늦게 들어옵니다</span>':'')+(S.noRej===true?'<br><span class="small">노거절 프로모션 진행 중</span>':'')+(isPlus()?'<br><span class="small" style="color:'+(brRate()>KB.PLUS_DAY_REJ?'var(--stop)':'var(--mute)')+'">플러스 · 거절·배취 '+(S.br.rej+S.br.can)+'/'+S.br.off+'건 ('+Math.round(brRate()*100)+'%, 한도 '+Math.round(KB.PLUS_DAY_REJ*100)+'%)'+(S.prio<0?' · 우선순위 내려감':'')+'</span>':S.clock<21*60?'<br><span class="small">일반 · 저녁 피크에는 플러스 기사에게 먼저 배차됩니다</span>':'')+(S.grit?'<br><span class="small" style="color:var(--go)">버티는 중 · 좋은 일 확률 2배 · 마감까지 가면 +'+won(GRIT_BONUS)+'</span>':'')+'</div><div class="btns" style="grid-template-columns:1fr 1fr"><button class="ghost" id="rest">30분 휴식</button><button class="ghost" id="quit">오프라인 전환 (시마이)</button></div>';
  hud();
- var back=!doja()&&S.lastBack&&S.market!=='콜사'&&Math.random()<.55, w=back?0:R(1,4)*zoneW()*(S.market==='콜사'?2.4:S.market==='폭주'?.5:1)*(S.wx==='비'?.7:1)*(quality()>0?.6:quality()<0?1.4:1)*(isPlus()?(S.prio<0?1.5:S.prio>0?KB.SET_FAST:.8):(S.clock<21*60?1.5:1))*(doja()&&S.bike.slow?S.bike.slow:1)*GRADES[gradeIdx()][2]*(accRate()<KB.ACC_WARN?KB.ACC_SLOW:1)*(msLast()>=0?KB.MS_CROWD:1)*(isCar()&&(S.wx!=='맑음'||S.clock>=23*60)?KB.CAR_RAIN_WAIT:1);/* 자동차: 비·눈·새벽엔 콜이 빨리 옴 */
- S.lastBack=false;
+ var back=!doja()&&S.lastBack&&S.market!=='콜사'&&Math.random()<KB.BACK_P,np=back?pfOf('dal'):pickPf(), w=back?0:R(1,4)*zoneW()*(S.market==='콜사'?2.4:S.market==='폭주'?.5:1)*(S.wx==='비'?.7:1)*(quality()>0?.6:quality()<0?1.4:1)*(isPlus()?(S.prio<0?1.5:S.prio>0?KB.SET_FAST:.8):(S.clock<21*60?1.5:1))*(doja()&&S.bike.slow?S.bike.slow:1)*gradeMul(np.id)*(accRate(np.id)<KB.ACC_WARN?KB.ACC_SLOW:1)*(msLast()>=0?1+(KB.MS_CROWD-1)*(KB.CROWD_BY[gradeIdx('dal')]||1):1)*(appsOnN()>=2?KB.MULTI_WAIT:1)*(isCar()&&(S.wx!=='맑음'||S.clock>=23*60)?KB.CAR_RAIN_WAIT:1);/* 자동차: 비·눈·새벽엔 콜이 빨리 옴 */
+ S.lastBack=false;NPF=np;offBack=back;
  tm=setTimeout(function(){S.clock+=Math.round(w);S.sinceRest+=Math.round(w);if(punOn()){S.punW=(S.punW||0)+Math.round(w);S.sinceRest+=Math.round(w*KB.PUNISH_TIRE);if(S.punW>=KB.PUNISH_MIN&&!S.punHit){S.punHit=1;toast('오래 버텼습니다 · 다음 콜에 기상할증이 붙을 수도 있습니다')}}if(back)toast('뒷콜 배차');offer()},back?500:R(700,1500));
 }
-function pickPf(){var L=doja()?PF.filter(function(x){return x.id!=='dn'}):PF;if(doja()==='pas'){/* 전기자전거는 퀵잇이 뽑힐 확률 ×PAS_QUICK */var w=L.map(function(x){return x.id==='quick'?KB.PAS_QUICK:1}),t=0,r,i;w.forEach(function(x){t+=x});r=Math.random()*t;for(i=0;i<L.length;i++){r-=w[i];if(r<=0)return L[i]}}return pick(L)}
-function genCall(){
- var pf=pickPf(),D=REG().d,n=D.length,f=flowTick(),zk=flowZone(f),c={pf:pf,tags:[],tip:0,ev:null,zk:zk};
+var NPF=null,DUAL=null,offBack=false;/* 다음 콜의 앱(대기 시간 계산과 같은 앱으로 콜을 만듦) · 비교 카드 · 뒷콜 여부 */
+function pickPf(){var L=PF.filter(function(x){return appOn(x.id)&&!(doja()&&x.id==='dn')});if(!L.length)L=[PF[0]];if(doja()==='pas'){/* 전기자전거는 퀵잇이 뽑힐 확률 ×PAS_QUICK */var w=L.map(function(x){return x.id==='quick'?KB.PAS_QUICK:1}),t=0,r,i;w.forEach(function(x){t+=x});r=Math.random()*t;for(i=0;i<L.length;i++){r-=w[i];if(r<=0)return L[i]}}return pick(L)}
+function genCall(pfIn){
+ var pf=pfIn;if(!pf){pf=NPF||pickPf();NPF=null}
+ var D=REG().d,n=D.length,f=flowTick(),zk=flowZone(f),c={pf:pf,tags:[],tip:0,ev:null,zk:zk};
  function cl(i){return Math.max(0,Math.min(n-1,i))}
  var si=pf.id==='dn'?cl(S.home+Math.round(R(-1,1))):(zk==='party'&&f.pd!==undefined&&Math.random()<.75)?cl(f.pd):cl(S.at+Math.round(R(-2,2))), di=cl(si+Math.round(pf.id==='dn'?R(-1,1):zk==='far'?R(-5,5):R(-3,3)));
  if(doja()){si=cl(S.at);di=si}
@@ -3070,8 +3124,9 @@ var hm=hmDay()?S.intro.hm:null,n1=f.n+1,bHot=false,bSurge=false;
  if(ovOk&&Math.random()<KB.OVER.P)mkOver();
  if(!c.intro&&!c.pk&&!c.sur&&!c.ret&&!c.rich&&!c.bundle&&!hm&&Math.random()<KB.MUK_P){var mw=c.far?'exile':(c.noElev&&c.fl>=5)?'noelev':c.over?'over':ovOk?'over':'';if(mw==='over'&&!c.over)mkOver();if(mw)c.muk=mw}
  if(S.punHit&&S.wx!=='맑음'){S.punHit=0;S.punW=0;if(Math.random()<KB.PUNISH_P){fee+=KB.PUNISH_FEE;c.tags.push(['벌선 보람 · 기상할증 +'+KB.PUNISH_FEE.toLocaleString('ko-KR'),'plus']);k3('pun')}}
+ if(S.wx!=='맑음'&&pf.id!=='dn'&&!c.ret&&!c.rich){var rbn=KB.RAIN_BONUS[gradeIdx(pf.id)]||0;if(rbn){fee*=1+rbn;c.tags.push(['우천 할증 +'+Math.round(rbn*100)+'% · '+GRADES[gradeIdx(pf.id)][0],'plus'])}}/* v0.67: 등급이 높을수록 비·눈 오는 날 단가가 더 붙는다 */
  if(!c.ret&&!c.rich)fee*=zoneFee(zk);/* 똥콜 지옥 ×0.78 · 보상 구간 ×1.22 */
- if(accRate()<KB.ACC_CUT){fee*=KB.ACC_CUT_FEE;c.tags.push(['배차 불이익 -10%','bad'])}
+ if(accRate(pf.id)<KB.ACC_CUT){fee*=KB.ACC_CUT_FEE;c.tags.push(['배차 불이익 -10%','bad'])}
  if(pf.cut){c.cut=isPlus()?pf.cut:Math.round(fee*.15/10)*10;fee-=c.cut;c.tags.push(['지사 수수료 -'+c.cut.toLocaleString('ko-KR')+(isPlus()?'':' (15%)'),''])}
  if(S.wx!=='맑음'&&!isCar()&&!wearing('glove')&&!S.warm&&!(S.own&&RIDE().wx)){var wf=S.gear.fog?1.07:1.15;if(S.wx==='비'&&wearing('rain'))wf=1+(wf-1)*.8;speed*=wf}
  if(season()==='winter'&&S.wx!=='맑음'&&coldGuard()<1&&!(wearing('hgrip')&&!doja()))speed*=1.1;
@@ -3124,17 +3179,32 @@ var hm=hmDay()?S.intro.hm:null,n1=f.n+1,bHot=false,bSurge=false;
 }
 function rivalNow(){return S.rival?Math.round(S.rival.goal*Math.max(0,Math.min(1,(S.clock-SHIFT_START)/(SHIFT_END-SHIFT_START)))):0}
 function offSec(){return S.market==='콜사'?(S.gear.mount?6:4):(S.gear.mount?14:10)}
+/* v0.67: 비교 카드 — 달려요·퀵잇을 같이 켰을 때 가끔 두 콜이 동시에 뜬다 */
+function dualPlain(c){return !(c.intro||c.pk||c.sur||c.first||c.forced||c.ret||c.rich||c.bundle)}
+function dualMake(c){if(offBack||isPlus()||S.noRej===true||hmDay()||!appOn('dal')||!appOn('quick')||(c.pf.id!=='dal'&&c.pf.id!=='quick')||!dualPlain(c)||Math.random()>=KB.DUAL_P)return null;
+ var o=genCall(pfOf(c.pf.id==='dal'?'quick':'dal'));if(!dualPlain(o))return null;return c.pf.id==='dal'?{a:c,b:o}:{a:o,b:c}}
+function missLine(c){var a=c.pf.id,L=accLogOf(a).slice(),r0=rateOf(L),gi=gradeIdx(a),kp=a!=='dn'&&gi>=KB.GRADE_KEEP_IDX?KB.GRADE_KEEP_BY[gi]:0,r1,red;L.push(0);while(L.length>KB.ACC_WIN)L.shift();r1=rateOf(L);red=kp&&r1<kp;
+ return '<div class="small missln">'+c.pf.n+' '+(a==='dn'?'등급 없음':'등급 '+GRADES[gi][0])+' · '+kt('이 콜 거절하면 수락률 ','거르면 수락률 ',c)+'<b style="color:'+(red?'var(--stop)':'inherit')+'">'+Math.round(r0*100)+'% → '+Math.round(r1*100)+'%</b>'+(kp?' <span style="color:'+(red?'var(--stop)':'inherit')+'">(유지 '+Math.round(kp*100)+'%)</span>':'')+(L.length<KB.ACC_MIN?' <span>· '+KB.ACC_MIN+'콜부터 셉니다</span>':'')+'</div>'}
+function dualSide(c,i){return '<div class="dside"><span class="pf" style="--c:'+c.pf.c+'">'+c.pf.n+'</span><div class="fee">'+won(c.fee)+'</div><div class="dtags">'+c.tags.slice(0,3).map(function(t){return '<span class="tag '+t[1]+'">'+t[0]+'</span>'}).join('')+'</div><div class="small"><b>'+(c.emoji?c.emoji+' ':'')+sn(c)+'</b><br>→ '+c.dd+'</div><div class="small">픽업 '+c.pick+'km · 배달 '+c.dist+'km · 목표 '+c.aim+'분</div>'+missLine(c)+'<button class="ok" data-dual="'+i+'">'+c.pf.n+' 잡기</button></div>'}
+function offerDual(o){
+ DUAL=o;cur=o.a;o.a.at=o.b.at=performance.now();mapCall(o.a);
+ $('card').innerHTML='<div class="call quest" style="--sec:'+offSec()+'s"><svg class="ring" aria-hidden="true"><rect x="3" y="3" rx="16" ry="16" pathLength="100"/></svg><div class="small" style="text-align:center"><b>'+kt('두 앱에 콜이 동시에 떴습니다','두 앱에서 콜이 같이 떴다',o.a)+'</b> · '+kt('둘 다 잡을 수는 없습니다. 고르지 않은 쪽은 그 앱의 거절로 기록됩니다.','둘 다 잡을 수는 없다. 안 고른 쪽은 그 앱에 거절로 찍힌다.',o.a)+'</div><div class="dual">'+dualSide(o.a,0)+dualSide(o.b,1)+'</div><div class="tbar count"><i style="animation-duration:'+offSec()+'s"></i></div><div class="btns" style="grid-template-columns:1fr"><button class="no" id="rej">둘 다 넘긴다</button></div></div>';
+ hud();
+ tm=setTimeout(function(){toast(S.market==='콜사'?'전투콜 · 다른 기사가 먼저 잡았습니다':'콜을 놓쳤습니다');reject()},offSec()*1000);
+}
 function offer(){
- S.phase='offer';cur=genCall();var c=cur;mapCall(c);c.at=performance.now();
+ S.phase='offer';cur=genCall();var c=cur;
+ {var du=dualMake(c);if(du){offerDual(du);return}}
+ mapCall(c);c.at=performance.now();
  $('card').innerHTML='<div class="call quest" style="--sec:'+offSec()+'s"><svg class="ring" aria-hidden="true"><rect x="3" y="3" rx="16" ry="16" pathLength="100"/></svg><div class="top"><span class="pf" style="--c:'+c.pf.c+'">'+c.pf.n+'</span>'+
  c.tags.map(function(t){return '<span class="tag '+t[1]+'">'+t[0]+'</span>'}).join('')+'</div>'+
- '<div class="fee">'+won(c.fee)+'</div>'+(c.pf.id==='quick'&&!S.qNote&&(S.qNote=1)?'<div class="small" style="margin:2px 0 4px">'+tx(['퀵잇은 미션이 없어졌습니다. 대신 바쁜 시간에 부스터가 붙습니다.','퀵잇은 미션이 없어졌다. 대신 바쁜 시간엔 부스터라는 걸 붙여 준다.'],c)+'</div>':'')+(doja()==='pas'&&!S.pasNote&&(S.pasNote=1)?'<div class="small" style="margin:2px 0 4px">'+kt('전기자전거는 퀵잇에서 콜이 잘 안 붙는다는 말이 있습니다. 대신 보험은 시간제 1,500원이라 오토 유상운송 보험보다 훨씬 가볍습니다.','전자는 퀵잇에서 콜이 잘 안 붙는다는 말이 있다. 대신 보험은 시간제 1,500원, 오토 유상운송에 비하면 껌값이다.',c)+'</div>':'')+(c.fb?'<div class="small">앞단 '+won(c.fb[0])+' · 뒷단 '+won(c.fb[1])+(c.fb[2]?' · 셋째 '+won(c.fb[2]):'')+(S.wx!=='맑음'?' · 날씨로 단가 변동':'')+'</div>':'')+'<div class="path"><div><b>픽업</b>'+c.sd+' · '+(c.emoji?c.emoji+' ':'')+sn(c)+'</div>'+(c.star?'<div><b>가게</b><span style="color:var(--amber)">★'+c.star+'</span> ('+c.rvn.toLocaleString('ko-KR')+') <span class="small">· '+c.sub+' · 결제 '+won(c.price)+'</span></div>':'')+'<div><b>전달</b>'+c.dd+' · '+c.dest+'</div><div><b>주문</b>'+c.menu+'</div><div><b>조리</b>'+c.cook+(c.ck?' <span class="small">· 보통 '+c.ck[0]+'~'+c.ck[1]+'분</span>':'')+'</div><div><b>기사평</b><span style="color:'+(c.acc<70?'var(--stop)':'var(--go)')+'">조리 상태 정확 '+c.acc+'%</span> <span class="small">· 기사 '+c.rv+'명</span></div></div>'+
+ '<div class="fee">'+won(c.fee)+'</div>'+(c.pf.id==='quick'&&!S.qNote&&(S.qNote=1)?'<div class="small" style="margin:2px 0 4px">'+tx(['퀵잇은 미션이 없어졌습니다. 대신 바쁜 시간에 부스터가 붙습니다.','퀵잇은 미션이 없어졌다. 대신 바쁜 시간엔 부스터라는 걸 붙여 준다.'],c)+'</div>':'')+(doja()==='pas'&&!S.pasNote&&(S.pasNote=1)?'<div class="small" style="margin:2px 0 4px">'+kt('전기자전거는 퀵잇에서 콜이 잘 안 붙는다는 말이 있습니다. 대신 보험은 시간제 1,500원이라 오토 유상운송 보험보다 훨씬 가볍습니다.','전자는 퀵잇에서 콜이 잘 안 붙는다는 말이 있다. 대신 보험은 시간제 1,500원, 오토 유상운송에 비하면 껌값이다.',c)+'</div>':'')+(c.fb?'<div class="small">앞단 '+won(c.fb[0])+' · 뒷단 '+won(c.fb[1])+(c.fb[2]?' · 셋째 '+won(c.fb[2]):'')+(S.wx!=='맑음'?' · 날씨로 단가 변동':'')+'</div>':'')+missLine(c)+'<div class="path"><div><b>픽업</b>'+c.sd+' · '+(c.emoji?c.emoji+' ':'')+sn(c)+'</div>'+(c.star?'<div><b>가게</b><span style="color:var(--amber)">★'+c.star+'</span> ('+c.rvn.toLocaleString('ko-KR')+') <span class="small">· '+c.sub+' · 결제 '+won(c.price)+'</span></div>':'')+'<div><b>전달</b>'+c.dd+' · '+c.dest+'</div><div><b>주문</b>'+c.menu+'</div><div><b>조리</b>'+c.cook+(c.ck?' <span class="small">· 보통 '+c.ck[0]+'~'+c.ck[1]+'분</span>':'')+'</div><div><b>기사평</b><span style="color:'+(c.acc<70?'var(--stop)':'var(--go)')+'">조리 상태 정확 '+c.acc+'%</span> <span class="small">· 기사 '+c.rv+'명</span></div></div>'+
  '<div class="small">픽업까지 '+c.pick+'km(무급) · 배달 '+(c.pf.id==='quick'?'직선 ':c.pf.id==='dn'?'구역 ':'')+c.dist+'km · 목표 '+c.aim+'분'+(S.seized?' · 자전거 이동':'')+(tired()?' · 피로로 느려짐':'')+'</div>'+
  '<div class="tbar count"><i style="animation-duration:'+offSec()+'s"></i></div><div class="btns"><button class="no" id="rej">'+(c.forced?'강배 거절':'거절')+'</button><button class="ok" id="acc">주문 수락</button></div></div>';
  hud();
  tm=setTimeout(function(){toast(S.market==='콜사'?'전투콜 · 다른 기사가 먼저 잡았습니다':'콜을 놓쳤습니다');reject()},offSec()*1000);
 }
-function reject(){stop();flowPush('bad');S.offered++;S.combo=0;S.clock+=1;S.rejStreak++;S.br.off++;S.br.rej++;S.today.rej=(S.today.rej||0)+1;accPush(0);
+function reject(){stop();if(DUAL){var dot=DUAL.b;DUAL=null;missBook(dot)}flowPush('bad');S.offered++;S.combo=0;S.clock+=1;S.rejStreak++;S.br.off++;S.br.rej++;S.today.rej=(S.today.rej||0)+1;accPush(0,cur&&cur.pf?cur.pf.id:null);
  if(cur&&cur.forced){S.br.rej+=2;brSay('관리자','강배 거절하셨네요. 사유 보고하세요. 거절 3건으로 잡습니다');toast('강배 거절 · 거절 3건으로 기록')}
  if(S.noRej===true){S.noRej='lost';toast('노거절 프로모션 실패')}
  if(afterMiss()){save();return}
@@ -4227,7 +4297,7 @@ function complete(c){
  var tax=Math.round(Math.max(0,c.fee)*.033/10)*10;S.today.tax=(S.today.tax||0)+tax;S.stat.tax=(S.stat.tax||0)+tax;
  var get=Math.max(0,c.fee+c.tip-tax)+bonus;S.today.tip+=Math.max(0,c.tip);S.today.bonus+=bonus;
  var sv=S.autoSave?Math.round(get*SAVE_RATE):0;S.save+=sv;if(S.rage>0)S.rage--;
- S.cash+=get-fuel-sv;S.today.cnt+=n;S.today.gross+=get;S.today.fuel+=fuel;S.stat.cnt+=n;S.stat.gross+=get;S.clock+=c.mins;S.sinceRest+=c.mins;S.week.cnt+=n;S.lastBack=!!c.pf.back;
+ S.cash+=get-fuel-sv;S.today.cnt+=n;S.today.gross+=get;S.today.fuel+=fuel;{var ta=S.today.app=S.today.app||{},tb=S.stat.app=S.stat.app||{},ak=c.pf.id;ta[ak]=ta[ak]||{n:0,g:0};ta[ak].n+=n;ta[ak].g+=get;tb[ak]=tb[ak]||{n:0,g:0};tb[ak].n+=n;tb[ak].g+=get}S.stat.cnt+=n;S.stat.gross+=get;S.clock+=c.mins;S.sinceRest+=c.mins;S.week.cnt+=n;S.lastBack=!!c.pf.back;
  if(c.away){S.awayName=c.dd;S.retTried=false;S.away=true;S.at=c.di<REG().d.length/2?0:REG().d.length-1}else{S.away=false;S.at=c.di;S.dong[c.dd]=(S.dong[c.dd]||0)+n;if(S.dong[c.dd]>=5&&S.dong[c.dd]-n<5)note+=' · 이제 '+c.dd+'은 빠삭합니다'}
  if(c.fast){S.shops[c.store]=(S.shops[c.store]||0)+1;if(S.shops[c.store]===2)note+=' · '+c.store+' 단골 기사가 됐습니다'}
  if(!S.week.done&&S.week.cnt>=WEEK_GOAL){S.week.done=true;addStar(10,'주간 미션');S.today.bonus+=WEEK_BONUS;S.cash+=WEEK_BONUS;S.today.gross+=WEEK_BONUS;S.stat.gross+=WEEK_BONUS;note=' · 주간 미션 달성 +'+won(WEEK_BONUS)}
@@ -4238,9 +4308,9 @@ function complete(c){
  flowPush(c.tags.some(function(t){return /꿀콜|복귀콜/.test(t[0])})?'good':(c.tags.some(function(t){return /똥콜|똥장타/.test(t[0])})||get-fuel<2500)?'bad':'mid');
  if(c.pk)persDone(c);
  if(c.first)note+=' · “첫 배달이세요? 힘내요” 손님 팁 5,000원';
- if(c.soup&&(c.bump>0||c.hits>0||c.ev===EV.slip)&&Math.random()<.5){c.soupLeak=1;S.gp=Math.max(0,(S.gp||0)-2);note+=' · 국물이 새서 포장이 젖었습니다'}
- if(c.soup&&!c.soupLeak&&c.soupJ>0&&Math.random()<Math.min(.8,.25*c.soupJ)){c.soupLeak=1;S.gp=Math.max(0,(S.gp||0)-2);note+=' · 급하게 달리고 서다 보니 국물이 새서 포장이 젖었습니다'}/* 임시값: 급가속·급제동 한 번마다 25% 씩 *//* 임시값: 돈 손해 없음, 등급 점수만 조금 */
- S.stat.doneN=(S.stat.doneN||0)+1;accPush(1);var g0=gradeIdx();S.gp=(S.gp||0)+10*n+(c.mins<=c.aim?5:0);if(gradeIdx()>g0){note+=' · 등급 상승: '+GRADES[gradeIdx()][0];addStar(5,'등급 상승')}S.week.net=(S.week.net||0)+get-fuel;if(!c.hits&&!c.pedTot&&!c.fine&&!c.fine2&&!c.fine3&&!c.fineSw)S.cleanRun=(S.cleanRun||0)+n;else S.cleanRun=0;S.stat.cleanBest=Math.max(S.stat.cleanBest||0,S.cleanRun||0);S.prof=S.prof||[];S.prof.push(c.mins<=c.aim?1:0);if(S.prof.length>10)S.prof.shift();
+ if(c.soup&&(c.bump>0||c.hits>0||c.ev===EV.slip)&&Math.random()<.5){c.soupLeak=1;gpAdd(c.pf.id,-2);note+=' · 국물이 새서 포장이 젖었습니다'}
+ if(c.soup&&!c.soupLeak&&c.soupJ>0&&Math.random()<Math.min(.8,.25*c.soupJ)){c.soupLeak=1;gpAdd(c.pf.id,-2);note+=' · 급하게 달리고 서다 보니 국물이 새서 포장이 젖었습니다'}/* 임시값: 급가속·급제동 한 번마다 25% 씩 *//* 임시값: 돈 손해 없음, 등급 점수만 조금 */
+ S.stat.doneN=(S.stat.doneN||0)+1;accPush(1,c.pf.id);var ga=c.pf.id,g0=gradeIdx(ga);gpAdd(ga,10*n+(c.mins<=c.aim?5:0));if(gradeIdx(ga)>g0){note+=' · '+c.pf.n+' 등급 상승: '+GRADES[gradeIdx(ga)][0];addStar(5,'등급 상승')}S.week.net=(S.week.net||0)+get-fuel;if(!c.hits&&!c.pedTot&&!c.fine&&!c.fine2&&!c.fine3&&!c.fineSw)S.cleanRun=(S.cleanRun||0)+n;else S.cleanRun=0;S.stat.cleanBest=Math.max(S.stat.cleanBest||0,S.cleanRun||0);S.prof=S.prof||[];S.prof.push(c.mins<=c.aim?1:0);if(S.prof.length>10)S.prof.shift();
  if(c.ret)note+=' · 복귀콜 잭팟. 빈차로 안 나와도 됩니다';
  lastRc='<div class="rc"><span class="small">배달 완료 · '+c.dd+'</span><b>+'+won(get-fuel)+'</b><div><span>배달료'+(c.cut?' (지사 수수료 '+won(c.cut)+' 뺀 금액)':'')+'</span><span>'+won(c.fee)+'</span></div><div><span>원천세 3.3%</span><span>-'+won(tax)+'</span></div>'+(c.tip?'<div><span>팁·보상금</span><span>'+won(c.tip)+'</span></div>':'')+(bonus?'<div><span>연속 완료 보너스</span><span>'+won(bonus)+'</span></div>':'')+(fuel?'<div><span>유류비</span><span>-'+won(fuel)+'</span></div>':'')+'<div><span>거리</span><span>'+(c.pf.id==='quick'?'직선 ':'앱 표시 ')+c.dist+'km · 실주행 '+c.real+'km</span></div>'+(c.drv&&(c.clean||c.hits)?'<div><span>주행</span><span style="color:'+(c.clean?'var(--go)':'var(--stop)')+'">'+(c.clean?'무사고 · 1분 단축':'충돌 '+c.hits+'회 · +'+Math.min(3,c.hits)+'분')+'</span></div>':'')+(c.speedSv?'<div><span>속도</span><span style="color:var(--go)">달린 만큼 '+c.speedSv+'분 일찍 닿았습니다'+(c.topT>=3?' · 기름을 더 먹었습니다':'')+'</span></div>':'')+(c.pedTot?'<div><span>들이받은 행인</span><span style="color:var(--stop)">'+c.pedTot+'명 · 사과·실랑이 +'+(2*c.pedTot)+'분</span></div>':'')+(c.fineSw?'<div><span>인도 주행·행인 신고 범칙금</span><span style="color:var(--stop)">-'+won(c.fineSwAmt||FINE)+'</span></div>':'')+(c.fine?'<div><span>후면단속 과속</span><span style="color:var(--stop)">-'+won(c.fineAmt||FINE)+'</span></div>':'')+(c.fine2?'<div><span>우회전 보행자 보호 위반</span><span style="color:var(--stop)">-50,000원</span></div>':'')+(c.fine3?'<div><span>신호위반 단속</span><span style="color:var(--stop)">-'+won(c.fineRed||FINE)+'</span></div>':'')+(c.bump?'<div><span>배달통 흔들림</span><span style="color:var(--stop)">'+c.bump+'회 · 음식 상태 나빠짐 기록</span></div>':'')+(c.fkN?'<div><span>갈림길 판단 '+c.fkN+'회</span><span style="color:'+(c.fk<0?'var(--go)':c.fk>0?'var(--stop)':'inherit')+'">'+(c.fk<0?c.fk+'분 단축':c.fk>0?'+'+c.fk+'분 손해':'시간 그대로')+'</span></div>':'')+'<div><span>시간</span><span style="color:'+(c.mins<=c.aim?'var(--go)':'var(--stop)')+'">목표 '+c.aim+'분 · 실제 '+c.mins+'분</span></div>'+(c.soupLeak?'<div><span>포장</span><span style="color:var(--stop)">국물이 샜습니다 · 별점이 조금 깎임</span></div>':'')+'</div>';
  toast('+'+won(get)+note);sfx(bonus?'combo':'coin');coins(Math.min(12,4+Math.round(get/1000)));pop('+'+won(get-fuel));if(S.combo>=2)pop(S.combo+'연속 완료','c');bump('hCash');
@@ -4777,7 +4847,7 @@ function memCall(c){var m=S.mem[c.store];if(!m)return;
 function memAccept(c){if(c&&c.pk)persAccept(c);if(!c||!c.memFx)return;
  if(c.memFx==='drink'){S.sinceRest=Math.max(0,S.sinceRest-10);toast('사장님이 음료를 건넵니다 · “아까는 미안했어요” · 피로 -10분')}
  else if(c.memFx==='wait')toast('“아까는 미안했어요. 이번엔 빨리 해 드릴게요” · 조리 대기 -2분')
- else if(c.memFx==='cold'&&Math.random()<.25){S.gp=Math.max(0,(S.gp||0)-5);toast('가게가 기사 불친절을 신고했습니다 · 등급 점수 -5')}/* 임시값 */
+ else if(c.memFx==='cold'&&Math.random()<.25){gpAdd(c.pf.id,-5);toast('가게가 기사 불친절을 신고했습니다 · 등급 점수 -5')}/* 임시값 */
  if(c.honey)S.honey=0}
 /* ---------- v0.54: 초반 인물 (docs/CALLS.md 3절) · 호감도 S.fav[인물 0~10] ----------
    인물은 모두 성인. 매력은 분위기·말투·친절로만. "단골 가게의 반가운 사람" 수준이고 연애·데이트는 없음.
@@ -5130,13 +5200,14 @@ function endShift(){
  var ins=S.seized?0:insNow();S.cash-=LIVING+ins;hud();
  if(t.cnt>0){S.stat.work=(S.stat.work||0)+1;if(S.stat.work%7===0)starGrant(5,'7일 출근')}
  addChat('나','시마이. 오늘 '+t.cnt+'건, '+won(t.gross),'me');
- var gk=0;if(gradeIdx()>=KB.GRADE_KEEP_IDX&&accRate()<KB.GRADE_KEEP_ACC){S.gp=Math.max(0,(S.gp||0)-KB.GRADE_DROP);gk=1}
+ var gk=[];['dal','quick'].forEach(function(a){var gi=gradeIdx(a);if(appOn(a)&&gi>=KB.GRADE_KEEP_IDX&&accRate(a)<KB.GRADE_KEEP_BY[gi]){gpAdd(a,-KB.GRADE_DROP);gk.push(a)}});/* 앱별 유지 조건 */
+ var mixTxt=mixSay();
  var nwP=proudCheck();
- sheet('<h3>'+S.day+'일 차 시마이</h3>'+deeds()+nwP.map(function(x){return '<div class="deed" style="border-left-color:var(--amber)"><b style="color:var(--amber)">뿌듯함 수첩에 한 줄</b><br>'+x+'</div>'}).join('')+routeMap()+'<div class="rows" style="margin-top:10px"><div><span>배달</span><span>'+t.cnt+'건 · '+(Math.round((t.km||0)*10)/10)+'km · '+Math.floor(hrs)+'시간 '+Math.round((hrs%1)*60)+'분</span></div><div><span>매출</span><span>'+won(t.gross)+'</span></div>'+
+ sheet('<h3>'+S.day+'일 차 시마이</h3>'+deeds()+mixTxt+nwP.map(function(x){return '<div class="deed" style="border-left-color:var(--amber)"><b style="color:var(--amber)">뿌듯함 수첩에 한 줄</b><br>'+x+'</div>'}).join('')+routeMap()+'<div class="rows" style="margin-top:10px"><div><span>배달</span><span>'+t.cnt+'건 · '+(Math.round((t.km||0)*10)/10)+'km · '+Math.floor(hrs)+'시간 '+Math.round((hrs%1)*60)+'분</span></div><div><span>매출</span><span>'+won(t.gross)+'</span></div>'+
  cbTxt+'<div><span>그중 팁·보상금</span><span>'+won(t.tip)+'</span></div><div><span>그중 목표·연속 보너스</span><span>'+won(t.bonus)+'</span></div>'+
  (S.grit?'<div><span>끝까지 버틴 보너스</span><span>'+(gb?'+'+won(gb):'마감 전 퇴근')+'</span></div>':'')+
  (S.noRej?'<div><span>노거절 프로모션</span><span>'+(nr?'+'+won(nr):'실패')+'</span></div>':'')+
- '<div><span>'+accLine().replace(/ (\d+%|-) · /,'</span><span>$1 · ')+'</span></div>'+msDayRow()+(gk?'<div><span style="color:var(--stop)">수락률이 낮아 등급 점수가 깎였습니다</span><span style="color:var(--stop)">-'+KB.GRADE_DROP+'점</span></div>':'')+'<div><span>시간당 매출</span><span>'+won(t.gross/hrs)+'</span></div><div><span>유류비</span><span>-'+won(t.fuel)+'</span></div><div><span>유상운송 보험료</span><span>-'+won(ins)+'</span></div><div><span>생활비 (밥값·월세)</span><span>-'+won(LIVING)+'</span></div>'+
+ '<div><span>'+accLine().replace(/ (\d+%|-) · /,'</span><span>$1 · ')+'</span></div>'+msDayRow()+appRows()+gk.map(function(a){return '<div><span style="color:var(--stop)">'+pfOf(a).n+' 수락률이 낮아 등급 점수가 깎였습니다</span><span style="color:var(--stop)">-'+KB.GRADE_DROP+'점</span></div>'}).join('')+'<div><span>시간당 매출</span><span>'+won(t.gross/hrs)+'</span></div><div><span>유류비</span><span>-'+won(t.fuel)+'</span></div><div><span>유상운송 보험료</span><span>-'+won(ins)+'</span></div><div><span>생활비 (밥값·월세)</span><span>-'+won(LIVING)+'</span></div>'+
  '<div class="sum"><span>리스료 내기 전 남긴 돈</span><span>'+won(t.gross-t.fuel-ins-LIVING)+'</span></div></div><label class="small" for="diaryIn" style="display:block;margin-top:12px">오늘의 일기 · 쓰면 라운지 “오늘의 글”에 올라갑니다 (안 써도 됩니다)</label><textarea class="diary" id="diaryIn" maxlength="200" placeholder="오늘 어땠나요? 한 줄이면 됩니다"></textarea><div class="chips">'+DCHIP.map(function(x,i){return '<button data-dq="'+i+'">'+x+'</button>'}).join('')+'</div><button class="big" id="next" style="margin-top:10px">하루 마감</button>','coin',{full:1});
 }
 function nextDay(){
@@ -5215,7 +5286,9 @@ document.addEventListener('click',function(ev){
  if(b.dataset.bph!==undefined){bphRes(b.dataset.bph);return}
  if(b.dataset.sph!==undefined){sphRes(b.dataset.sph);return}
  if(b.dataset.rush!==undefined){rushRes(b.dataset.rush);return}
- if(b.dataset.aff){S.aff=b.dataset.aff;S.prio=0;S.brStrict=isPlus()&&Math.random()<KB.STRICT_P;closeSheet();toast(isPlus()?'플러스 소속으로 뜁니다':'일반 기사로 뜁니다');if(isPlus()&&!S.brLog.length)brSay('지사장','오늘 저녁 피크 목표 150건입니다. 거절 적당히 합시다');renderAll();save();return}
+ if(b.dataset.dual!==undefined){if(!DUAL||S.phase!=='offer')return;var dw=DUAL,dpk=b.dataset.dual==='0'?dw.a:dw.b,dot=dpk===dw.a?dw.b:dw.a;DUAL=null;stop();missBook(dot);cur=dpk;mapCall(dpk);stamp(b);if(rushAsk())return;accept();return}
+ if(b.dataset.app){appTgl(b.dataset.app);return}
+ if(b.dataset.aff){S.aff=b.dataset.aff;S.prio=0;S.brStrict=isPlus()&&Math.random()<KB.STRICT_P;if(isPlus())affFix(b.dataset.affApp);closeSheet();toast(isPlus()?'플러스 소속으로 뜁니다':'일반 기사로 뜁니다');if(isPlus()&&!S.brLog.length)brSay('지사장','오늘 저녁 피크 목표 150건입니다. 거절 적당히 합시다');renderAll();save();return}
  if(b.dataset.goal){S.dayGoal=+b.dataset.goal;closeSheet();ready();return}
  if(b.dataset.ev!==undefined&&cur&&cur.ev){var evi=+b.dataset.ev,op=cur.ev.o[evi],mk=typeof op.mg==='function'?op.mg(cur):op.mg,mn=typeof op.mini==='function'?op.mini(cur):op.mini;
   if(!op.nolock&&(mk||op.fun)&&(b.dataset.lock||yachaLocked(cur.ev,op))){toast('아직 끓어오르지 않았다');shake();return}
@@ -5648,7 +5721,7 @@ try{window.CJT={season:season,realWx:realWx,applyReal:applyReal,wxFromCode:wxFro
   else{L=dexEvents().filter(function(x){return x.t===title});e=L[0]}
   if(!e)return false;c.ev=e;showEvent(c,function(){});return true}
 ,tireAt:tireAt,wearFix:wearFix,wearing:wearing,fallMin:fallMin,mkCode:mkCode,readCode:readCode,applyCode:applyCode,pedHit:pedHit,pedHitEv:pedHitEv,pedPolice:pedPolice,swCheck:swCheck,getPend:function(){return PEND},fixDef:fixDef,fixLoaded:fixLoaded,setS:function(x){S=x},d3init:d3init,getD3:function(){return D3},funAsk:funAsk,showEvent:showEvent,getCur:function(){return cur},setCur:function(c){cur=c},runOp:runOp,memSet:memSet,mgPick:mgPick,heatAdd:heatAdd,yachaCost:yachaCost,miniAsk:miniAsk,mgFinish:mgFinish,renderDex:renderDex,pickEv:pickEv,genCall:genCall,nextDay:nextDay,memCall:memCall,EV:EV,dexSlots:dexSlots,dexEvents:dexEvents,getMGQ:function(){return MGQ},setMGQ:function(q){MGQ=q},evRes:evRes,pickFork:pickFork,FORKS:FORKS,forkVar:forkVar,eventVar:eventVar,deepSub:deepSub,vehAct:vehAct,nextGoal:nextGoal,stageN:stageN,fixLoaded:fixLoaded,idle:idle,hud:hud,msGet:msGet,msResolve:msResolve,msLast:msLast,renderAll:renderAll}}catch(e){}
-var CONFIG={version:'0.66.0',feedback:'',build:'2026-12-16'};
+var CONFIG={version:'0.67.0',feedback:'',build:'2026-12-16'};
 function hotLabel(){try{setTgl('hotBtn','말투',HOT?'현장 말투 그대로':'순하게 다듬은 말투',HOT,'매운맛','순한맛')}catch(e){}}hotLabel();
 try{$('inVer').textContent='v'+CONFIG.version.replace(/\.0$/,'')+' · 체험판'}catch(e){}
 try{$('verTxt').textContent='v'+CONFIG.version+' · '+CONFIG.build;if(CONFIG.feedback)$('fbBtn').hidden=false}catch(e){}
