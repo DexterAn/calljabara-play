@@ -1835,8 +1835,51 @@ var KB={
  SET:[[18*60,20*60,5,'저녁'],[20*60,22*60,4,'야간'],[22*60,24*60,3,'마감']], /* 대표님 답 12/15 — 플러스 지사 세트 [시작,끝,목표 건수,이름] */
  SET_FEW:2,         /* 일반 지사는 목표에서 이만큼 이상 모자라면 지사 전화 (빡빡한 지사는 1건만 모자라도) */
  SET_FAST:.6,       /* 세트를 채운 다음 구간의 우선배차 — 콜 대기 배수 (낮을수록 빠름) */
- SET_SLOW_MIN:5     /* 지사 전화에서 이해는 받았지만 숫자는 그대로일 때 통화 시간(분) */
+ SET_SLOW_MIN:5,    /* 지사 전화에서 이해는 받았지만 숫자는 그대로일 때 통화 시간(분) */
+ /* ---- (3) 상황 15개 (v0.65.0) ---- */
+ COOK_PAY_P:.4,         /* 임시값 — 조대를 말없이 기다릴 때 조리지연 대기료가 붙을 확률 */
+ COOK_PAY:[1500,2500],  /* 임시값 — 조리지연 대기료(원, 100원 단위, 무작위) */
+ MUK_P:.03,             /* 대표님 답 12/15 "거의 안 보임" — 묵은지 콜이 뜰 확률 */
+ MUK_FEE:1.8,           /* 기사 주장 · 확인 필요 — 묵은지 단가 배수(기사 글의 1.6~2.0 가운데) */
+ OVER:{P:.045,          /* 임시값 — 카페·편의점마트 콜 중 과적 콜이 뜰 확률 */
+  CUPS:[11,14],         /* 기사 주장 · 확인 필요 — 대표님 모름. 음료가 이 정도 잔 수면 과적으로 본다는 글이 많음 */
+  WATER:[5,8],          /* 기사 주장 · 확인 필요 — 대표님 모름. 생수 2L 병 수 */
+  FEE_P:.4,FEE:[1000,2000], /* 임시값 — 과적 할증이 붙는 경우의 확률과 금액. 안 붙는 경우가 더 많음(무게 확인이 요령) */
+  MIN:3,SLOW:4,         /* 임시값 — 받으면 늘어나는 시간(분). 오토바이 MIN, 도보·자전거·킥보드 SLOW */
+  FALL:.1,              /* 임시값 — 2D 주행에서 짐 때문에 넘어질 기본 확률(×사고 위험 배수) */
+  VK:.82,SWAY:.22},     /* 임시값 — 3D 주행에서 최고속 배수, 좌우 흔들림 폭 */
+ BELL_PW_P:.5,          /* 임시값 — 벨 금지 사건에서 공동현관 비밀번호가 틀린 갈래가 나올 확률(빌라 제외) */
+ CALL_OK_P:.5,          /* 임시값 — 전화 세 번 걸었을 때 고객이 받을 확률 */
+ GOSEN_WAIT:[4,9],      /* 임시값 — 고센(플랫폼 센터) 연결 대기 시간(분) */
+ SKIP_CLAIM_P:.5,       /* 임시값 — 순서를 건너뛰고 바로 1층에 두면 민원·소명이 걸릴 확률 */
+ FIX_PAY:[300,700],     /* 기사 주장 · 확인 필요 — 정정배달 추가금(원, 몇백 원) */
+ FIX_PIN_P:.4,          /* 임시값 — 주소 오기재 중 지도 핀만 틀린 경우의 비율(추가금 없음) */
+ DMG_P:.4,              /* 임시값 — 배달거지 사건 중 '훼손 소명' 갈래 비율 */
+ TAKEN_P:.35,           /* 임시값 — 픽업대 사건에서 내 음식을 다른 기사가 들고 간 갈래가 나올 확률 */
+ REMAKE_MIN:[8,12],     /* 임시값 — 재조리 대기 시간(분) */
+ FREE_P:.5,             /* 임시값 — 내 몫을 다른 기사가 다 가져갔을 때 배달료만 나오는 확률 */
+ FLAT_P:.15,            /* 임시값 — 2·3배차(도보 제외)에서 펑크가 날 확률. 하루 1번 이하 */
+ FLAT_WAIT:25,          /* 임시값 — 긴급출동 대기 시간(분) */
+ FLAT_COST:[12000,18000],/* 임시값 — 긴급출동 출장비 */
+ FLAT_SLOW:1.25,        /* 임시값 — 펑크 난 줄 알고도 그냥 달렸을 때 다음 콜 속도 배수 */
+ KIT_MIN:5,             /* 대표님 문서 — 지렁이 키트로 때우는 시간(분) */
+ KIT_PRICE:15000,       /* 임시값 — 지렁이 키트 값(차고 > 튜닝) */
+ STUCK_P:.2,            /* 임시값 — 엘리베이터 사건 중 정전으로 갇히는 갈래의 확률. 하루 1번 이하 */
+ STUCK_FLOOR:8,         /* 임시값 — 이 층 이상 건물에서만 갇힘 */
+ STUCK_MIN:[28,40],     /* 임시값 — 구조될 때까지 걸리는 시간(분) */
+ ELEV_FEE:[0,0,0,0,0,1000,2000,3000,4000,5000], /* 기사 주장 · 확인 필요 — 대표님이 들은 값, 더 조사 필요. 엘리베이터 고장 때 5층까지 무료, 6층부터 층마다 1,000원씩 최대 5,000원 (층수-1 칸) */
+ WEEK_SCALE:2.5,        /* 임시값 — 게임의 근무 1분을 실제 몇 분으로 셀지. 게임 6시간 = 실제 15시간 */
+ WEEK_HRS_WARN:75,      /* 기사 주장 · 확인 필요 — 문서의 90시간은 이 게임(하루 6시간)으로는 7일 쉬지 않아도 닿지 않아, 환산 시간 기준 5일 연속 출근(75시간)에 닿게 내림 */
+ TIRED_RISK:1.5,        /* 임시값 — 경고가 뜬 날 사고 확률 배수 */
+ PUNISH_MIN:20,         /* 임시값 — 비·눈 오는 콜사에서 벌서듯 버텨야 하는 대기 시간(분) */
+ PUNISH_P:.7,           /* 임시값 — 버티고 나서 다음 콜에 기상할증이 붙을 확률 */
+ PUNISH_FEE:1500,       /* 임시값 — 벌선 보람으로 붙는 단가 */
+ PUNISH_TIRE:.5,        /* 임시값 — 벌서는 동안 피로가 대기 시간의 이만큼 더 쌓임 */
+ PRE_TIP:500            /* 임시값 — 1층에 미리 나온 손님이 건네는 콜라 값어치 */
 };
+var K3={};/* 검사용 횟수(저장 안 함): 새 상황이 몇 번 나왔는지 */
+function k3(n){K3[n]=(K3[n]||0)+1}
+function kt(a,b,c){return tx([a,b],c)}
 var BIKES=[
  {id:'cub',tier:'C',v:22,ac:6.3,br:12,cn:12,name:'VG100 상용 (C급 · 구형)',fee:18000,speed:1.2,d:'C급 생계형 실속파. 가장 싼 리스, 하루 18,000원. 느리고 오르막에서 힘이 달리고 편의장비도 없습니다. 개밥그릇 소리를 듣는 차'},
  {id:'used',tier:'C',v:26,ac:10.8,br:20,cn:11.5,name:'젯트 125 (C급 · 중고 1만km)',fee:26000,speed:1.05,d:'C급 생계형 실속파. 보증금 없음 · 하루 26,000원 차감. 싸지만 승차감은 아쉽습니다'},
@@ -1862,13 +1905,13 @@ var LIC=120000, RIDES=[
  {name:'T맥 560 (D급)',v:38,ac:27,br:32,cn:9.5,price:2200000,lic:1,speed:.8,fuel:2.2,tire:90,st:9,ins:8000,tier:'D',size:'XL',risk:1.6,col:'#14161c',d:'배달하기엔 아까운 급. 성능은 압도적이지만 차값·기름값·보험료(하루 +8,000원)가 큽니다. 사고 확률 1.6배, 차체가 커서 골목은 못 들어가고 빌라 앞에서는 한참 걸어야 합니다'},
  {name:'하야부시 1300 (D급)',v:46,ac:46,br:42,cn:7,price:3200000,lic:1,speed:.86,fuel:2.8,tire:120,st:13,ins:14000,tier:'D',size:'XL',risk:2.0,col:'#1b4fd6',d:'배달하기엔 아까운 급의 끝판왕. 가장 빠르지만 기름값 2.8배, 보험료 하루 +14,000원. 사고 확률 2배, 골목은 못 들어가고 배달 효율은 떨어집니다'}];
 function big(){return !doja()&&S.own&&(RIDE().size==='L'||RIDE().size==='XL')}
-function risk(){return riskB()*(cur&&cur.rush?KB.MS_RUSH_RISK:1)}
+function risk(){return riskB()*(cur&&cur.rush?KB.MS_RUSH_RISK:1)*(S.today&&S.today.worn?KB.TIRED_RISK:1)}
 function riskB(){var k=(wearing('crocs')&&S.wx!=='맑음')?1.3:1;if(doja()||!S.own)return k;var r=RIDE().risk||1;if(r>1&&S.wx!=='맑음')r=1+(r-1)*1.5;return r*k}
 function RIDE(){return RIDES[S.ride||0]}
 /* ---------- 속도(docs/SPEED.md · 숫자는 모두 임시값) ---------- */
 var CRUISE=.7/* 손 안 대면 자동 순항 = 최고속의 70% */,KMH={moto:3,pas:1.4,kick:1.5,cyc:1.5,walk:.6}/* 3D 속도 → 속도계 km/h */,ZONE_KMH=30/* 보호구역 제한 */,OLDV={moto:26,pas:18,kick:17,cyc:15,walk:8}/* 예전 최고속(길 배치 기준) */,TANDEM_V={small:.8,big:.95}/* 텐덤(GROWTH.md 3절): 125 이하 ×0.8 · 300 이상 ×0.95. 아직 텐덤이 없어 S.tandem 이 켜질 때만 */;
 function perf(){return (S.own?RIDE():S.bike)||{}}
-function tandemK(){if(!S.tandem||doja())return 1;return (S.own?RIDE().size:'S')==='S'?TANDEM_V.small:TANDEM_V.big}
+function tandemK(){var k=1;if(S.tandem&&!doja())k=(S.own?RIDE().size:'S')==='S'?TANDEM_V.small:TANDEM_V.big;if(cur&&cur.over)k*=KB.OVER.VK;/* 과적: 짐이 무거워 최고속이 줄어듦 */return k}
 function lefty(){try{return localStorage.getItem('calljabara-lefty')==='1'}catch(e){return false}}
 function ctlJoy(){try{return localStorage.getItem('calljabara-ctl')!=='btn'}catch(e){return true}}/* 기본 조작 = 떠 있는 조이스틱 하나. 설정에서 '버튼'을 고르면 예전 버튼 조작 */
 function autoDrive(){try{return localStorage.getItem('calljabara-auto')==='1'}catch(e){return false}}
@@ -2009,6 +2052,7 @@ var GEAR=[
  {id:'fog',tune:1,tier:'C',st:1,sn:'안개등',name:'LED 안개등',price:50000,d:'비·눈 오는 밤 시야가 좋아져 날씨로 느려지는 정도가 절반이 됩니다',fx:['+비·눈 오는 날 느려짐 절반']},
  {id:'cam',tune:1,tier:'C',st:0,sn:'블랙박스',name:'전후방 블랙박스',price:70000,d:'증거가 남습니다. 신고·이의 제기 보상이 1.5배',fx:['+신고·이의 제기 보상 ×1.5']},
  {id:'hcam',tune:1,tier:'B',st:1,sn:'헬멧캠',name:'헬멧캠 (액션캠 · 배달 블랙박스)',price:150000,d:'문 앞에 놓는 순간까지 영상으로 남습니다. 못 받았다는 거짓 환불 요구를 그대로 막아 줍니다. 기사들이 한두 달 벌어서라도 다는 장비',fx:['+거짓 환불 요구 막음','+딱지 피하기 시간 +5초']},
+ {id:'kit',tune:1,tier:'D',st:0,sn:'지렁이 키트',name:'지렁이 펑크 수리 키트',price:KB.KIT_PRICE,d:'타이어에 박힌 못을 빼고 구멍을 고무 끈으로 막아 주는 작은 키트. 2·3배차 도중 펑크가 나도 '+KB.KIT_MIN+'분이면 때우고 갑니다. 긴급출동을 기다리지 않아도 됩니다',fx:['+펑크가 나도 '+KB.KIT_MIN+'분 만에 때움 (긴급출동 '+KB.FLAT_WAIT+'분 + 출장비를 피함)']},
  {id:'hgrip',tune:1,sea:'winter',moto:1,tier:'B',st:0,sn:'열선 그립',name:'열선 그립 (핸들 히터)',price:80000,d:'핸들 손잡이가 따뜻해지는 열선. 오토바이에만 달 수 있고, 다른 겨울 장비와 같이 쓸 수 있습니다',fx:['+겨울 손 시림 피로 절반 막음 (핸들토시와 같이 쓰면 손은 완전히 막음)','+비·눈 오는 겨울 날 분 손해 1.1배 → 1.0배','−오토바이 전용']}];
 var GBY=null;
 function gearOf(id){if(!GBY){GBY={};GEAR.forEach(function(g){GBY[g.id]=g})}return GBY[id]||null}
@@ -2151,7 +2195,7 @@ var TEMPT=[
  {t:'블루투스 헤드셋',p:110000,d:'11만 원. 있으면 좋긴 합니다.'}];
 function fresh(){return {v:6,prog:(SIM&&!(process.env&&process.env.PROG==='1'))?0:1,owned:{walk:1},dep:0,depCut:0,leaseId:'',region:null,home:0,at:0,away:false,dong:{},grit:false,shops:{},met:{},reviews:[],warm:false,why:'',dayGoal:25,save:0,autoSave:false,restUsed:false,leaseFree:false,rested:false,rage:0,rejStreak:0,notes:[],avg:[],goalHit:false,hold:0,splurge:0,heldMsg:'',phase:'contract',day:1,clock:SHIFT_START,cash:50000,wx:'맑음',gihal:false,market:'보통',bike:null,own:false,seized:false,
  debt:0,overdue:0,offered:0,accepted:0,combo:0,gear:{},wear:{},noRej:false,sinceRest:0,batt:0,lastBack:false,mg:{st:{},win:{},play:{},best:{}},mem:{},dex:{},inn:0,later:[],mgBag:[],mgLast:'',evHist:[],chunDoor:{},honey:0,heat:0,
- today:{cnt:0,gross:0,fuel:0,tip:0,bonus:0},week:{cnt:0,done:false},stat:{cnt:0,gross:0,overdue:0,seized:0,heart:0}}}
+ today:{cnt:0,gross:0,fuel:0,tip:0,bonus:0},sign:{},week:{cnt:0,done:false,min:0},stat:{cnt:0,gross:0,overdue:0,seized:0,heart:0}}}
 var S=fresh(), cur=null, tm=null, raf=null, RUN=null, UI='dark', stepCb=null, lastRc='';
 try{UI=localStorage.getItem('calljabara-ui')||'dark'}catch(e){}
 var CALM=false;try{CALM=localStorage.getItem('calljabara-calm')==='1'}catch(e){}/* 설정 [흔들림·진동 줄이기] */
@@ -2197,7 +2241,7 @@ function applyUI(){skyBtn();sndLabel();autoLabel();ctlLabel();lefLabel();calmLab
 function fixLoaded(){if(S.own&&(S.ride||0)>=RIDES.length)S.ride=RIDES.length-1;S.prog=S.prog||0;S.owned=S.owned||{walk:1};S.dep=S.dep||0;S.depCut=S.depCut||0;S.leaseId=S.leaseId||'';/* 예전 저장은 그대로: 도자킥이면 그 탈것을 가진 것으로, 리스 중이면 그 리스를 이어서 */if(S.bike&&S.bike.doja)S.owned[S.bike.doja]=1;if(S.bike&&!S.bike.doja&&!S.own&&!S.leaseId)S.leaseId=S.bike.id; S.phase='ready'; S.clock=SHIFT_START; S.mg=S.mg||{};['st','win','play','best'].forEach(function(k){S.mg[k]=S.mg[k]||{}})}
 function fixDef(imp){
 wearFix();S.mem=S.mem||{};S.dex=S.dex||{};S.inn=S.inn||0;S.later=S.later||[];S.mgBag=S.mgBag||[];S.mgLast=S.mgLast||'';S.evHist=S.evHist||[];S.chunDoor=S.chunDoor||{};S.honey=S.honey||0;S.heat=S.heat||0;S.fav=S.fav||{};pairSync();flowInit();S.stat=S.stat||{};S.stat.funW=S.stat.funW||0;S.stat.funL=S.stat.funL||0;S.funDue=S.funDue||null;
-S.pts=S.pts||0;S.susp=S.susp||0;S.insLv=S.insLv||0;S.gp=S.gp||0;S.starPaid=S.starPaid||0;S.starFree=(S.starFree||0)+(S.star||0);S.star=0;/* 옛 저장의 별(S.star)만 한 번 옮김 — 전에는 stars()를 더해 앱을 열 때마다 별이 불어났음 */S.led=S.led||[];S.lots=S.lots||[];S.look=S.look||{};S.cos=S.cos||{};if(S.cleanWk===undefined)S.cleanWk=true;S.br=S.br||{off:0,rej:0,can:0,warn:0};S.accLog=S.accLog||[];S.brStrict=!!S.brStrict;S.accWarned=!!S.accWarned;S.brLog=S.brLog||[];S.liar=S.liar||{};S.exile=S.exile||{};S.chunMemo=S.chunMemo||{};S.clean=S.clean||{};S.ban=S.ban||{};if(S.seed===undefined)S.seed=Math.floor(Math.random()*5);
+S.pts=S.pts||0;S.susp=S.susp||0;S.insLv=S.insLv||0;S.gp=S.gp||0;S.starPaid=S.starPaid||0;S.starFree=(S.starFree||0)+(S.star||0);S.star=0;/* 옛 저장의 별(S.star)만 한 번 옮김 — 전에는 stars()를 더해 앱을 열 때마다 별이 불어났음 */S.led=S.led||[];S.lots=S.lots||[];S.look=S.look||{};S.cos=S.cos||{};if(S.cleanWk===undefined)S.cleanWk=true;S.br=S.br||{off:0,rej:0,can:0,warn:0};S.accLog=S.accLog||[];S.brStrict=!!S.brStrict;S.accWarned=!!S.accWarned;S.brLog=S.brLog||[];S.liar=S.liar||{};S.exile=S.exile||{};S.chunMemo=S.chunMemo||{};S.clean=S.clean||{};S.ban=S.ban||{};S.sign=S.sign||{};S.week=S.week||{cnt:0,done:false};S.week.min=S.week.min||0;if(S.seed===undefined)S.seed=Math.floor(Math.random()*5);
 }
 try{var sv=JSON.parse(localStorage.getItem(KEY)||'null'); if(sv&&sv.v===6&&sv.bike&&sv.why&&sv.region){S=sv; fixLoaded()}}catch(e){}
 fixDef(false);
@@ -2313,7 +2357,7 @@ function renderPay(){
  var t=S.today,net=t.gross-t.fuel,hrs=Math.max(.5,(Math.min(S.clock,SHIFT_END)-SHIFT_START)/60);
  $('payToday').innerHTML='<div><span>배달 건수</span><span>'+t.cnt+'건</span></div><div><span>'+accLine().replace(/ (\d+%|-) · /,'</span><span>$1 · ').replace('수락률(최근 '+KB.ACC_WIN+'콜)','수락률 (최근 '+KB.ACC_WIN+'콜)')+'</span></div><div><span>매출</span><span>'+won(t.gross)+'</span></div><div><span>시간당 매출</span><span>'+(t.cnt?won(t.gross/hrs):'-')+'</span></div><div><span>원천세 3.3% (매출에서 이미 빠짐)</span><span>'+won(t.tax||0)+'</span></div><div><span>유류비</span><span>-'+won(t.fuel)+'</span></div><div class="sum"><span>오늘 순수익 (고정비 전)</span><span>'+won(net)+'</span></div>';
 if($('payMs'))$('payMs').innerHTML=msRows();
- $('payWeek').innerHTML='<div><span>이번 주 '+WEEK_GOAL+'건 채우기</span><span>'+S.week.cnt+' / '+WEEK_GOAL+'건</span></div><div><span>달성 보너스</span><span>'+(S.week.done?'지급 완료':won(WEEK_BONUS))+'</span></div><div><span>남은 기간</span><span>'+(7-((S.day-1)%7))+'일</span></div>';
+ $('payWeek').innerHTML='<div><span>이번 주 '+WEEK_GOAL+'건 채우기</span><span>'+S.week.cnt+' / '+WEEK_GOAL+'건</span></div><div><span>달성 보너스</span><span>'+(S.week.done?'지급 완료':won(WEEK_BONUS))+'</span></div><div><span>남은 기간</span><span>'+(7-((S.day-1)%7))+'일</span></div><div><span>이번 주 운행 시간 (환산)</span><span>'+weekHrs()+'시간'+(weekHrs()>=KB.WEEK_HRS_WARN?' · 경고':'')+'</span></div>';
  var s=S.stat;
  $('payAll').innerHTML='<div><span>플랫폼 등급</span><span>'+gradeTxt()+'</span></div><div><span>보험 요율</span><span>'+(doja()?'시간제':INSN[S.insLv||0]+' · 하루 '+won(insNow()))+'</span></div><div><span>벌점</span><span>'+(S.pts||0)+' / 40점</span></div><div><span>별</span><span>'+stars()+'개</span></div><div><span>총 배달</span><span>'+s.cnt+'건</span></div><div><span>총 매출</span><span>'+won(s.gross)+'</span></div><div><span>연체</span><span>'+s.overdue+'회</span></div><div><span>압류</span><span>'+s.seized+'회</span></div><div><span>수락률 (최근 '+KB.ACC_WIN+'콜)</span><span>'+(S.accLog.length?Math.round(accRate()*100)+'%':'-')+(S.offered?' · 누적 '+S.accepted+'/'+S.offered+'건':'')+'</span></div><div><span>목표 시간 내 완료 (최근 10건)</span><span>'+((S.prof||[]).length?(S.prof.reduce(function(a,b){return a+b},0))+' / '+S.prof.length+'건 · 콜 수질 '+(quality()>0?'좋음':quality()<0?'나쁨':'보통'):'-')+'</span></div><div><span>배달 완료율</span><span>'+(s.accN?Math.round((s.doneN||0)/s.accN*100)+'%':'-')+'</span></div><div><span>고객 평점 (추천 비율)</span><span>'+(function(){var g=s.heart+Math.round((s.doneN||0)*.15),b=s.bad||0;return g+b?Math.round(g/(g+b)*100)+'%':'-'})()+'</span></div><div><span>출근한 날 (꾸준함)</span><span>'+(s.work||0)+'일 · '+rankName()+'</span></div><div><span>보람 (감사 인사)</span><span>'+s.heart+'번</span></div><div><span>충동을 하루 묵힌 횟수</span><span>'+S.hold+'번</span></div>'+pedLine();
  if($('proud'))$('proud').innerHTML=(S.proud||[]).length?S.proud.slice().reverse().map(function(x){return '<div class="note" style="background:var(--panel);color:var(--ink);border:1px solid var(--line)"><small>'+x[1]+'일 차</small>'+proudText(x[0])+'</div>'}).join(''):'<p class="small">배달하며 쌓인 일들이 한 줄씩 적힙니다. 돈과 상관없는 기록입니다.</p>';
@@ -2324,7 +2368,7 @@ if($('payMs'))$('payMs').innerHTML=msRows();
 var GAR={tab:'gear',sel:null},GV=null;
 var GICON={alert:['📡','단속 알림'],mount:['📱','듀얼 거치대'],crocs:['👡','크룩스'],safety:['👞','안전화'],boots:['👢','라이딩 부츠'],cool:['💧','쿨토시'],mesh:['🧥','메쉬 자켓'],muff:['🧣','핸들토시'],glove:['🧤','발열 장갑'],heatv:['🦺','열선 조끼'],rain:['☔','우의+덧신'],pad:['🛡️','보호대'],airbag:['🎈','에어백 조끼'],thermo:['🍱','보온 가방'],box:['📦','알탑'],
  hD:['🧢','시장표 반모'],hO:['⛑️','홍찐 CH-5'],hK:['⛑️','홍찐 C10'],hF:['🔼','홍찐 C91'],hB:['🛡️','카부투 에어로'],hS:['🎖️','홍찐 R파 71'],hC:['🎩','에라이 클래식'],hN:['💎','소에이 네오덱'],hX:['🏎️','소에이 X-15'],hA:['🏁','에라이 RX-7Y'],
- exG:['🔧','아크라보빅'],exF:['💨','짭크라보빅'],shock:['🔩','튜닝 쇼바'],spk:['🔊','스피커'],fog:['💡','안개등'],cam:['📹','블랙박스'],hcam:['🎥','헬멧캠'],hgrip:['♨️','열선 그립']};
+ exG:['🔧','아크라보빅'],exF:['💨','짭크라보빅'],shock:['🔩','튜닝 쇼바'],spk:['🔊','스피커'],fog:['💡','안개등'],cam:['📹','블랙박스'],hcam:['🎥','헬멧캠'],kit:['🧰','지렁이 키트'],hgrip:['♨️','열선 그립']};
 /* 헬멧은 그림(assets/items/h*.webp) — 빌드본은 window.ITEM_IMG */
 function itemPic(id){var src=(window.ITEM_IMG&&window.ITEM_IMG[id])||('assets/items/'+id+'.webp');return '<img src="'+src+'" alt="" draggable="false">'}
 var RICON=['🛵','🛵','🏍️','🏍️','🏍️','🏍️'];
@@ -2393,7 +2437,8 @@ function renderGarage(){
  $('pfs').innerHTML=PF.map(function(p){return '<div class="item"><div><b><span class="pf" style="--c:'+p.c+'">'+p.n+'</span></b><p style="margin-top:4px">'+p.d+'</p></div></div>'}).join('');
  var names={},k,mh='',bn=0;for(k in S.liar)names[k]=1;for(k in S.clean)names[k]=1;for(k in S.ban){names[k]=1;bn++}
  for(k in names)mh+='<div class="item"><div><b>'+k+'</b><p>'+(S.ban[k]?'차단함 · 이 가게 콜은 받지 않습니다':S.clean[k]?'약속 받음 · 조리 상태를 정확히 올립니다':'구라 조리 상태 '+(S.liar[k]||0)+'회')+'</p></div><button data-ban="'+k+'" class="got" '+(!S.ban[k]&&bn>=3?'disabled':'')+'>'+(S.ban[k]?'차단 해제':'차단')+'</button></div>';
- $('memo').innerHTML=mh||'<p class="small" style="margin-bottom:8px">구라조완·구라조대를 겪은 가게가 여기에 기록됩니다. 최대 3곳까지 차단할 수 있습니다.</p>';
+ for(k in (S.sign||{}))mh+='<div class="item"><div><b>'+k+'</b><p>간판이 다름 · 공유주방이라 간판 말고 주방 문을 찾습니다 (다음엔 바로 감)</p></div></div>';
+ $('memo').innerHTML=mh||'<p class="small" style="margin-bottom:8px">구라조완·구라조대·간판 다른 가게를 겪은 가게가 여기에 기록됩니다. 최대 3곳까지 차단할 수 있습니다.</p>';
  $('dongs').innerHTML=S.region?'<div class="sum"><span>'+REG().n+'</span><span>내 동네 '+REG().d[S.home]+'</span></div>'+REG().d.map(function(d){var k=S.dong[d]||0;return '<div><span>'+d+'</span><span>'+(k>=5?'빠삭함 · ':'')+k+'건</span></div>'}).join(''):'<div><span>지역을 고르면 표시됩니다</span><span></span></div>';
  if(!S.bike){$('garGrid').innerHTML='<p class="small">운송수단을 고르면 열립니다.</p>';$('garDet').innerHTML='';return}
  var tiles=garTiles();if(!GAR.sel||!tiles.some(function(t){return t.k===GAR.sel}))GAR.sel=tiles.length?tiles[0].k:null;
@@ -2882,7 +2927,7 @@ function wxText0(){
  if(S.market==='콜사')t+=' · 콜사(콜사망)';if(S.market==='폭주')t+=' · 주문 폭주';return t}
 function fixed(){return (S.own||S.seized?0:feeNow())+(S.seized?0:insNow())+LIVING}
 function skipDay(planned){
- stop();var before=remain();
+ stop();S.week.min=0;/* 쉬는 날: 장시간 운행 경고가 풀림 */var before=remain();
  if(planned){S.restUsed=true;S.leaseFree=true;S.rested=true;S.cash-=LIVING;hud();
   sheet('<h3>계획 휴무</h3><p>미리 정하고 쉬는 날입니다. 오토바이는 계속 내 손에 있으니 리스료 '+(S.own?'는 없고':won(feeNow())+'는 오늘도 나갑니다')+'. 타지 않은 날이라 보험료는 안 나가고, 생활비 '+won(LIVING)+'가 나갔습니다. 내일은 컨디션이 좋습니다.</p><button class="big" id="next2">푹 쉬고 내일로</button>','moon');
  }else{S.cash-=LIVING+(S.seized?0:insNow());hud();var lost=fixed();goalSign(true);
@@ -2898,17 +2943,27 @@ function ready(){
  '<div class="btns" style="grid-template-columns:1fr 1fr"><button class="ghost" id="restPlan" '+(S.restUsed?'disabled':'')+'>계획 휴무'+(S.restUsed?' (이번 주 사용)':' (주 1회)')+'</button><button class="ghost" id="restSkip">그냥 쉰다</button></div></div>';
  renderAll();save();
 }
+/* v0.65: 비·눈 오는 콜사 벌서기 */
+function punOn(){return S.market==='콜사'&&S.wx!=='맑음'}
+function punTxt(){if(!punOn())return '';var n=Math.min(KB.PUNISH_MIN,S.punW||0);return '<br><span class="small" style="color:var(--amber)">'+tx(['벌서는 중 · '+n+'/'+KB.PUNISH_MIN+'분. 비·눈 오는 콜사입니다. 오래 버티면 기상할증 콜이 붙을 수도 있습니다. 피로가 더 쌓입니다.','벌서는 중 · '+n+'/'+KB.PUNISH_MIN+'분. 비에 콜사에 서 있는다. 버티면 할증 콜 하나쯤은 던져 준다. 몸만 먼저 지친다.'])+'</span>'}
+/* v0.65: 주간 운행 시간 경고. 하루를 쉬면 풀립니다 */
+function weekHrs(){return Math.round((S.week.min||0)*KB.WEEK_SCALE/6)/10}
+function overWarn(){
+ if(!S.today||S.today.wornSaid||weekHrs()<KB.WEEK_HRS_WARN)return false;
+ S.today.worn=1;S.today.wornSaid=1;k3('warn');
+ sheet('<h3>장시간 운행 안내</h3><p><b>'+tx(['[플랫폼 안내] 이번 주 누적 운행 시간이 '+weekHrs()+'시간입니다.','이번 주 운행 '+weekHrs()+'시간. 앱이 “쉬세요” 문구를 띄운다.'])+'</b></p><p>'+tx(['충분한 휴식 없이 계속 운행하면 사고 위험이 커질 수 있습니다. 운행은 계속할 수 있지만, 오늘은 눈이 침침하고 반응이 늦어질 수 있습니다.','버튼은 “확인” 하나뿐이다. 눈이 뻑뻑하고 신호등이 한 박자 늦게 보인다. 이 상태로 달리라는 건지 쉬라는 건지.'])+'</p><p class="small">오늘 하루 · 3D 시야 가장자리가 어두워지고 사고 확률 ×'+KB.TIRED_RISK+' · 하루를 쉬면 풀립니다 (게임의 근무 6시간을 실제 '+Math.round(6*KB.WEEK_SCALE)+'시간으로 쳐서 셉니다)</p><button class="big" id="okBreath">확인하고 달린다</button>','warn');return true}
+function veilOn(on){try{var v=$('veil');if(!v){if(!on||!$('d3ui')||!document.createElement)return;v=document.createElement('div');v.id='veil';v.setAttribute('aria-hidden','true');v.style.cssText='position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 36%,rgba(8,10,18,.55) 70%,rgba(8,10,18,.9) 100%)';$('d3ui').parentNode.insertBefore(v,$('d3ui'))}v.hidden=!on;v.style.display=on?'block':'none'}catch(e){}}
 function idle(){
  msResolve(false);
  if(S.clock>=SHIFT_END){endShift();return}
  S.phase='idle';cur=null;mapIdle();
  if(msIdleHook()){hud();return}
  if(S.surge&&S.clock>=S.surge&&S.clock<S.surge+(S.surgeLen||40)&&!S.surgeSaid){S.surgeSaid=true;toast('단가 폭등. 지금 건당 8,000원까지 올라갑니다')}
- $('card').innerHTML=lastRc+(S.away&&S.tp>0?'<button class="opt" id="tpBtn" style="width:100%;margin-bottom:8px"><b>순간이동으로 내 동네 복귀</b><span>유배지에서 빈차로 나오지 않습니다 · 남은 '+S.tp+'장</span></button>':'')+'<div class="wait">주변 주문을 찾는 중…'+'<br><span class="small">'+heatTxt()+'</span>'+zoneTxt()+'<br><span class="small">'+gradeTxt()+(gradeIdx()===0?' · 등급이 낮아 콜이 늦게 옵니다':'')+'</span>'+msCrowdTxt()+(S.rival?'<br><span class="small">콜배 · '+S.rival.n+' '+rivalNow()+'건 vs 나 '+S.today.cnt+'건</span>':'')+(quality()>0?'<br><span class="small" style="color:var(--go)">콜 수질 좋음 · 잘 타는 라이더로 인식되어 콜이 빨리 들어옵니다</span>':quality()<0?'<br><span class="small" style="color:var(--stop)">콜 수질 나쁨 · 목표 시간을 자주 넘겨 콜이 늦게 들어옵니다</span>':'')+(S.noRej===true?'<br><span class="small">노거절 프로모션 진행 중</span>':'')+(isPlus()?'<br><span class="small" style="color:'+(brRate()>KB.PLUS_DAY_REJ?'var(--stop)':'var(--mute)')+'">플러스 · 거절·배취 '+(S.br.rej+S.br.can)+'/'+S.br.off+'건 ('+Math.round(brRate()*100)+'%, 한도 '+Math.round(KB.PLUS_DAY_REJ*100)+'%)'+(S.prio<0?' · 우선순위 내려감':'')+'</span>':S.clock<21*60?'<br><span class="small">일반 · 저녁 피크에는 플러스 기사에게 먼저 배차됩니다</span>':'')+(S.grit?'<br><span class="small" style="color:var(--go)">버티는 중 · 좋은 일 확률 2배 · 마감까지 가면 +'+won(GRIT_BONUS)+'</span>':'')+'</div><div class="btns" style="grid-template-columns:1fr 1fr"><button class="ghost" id="rest">30분 휴식</button><button class="ghost" id="quit">오프라인 전환 (시마이)</button></div>';
+ $('card').innerHTML=lastRc+(S.away&&S.tp>0?'<button class="opt" id="tpBtn" style="width:100%;margin-bottom:8px"><b>순간이동으로 내 동네 복귀</b><span>유배지에서 빈차로 나오지 않습니다 · 남은 '+S.tp+'장</span></button>':'')+'<div class="wait">주변 주문을 찾는 중…'+'<br><span class="small">'+heatTxt()+'</span>'+zoneTxt()+'<br><span class="small">'+gradeTxt()+(gradeIdx()===0?' · 등급이 낮아 콜이 늦게 옵니다':'')+'</span>'+msCrowdTxt()+punTxt()+(S.rival?'<br><span class="small">콜배 · '+S.rival.n+' '+rivalNow()+'건 vs 나 '+S.today.cnt+'건</span>':'')+(quality()>0?'<br><span class="small" style="color:var(--go)">콜 수질 좋음 · 잘 타는 라이더로 인식되어 콜이 빨리 들어옵니다</span>':quality()<0?'<br><span class="small" style="color:var(--stop)">콜 수질 나쁨 · 목표 시간을 자주 넘겨 콜이 늦게 들어옵니다</span>':'')+(S.noRej===true?'<br><span class="small">노거절 프로모션 진행 중</span>':'')+(isPlus()?'<br><span class="small" style="color:'+(brRate()>KB.PLUS_DAY_REJ?'var(--stop)':'var(--mute)')+'">플러스 · 거절·배취 '+(S.br.rej+S.br.can)+'/'+S.br.off+'건 ('+Math.round(brRate()*100)+'%, 한도 '+Math.round(KB.PLUS_DAY_REJ*100)+'%)'+(S.prio<0?' · 우선순위 내려감':'')+'</span>':S.clock<21*60?'<br><span class="small">일반 · 저녁 피크에는 플러스 기사에게 먼저 배차됩니다</span>':'')+(S.grit?'<br><span class="small" style="color:var(--go)">버티는 중 · 좋은 일 확률 2배 · 마감까지 가면 +'+won(GRIT_BONUS)+'</span>':'')+'</div><div class="btns" style="grid-template-columns:1fr 1fr"><button class="ghost" id="rest">30분 휴식</button><button class="ghost" id="quit">오프라인 전환 (시마이)</button></div>';
  hud();
  var back=!doja()&&S.lastBack&&S.market!=='콜사'&&Math.random()<.55, w=back?0:R(1,4)*zoneW()*(S.market==='콜사'?2.4:S.market==='폭주'?.5:1)*(S.wx==='비'?.7:1)*(quality()>0?.6:quality()<0?1.4:1)*(isPlus()?(S.prio<0?1.5:S.prio>0?KB.SET_FAST:.8):(S.clock<21*60?1.5:1))*(doja()&&S.bike.slow?S.bike.slow:1)*GRADES[gradeIdx()][2]*(accRate()<KB.ACC_WARN?KB.ACC_SLOW:1)*(msLast()>=0?KB.MS_CROWD:1);
  S.lastBack=false;
- tm=setTimeout(function(){S.clock+=Math.round(w);S.sinceRest+=Math.round(w);if(back)toast('뒷콜 배차');offer()},back?500:R(700,1500));
+ tm=setTimeout(function(){S.clock+=Math.round(w);S.sinceRest+=Math.round(w);if(punOn()){S.punW=(S.punW||0)+Math.round(w);S.sinceRest+=Math.round(w*KB.PUNISH_TIRE);if(S.punW>=KB.PUNISH_MIN&&!S.punHit){S.punHit=1;toast('오래 버텼습니다 · 다음 콜에 기상할증이 붙을 수도 있습니다')}}if(back)toast('뒷콜 배차');offer()},back?500:R(700,1500));
 }
 function genCall(){
  var pf=pick(doja()?PF.filter(function(x){return x.id!=='dn'}):PF),D=REG().d,n=D.length,f=flowTick(),zk=flowZone(f),c={pf:pf,tags:[],tip:0,ev:null,zk:zk};
@@ -2968,6 +3023,14 @@ var hm=hmDay()?S.intro.hm:null,n1=f.n+1,bHot=false,bSurge=false;
  var sx=STORES.indexOf(st);c.acc=S.clean[c.store]?97:hab?52+(sx*7)%14:86+(sx*5)%12;c.rv=18+(sx*13)%140;
  c.fl=0;if(c.dtype==='villa'&&Math.random()<.3){c.fl=pick([3,4,4,5,5,6]);c.dest=c.dname+' '+c.fl+'층 (엘리베이터 없음)';c.noElev=true;c.tags.push(['노엘베 '+c.fl+'층','bad'])}
   else if((c.dtype==='apt'||c.dtype==='op')&&Math.random()<.16){c.fl=c.dtype==='apt'?pick([8,10,12,15,18,21,25,29,33]):pick([6,9,12,15,19]);c.dest=c.dname+' '+c.fl+z2(ri(1,6))+'호';c.hiElev=true}
+ /* v0.65: 과적 · 묵은지 · 벌선 보람 */
+ var ovOk=!c.intro&&!c.pk&&!c.sur&&!c.ret&&!c.rich&&!c.far&&!c.bundle&&!hm&&(c.sub==='카페'||c.sub==='편의점마트');
+ function mkOver(){var cafe=c.sub==='카페',n1=ri(KB.OVER.CUPS[0],KB.OVER.CUPS[1]),n2=ri(KB.OVER.WATER[0],KB.OVER.WATER[1]);c.over=1;c.hv=1;
+  c.menu=cafe?pick(['아이스 음료 '+n1+'잔 · 캐리어 '+Math.ceil(n1/4)+'개','음료 '+n1+'잔 · 샌드위치 '+ri(4,8)+'개']):pick(['생수 2L '+n2+'병 · 탄산수 2L '+ri(2,4)+'병','생수 2L '+n2+'병 · 쌀 10kg 1포']);
+  if(Math.random()<KB.OVER.FEE_P){var of=ri(KB.OVER.FEE[0]/100,KB.OVER.FEE[1]/100)*100;fee+=of;c.overFee=of;c.tags.push(['무거운 짐 할증 +'+of.toLocaleString('ko-KR'),'plus'])}k3('over')}
+ if(ovOk&&Math.random()<KB.OVER.P)mkOver();
+ if(!c.intro&&!c.pk&&!c.sur&&!c.ret&&!c.rich&&!c.bundle&&!hm&&Math.random()<KB.MUK_P){var mw=c.far?'exile':(c.noElev&&c.fl>=5)?'noelev':c.over?'over':ovOk?'over':'';if(mw==='over'&&!c.over)mkOver();if(mw)c.muk=mw}
+ if(S.punHit&&S.wx!=='맑음'){S.punHit=0;S.punW=0;if(Math.random()<KB.PUNISH_P){fee+=KB.PUNISH_FEE;c.tags.push(['벌선 보람 · 기상할증 +'+KB.PUNISH_FEE.toLocaleString('ko-KR'),'plus']);k3('pun')}}
  if(!c.ret&&!c.rich)fee*=zoneFee(zk);/* 똥콜 지옥 ×0.78 · 보상 구간 ×1.22 */
  if(accRate()<KB.ACC_CUT){fee*=KB.ACC_CUT_FEE;c.tags.push(['배차 불이익 -10%','bad'])}
  if(pf.cut){c.cut=isPlus()?pf.cut:Math.round(fee*.15/10)*10;fee-=c.cut;c.tags.push(['지사 수수료 -'+c.cut.toLocaleString('ko-KR')+(isPlus()?'':' (15%)'),''])}
@@ -2975,15 +3038,19 @@ var hm=hmDay()?S.intro.hm:null,n1=f.n+1,bHot=false,bSurge=false;
  if(season()==='winter'&&S.wx!=='맑음'&&coldGuard()<1&&!(wearing('hgrip')&&!doja()))speed*=1.1;
  if(S.gear.exG)speed*=.96;else if(S.gear.exF)speed*=.98;
  if(tired())speed*=1.15;
+ if(S.flatNext){speed*=KB.FLAT_SLOW;c.flatSlow=1;c.tags.push(['펑크 난 바퀴 · 느림','bad'])}
  if(S.rested)speed*=.9;
  if(S.rage>0){fee*=.9;c.tags.push(['평점 하락 -10%','bad'])}
  if(S.seized)speed*=2.2;
  c.real=c.dist*(pf.id==='quick'?R(1.4,1.65):pf.id==='dal'?R(1.1,1.25):R(1.1,1.4));
  if(!c.away&&(S.dong[c.dd]||0)>=5){speed*=.92;c.tags.push(['빠삭한 동네','plus'])}
  c.dist=Math.round(c.dist*10)/10;c.pick=Math.round(c.pick*10)/10;if(isPlus()&&pf.id!=='dn'){fee+=ri(5,7)*100;c.tags.push(['플러스 단가','plus'])}c.fee=Math.round(fee/10)*10;
+ if(c.muk){var ma=Math.round(c.fee*(KB.MUK_FEE-1)/10)*10;c.fee+=ma;c.mukAdd=ma;c.tags.unshift(['묵은지 · 단가 +'+ma.toLocaleString('ko-KR'),'plus']);k3('muk')}
  c.real=Math.round(c.real*10)/10;c.show=Math.round((2+(c.dist+c.pick)*2.6*speed)*mult);var realT=Math.round((2+(c.real+c.pick)*2.6*speed)*mult);c.mins=Math.round(realT+wait);c.cwait=Math.round(wait);c.aim=Math.round(realT+6);if(c.sur==='office'||c.sur==='set')c.mins+=2;
  memCall(c);if(c.dname&&S.chunDoor[c.dname]){c.mins=Math.max(1,c.mins-2);c.tags.push(['쪽문 알고 있음 -2분','plus'])}
  c.park=0;if(big()&&(c.dtype==='villa'||c.dtype==='gosi')){c.park=RIDE().size==='XL'?3:2;c.mins+=c.park;c.tags.push(['골목이 좁아 큰길에 세우고 걸어감 +'+c.park+'분','bad'])}
+ if(c.over){var om=doja()?KB.OVER.SLOW:KB.OVER.MIN;c.mins+=om;c.overMin=om}
+ if(S.sign&&S.sign[c.store]&&!c.ev){c.mins=Math.max(1,c.mins-2);c.tags.push(['내 메모: 간판 다름 · 바로 감 -2분','plus'])}
  c.s=[R(12,88),R(8,44)];c.d=[R(12,88),R(8,44)];
  function okWx(e){return !(hm&&e.t==='배달거지')&&(!e.wx||e.wx===S.wx)&&(!e.dt||e.dt.indexOf(c.dtype)>=0)&&rideOk(e)&&(!e.cond||e.cond(c))}
  c.chun=c.dtype==='apt'&&(APT.indexOf(c.dname)+S.seed)%3===0;if(c.chun&&doja()){c.chun=false;fee=0;c.fee+=700;c.tags.push(['천룡인 아파트 · 도자킥 우대 +700','plus'])}if(c.chun&&S.chunMemo[c.dname])c.tags.push(['내 메모: 천룡인 아파트','bad']);if(S.beg&&S.beg[c.dname||c.dest])c.tags.push(['내 메모: 허위 환불 있었던 곳','bad']);
@@ -2995,12 +3062,13 @@ var hm=hmDay()?S.intro.hm:null,n1=f.n+1,bHot=false,bSurge=false;
  else if(c.chun&&!c.away&&Math.random()<.88*evK(EV.chun)*zE)c.ev=EV.chun;/* 전에는 80% 고정이라 20일에 18번 나왔음 */
  else if(c.partner&&S.reviews.length<12&&Math.random()<(S.met[c.store]?.3:.9)*evK(EV.partner)*zE)c.ev=EV.partner;
  else if(!S.seized&&doja()!=='walk'&&Math.random()<(S.wx==='맑음'?.006:.035)*risk())c.ev=EV.slip;
+ else if(c.bundle&&!S.seized&&doja()!=='walk'&&!(S.today&&S.today.flat)&&Math.random()<KB.FLAT_P)c.ev=EV.flat;/* v0.65: 2·3배차 도중 펑크(하루 1번 이하, 도보 제외) */
  else if(c.noElev||c.hiElev){c.ev=floorEv(c);c.ev.fl=1}else if(c.late&&Math.random()<.7)c.ev=EV.late;else if(Math.random()<(S.grit?.5:.3)*zE)c.ev=(S.grit&&Math.random()<.7)?pickEv(EV.good.filter(okWx)):pickEv(EV.pool.filter(okWx));
  if(!c.far&&!c.bundle&&c.dist<1)c.tags.push(['단타','']);
  if(!c.far&&!c.ret&&c.fee>=5500&&c.dist<3)c.tags.push(['꿀콜','plus']);else if(c.fee<3000||(c.noElev&&c.fl>=4))c.tags.push(['똥콜','bad']);
  if(c.ev&&c.ev.rare&&Math.random()<(c.ev.rare>1?.82:.6))c.ev=null;
  if(c.pk&&c.ev&&favOf(c.pk)>=3&&!c.intro){var s0=c.ev.sc||SC[c.ev.t];if(c.ev===EV.liewan||c.ev===EV.liedae||(s0&&s0[1]==='owner'&&s0[2]==='busy'))c.ev=persSorry(c)}
- if(hm){if(c.ev===EV.slip||(c.ev&&c.ev.t==='배달거지'))c.ev=null;/* 첫날은 큰 손해 사건 없음 */
+ if(hm){if(c.ev===EV.slip||(c.ev&&(c.ev.t==='배달거지'||c.ev.big)))c.ev=null;/* 첫날은 큰 손해 사건 없음 */
   if(!c.ev&&f.ne>=2){var ge=pickEv(EV.good.filter(okWx));if(ge)c.ev=ge}f.ne=c.ev?0:(f.ne||0)+1}
  if(c.ev&&doja())c.ev=eventVar(c.ev);
  f.n++;f.zn++;f.rs.push(c.store);if(f.rs.length>5)f.rs.shift();f.sb.push(c.sub||'');if(f.sb.length>3)f.sb.shift();if(zk==='party'&&!f.pst)f.pst=c.store;
@@ -3028,7 +3096,7 @@ function reject(){stop();flowPush('bad');S.offered++;S.combo=0;S.clock+=1;S.rejS
 /* ---------- 3D 주행 (Three.js) ---------- */
 var DRIVE=true,D3=null;try{DRIVE=localStorage.getItem('calljabara-drive')!=='0'}catch(e){}
 function d3ok(){return DRIVE&&D3!==false&&typeof THREE!=='undefined'&&!!document.createElement}
-function d3hide(){try{if($('scene3')&&!$('scene3').hidden){$('scene3').hidden=true;$('d3ui').hidden=true;$('scene').hidden=false;$('scene').parentNode.classList.remove('d3');$('app').classList.remove('driving')}}catch(e){}try{engOff();['thrBtn','brakeBtn','hornBtn','laneL','laneR','spdHud'].forEach(function(k){if($(k))$(k).hidden=true});if(D3){D3.thr=false;D3.brkH=false}}catch(e){}}
+function d3hide(){veilOn(false);try{if($('scene3')&&!$('scene3').hidden){$('scene3').hidden=true;$('d3ui').hidden=true;$('scene').hidden=false;$('scene').parentNode.classList.remove('d3');$('app').classList.remove('driving')}}catch(e){}try{engOff();['thrBtn','brakeBtn','hornBtn','laneL','laneR','spdHud'].forEach(function(k){if($(k))$(k).hidden=true});if(D3){D3.thr=false;D3.brkH=false}}catch(e){}}
 function d3init(){
  if(D3)return true;
  try{
@@ -3508,8 +3576,9 @@ function d3init(){
     else{bd.scale.set(.1,.1,1.25);bd.position.y=.62;bd.material.color.setHex(v==='pas'?0x31c476:0x9aa3b5)}
     to.position.y=v==='walk'?1.2:1.3;head.position.y=to.position.y+.58;armG.position.y=to.position.y;nk.position.y=to.position.y+.38;pleg.forEach(function(l){l.position.y=v==='kick'?.95:.85;l.rotation.x=0});
     if(v==='moto'){cg.scale.set(.66,.62,.62);cg.position.set(0,1.1,.8)}else{cg.scale.set(.46,.5,.3);cg.position.set(0,to.position.y+.05,.42)}
-    pedScatter();mount(true);this.step(0,false)},
+    pedScatter();mount(true);veilOn(!!(S.today&&S.today.worn));this.step(0,false)},
    /* 인도 칸(v0.52): 차로 0·1·2 바깥으로 왼쪽 -1, 오른쪽 3. 바깥 차로에서 한 번 더 누르면 연석을 넘어 올라갑니다 */
+   overSw:function(){return (cur&&cur.over&&this.spd>3&&!A)?Math.sin((this.tm||0)*4.2)*KB.OVER.SWAY*Math.min(1,this.spd/12):0},/* v0.65 과적: 좌우로 흔들림 */
    side:function(){return this.lane>2},/* 오른쪽 끝 너머 = 인도. 왼쪽 끝 너머(-1) = 중앙선 넘어 마주 오는 차로(역주행) */
    swNo:function(){if(big())return '차체가 커서 못 올라감';if(this.swBan>0)return '단속 직후라 잠시 못 올라감';if(A)return '배달지 앞에서는 못 올라감';if(T&&T.g.position.z>-34)return '회전 구간에서는 못 올라감';if(LT)return '신호 구간에서는 못 올라감';return ''},
    wwNo:function(){if(A)return '배달지 앞에서는 못 넘어감';if(this.swBan>0)return '단속 직후라 잠시 못 넘어감';if(T&&T.g.position.z>-34)return '회전 구간에서는 못 넘어감';if(LT)return '신호 구간에서는 못 넘어감';return ''},
@@ -3736,7 +3805,7 @@ function d3init(){
     if(T&&T.st===1){var th=Math.min(T.th,Math.PI/2),s=th/(Math.PI/2),sm=s*s*(3-2*s),dr=T.dir,e=dr*X0-(T.x0+dr*T.r),px=T.x0+dr*T.r*(1-Math.cos(th))+e*sm,pz=-T.r*Math.sin(th),hx=dr*Math.sin(th),hz=-Math.cos(th),of=1-sm;
      pl.position.x=px;pl.position.z=pz;pl.rotation.y=-dr*th;pl.rotation.z=-dr*.3*Math.sin(Math.PI*s)+this.fallRz();pts.position.set(px,0,pz);tcam=[px-hx*(this.ccz||this.cz)-.4*T.x0*of,pz-hz*(this.ccz||this.cz),hx,hz,.25*T.x0*of]}
     else if(this.wc){this.wcStep(dt)}
-    else{var tx=A?(wkr?laneX(3):3.75):(LT&&LT.skx!=null&&!wkr?LT.skx:laneX(this.lane)),dx=tx+this.fallSl()-pl.position.x;this.py+=((this.side()?.27:0)-this.py)*Math.min(1,dt*12);pl.position.x+=dx*Math.min(1,dt*(this.cn||11)*(this.wet?.6:1));pl.rotation.z=-dx*.14-yaw*.3+this.fallRz()+(this.slipT>0?Math.sin(this.tm*28)*.4*Math.min(1,this.slipT):0);pl.rotation.y=-yaw*.7;pl.position.y=this.py+(this.bumpT>0?Math.abs(Math.sin(this.bumpT*30))*.2:0)}
+    else{var tx=A?(wkr?laneX(3):3.75):(LT&&LT.skx!=null&&!wkr?LT.skx:laneX(this.lane)),dx=tx+this.fallSl()+this.overSw()-pl.position.x;this.py+=((this.side()?.27:0)-this.py)*Math.min(1,dt*12);pl.position.x+=dx*Math.min(1,dt*(this.cn||11)*(this.wet?.6:1));pl.rotation.z=-dx*.14-yaw*.3+this.fallRz()+(this.slipT>0?Math.sin(this.tm*28)*.4*Math.min(1,this.slipT):0);pl.rotation.y=-yaw*.7;pl.position.y=this.py+(this.bumpT>0?Math.abs(Math.sin(this.bumpT*30))*.2:0)}
     if(this.inv>0){this.inv-=dt;pl.visible=this.wc?true:Math.floor(this.inv*12)%2===0}else pl.visible=true;
     hudSig(LT&&LT._s&&LT.st!=='out'?LT._s:(T&&T.st===0&&T.mode==='arrow'&&T.g.userData.lamps&&T.g.userData.lamps._s&&T.g.position.z>-80?T.g.userData.lamps._s:null));
     if(LT){ltAnim(dt);if(LT.st==='out'&&LG.position.z>30){sc.remove(LG);LT=null;this.sig=false}}
@@ -4030,11 +4099,11 @@ function d3hooks(c){PEND=null;PENDT=0;
  D3.onRedHit=function(){c.hits++;c.mins+=ri(2,4);sfx('bad');shake();pop('가로지르는 차와 부딪힘 · +'+ri(2,4)+'분','b');if(Math.random()<.35*risk()){var fm=fallMin(8),fc=fallCost(20000);c.mins+=fm;S.cash-=fc;pop('넘어졌습니다 · +'+fm+'분, 수리비 '+won(fc),'b');crBanner('사고 · 수리비 '+won(fc)+' · '+fm+'분 늦음');hud()}}}
 var STEPS=['매장으로 이동','매장 도착 · 조리 대기','픽업 완료','고객에게 이동','배달 완료'];
 function accept(){
- stop();sfx('good');memAccept(cur);S.offered++;S.accepted++;S.br.off++;S.rejStreak=0;S.phase='run';$('noteBox').innerHTML='';cur.fast=performance.now()-cur.at<4000;lastRc='';var c=cur,el=0,last=performance.now(),hold=false,evDone=!c.ev,picked=false,asked=false,fk=[Math.random()<.55?.16:9,.6],fkI=0,drv=d3ok()&&d3init(),RT=c.route=[planRoute(c.pick,0,c.sd),planRoute(c.real,1,c.dd)],E0=RT[0].secs*1000,E1=E0+2400,E2=E1+800,E3=E2+RT[1].secs*1000,ar0=false,ar1=false,tcSeen=0,lastIdx=-1,mainEv=c.ev,sigVis=false,sigLeft=null,nv=['','','','',false],gate=false,gateT=0,endT=0,lastR=performance.now();c.hits=0;if(drv){D3.isSoup=function(){return !!c.soup};D3.onHit=function(n){var d=dm();c.hits++;if(c.hits<=3)c.mins+=d>1.25?2:1;sfx('bad');shake();pop(n+' 충돌 · +'+(d>1.25&&c.hits<=3?2:1)+'분','b');if(d>1.2&&Math.random()<.12*(d-1)*risk()){var fm=fallMin(Math.round(8*d)),fc=fallCost(fcost(20000,d));c.mins+=fm;S.cash-=fc;pop('빨리 달리다 넘어졌습니다 · +'+fm+'분, 수리비 '+won(fc),'b');crBanner('사고 · 수리비 '+won(fc)+' · '+fm+'분 늦음');hud()}};D3.onPedHit=function(foe,sw){pedHit(c,foe,sw)};D3.onSwCheck=function(){swCheck(c)};D3.onCam=function(fast){if(fast){var fa=D3.camOver>20?60000:FINE;c.fineAmt=fa;S.cash-=fa;addPts(15,'과속');S.stat.fine=(S.stat.fine||0)+1;c.fine=true;sfx('bad');shake();pop('후면단속 과속 · -'+won(fa),'b');hud()}else{sfx('good');pop('단속 구간 통과','c')}};D3.onPed=function(){c.pedEv=true;S.cash-=50000;addPts(10,'보행자 보호 위반');S.stat.fine=(S.stat.fine||0)+1;c.fine2=true;sfx('bad');shake();pop('우회전 보행자 단속 · -50,000원','b');hud()};D3.onMiss=function(){c.mins+=1;sfx('bad');shake();pop('회전을 놓쳤습니다 · +1분','b')};D3.onJerk=function(){if(c.soup&&RUN&&RUN.idx===3){c.soupJ=(c.soupJ||0)+1;if(c.soupJ===1||c.soupJ===3)pop('국물이 출렁입니다','b')}};d3hooks(c);D3.show();$('d3route').textContent=sn(c)+' → '+c.dd;$('d3hint').textContent=S.stat.drv?'':(D3.veh==='walk'?(ctlJoy()?'조이스틱을 옆으로 밀어 인도 안에서 비켜 걷기 · 앞으로 밀면 뛰기':'왼쪽·오른쪽 버튼으로 인도 안에서 비켜 걷기'):ctlJoy()?'조이스틱: 앞으로 밀면 가속 · 뒤로 당기면 멈춤 · 옆으로 밀면 차로 변경':'왼쪽 · 오른쪽 버튼(또는 화면 양쪽)으로 차로 변경');if(S.own&&/^하야부시/.test(RIDE().name)&&!S.stat.haya){S.stat.haya=1;D3.firstRide()}S.stat.drv=1}c.no=String.fromCharCode(65+ri(0,5))+'-'+ri(1000,9999);S.stat.accN=(S.stat.accN||0)+1;
+ stop();sfx('good');memAccept(cur);S.offered++;S.accepted++;S.br.off++;S.rejStreak=0;S.phase='run';$('noteBox').innerHTML='';cur.fast=performance.now()-cur.at<4000;lastRc='';S.punW=0;if(cur.muk)toast('묵은지였던 이유: '+(cur.muk==='exile'?'유배지 · 빈차로 나와야 하는 먼 곳':cur.muk==='noelev'?'노엘베 '+cur.fl+'층 · 계단으로 올라가야 함':'과적 · 짐이 무거움'));var c=cur,el=0,last=performance.now(),hold=false,evDone=!c.ev,picked=false,asked=false,fk=[Math.random()<.55?.16:9,.6],fkI=0,drv=d3ok()&&d3init(),RT=c.route=[planRoute(c.pick,0,c.sd),planRoute(c.real,1,c.dd)],E0=RT[0].secs*1000,E1=E0+2400,E2=E1+800,E3=E2+RT[1].secs*1000,ar0=false,ar1=false,tcSeen=0,lastIdx=-1,mainEv=c.ev,sigVis=false,sigLeft=null,nv=['','','','',false],gate=false,gateT=0,endT=0,lastR=performance.now();c.hits=0;if(drv){D3.isSoup=function(){return !!c.soup};D3.onHit=function(n){var d=dm();c.hits++;if(c.hits<=3)c.mins+=d>1.25?2:1;sfx('bad');shake();pop(n+' 충돌 · +'+(d>1.25&&c.hits<=3?2:1)+'분','b');if(d>1.2&&Math.random()<.12*(d-1)*risk()){var fm=fallMin(Math.round(8*d)),fc=fallCost(fcost(20000,d));c.mins+=fm;S.cash-=fc;pop('빨리 달리다 넘어졌습니다 · +'+fm+'분, 수리비 '+won(fc),'b');crBanner('사고 · 수리비 '+won(fc)+' · '+fm+'분 늦음');hud()}};D3.onPedHit=function(foe,sw){pedHit(c,foe,sw)};D3.onSwCheck=function(){swCheck(c)};D3.onCam=function(fast){if(fast){var fa=D3.camOver>20?60000:FINE;c.fineAmt=fa;S.cash-=fa;addPts(15,'과속');S.stat.fine=(S.stat.fine||0)+1;c.fine=true;sfx('bad');shake();pop('후면단속 과속 · -'+won(fa),'b');hud()}else{sfx('good');pop('단속 구간 통과','c')}};D3.onPed=function(){c.pedEv=true;S.cash-=50000;addPts(10,'보행자 보호 위반');S.stat.fine=(S.stat.fine||0)+1;c.fine2=true;sfx('bad');shake();pop('우회전 보행자 단속 · -50,000원','b');hud()};D3.onMiss=function(){c.mins+=1;sfx('bad');shake();pop('회전을 놓쳤습니다 · +1분','b')};D3.onJerk=function(){if(c.soup&&RUN&&RUN.idx===3){c.soupJ=(c.soupJ||0)+1;if(c.soupJ===1||c.soupJ===3)pop('국물이 출렁입니다','b')}};d3hooks(c);D3.show();$('d3route').textContent=sn(c)+' → '+c.dd;$('d3hint').textContent=S.stat.drv?'':(D3.veh==='walk'?(ctlJoy()?'조이스틱을 옆으로 밀어 인도 안에서 비켜 걷기 · 앞으로 밀면 뛰기':'왼쪽·오른쪽 버튼으로 인도 안에서 비켜 걷기'):ctlJoy()?'조이스틱: 앞으로 밀면 가속 · 뒤로 당기면 멈춤 · 옆으로 밀면 차로 변경':'왼쪽 · 오른쪽 버튼(또는 화면 양쪽)으로 차로 변경');if(S.own&&/^하야부시/.test(RIDE().name)&&!S.stat.haya){S.stat.haya=1;D3.firstRide()}S.stat.drv=1}c.no=String.fromCharCode(65+ri(0,5))+'-'+ri(1000,9999);S.stat.accN=(S.stat.accN||0)+1;
  $('card').innerHTML='<div class="call"><div class="top"><span class="pf" style="--c:'+c.pf.c+'">'+c.pf.n+'</span><span class="tag">'+c.sd+' → '+c.dd+'</span></div>'+
  '<ul class="steps" id="steps">'+STEPS.map(function(s){return '<li>'+s+'</li>'}).join('')+'</ul><div class="tbar"><i id="prog" style="width:0"></i></div><div id="stepBox"><button class="ghost" id="cancelRun" style="width:100%;padding:8px">배정 취소 (배취)</button></div></div>';
  hud();
- function evCont(){if(c.cancel){cancelDone(c,'cook',6);return}hold=false;last=performance.now()}
+ function evCont(){if(c.cancel){cancelDone(c,c.cancelWhy||'cook',c.cancelMin||6);return}hold=false;last=performance.now()}
  function tOf(e){if(!drv)return Math.min(1,e/2400);return e<E0?.3*e/E0:e<E1?.3+.15*(e-E0)/2400:e<E2?.45+.05*(e-E1)/800:Math.min(1,.5+.5*(e-E2)/(E3-E2))}/* 현실 시간→진행 t: 구간마다 따로(가게까지 secs0, 조리 2.4초, 픽업 .8초, 배달 secs1) */
  function fireEv(e){if(e.type==='turn'){e.fired=true;D3.planTurn(e.dir,e.kind)}else if(e.type==='light')D3.planLight(e.red,e.rider);else if(e.type==='haz')D3.planHaz(e.h);
   else if(e.type==='cam'){if(Math.random()<({'대로':.6,'이면도로':.3,'골목':.1,'보호구역':.9})[D3.kind])D3.planCam(!!S.gear.alert)}}
@@ -4087,6 +4156,7 @@ function accept(){
 function complete(c){
  var fuel=(S.seized||doja()||(!S.own&&S.bike.ev))?0:Math.round((c.real+c.pick)*150*(S.own?RIDE().fuel:1)*(1+Math.min(.2,(c.topT||0)*.02))/* 최고속을 오래 끌면 기름을 조금 더 먹음 */), n=c.bundle===3?3:c.bundle?2:1, bonus=0, note='';
  if(!S.own&&S.bike.ev&&!S.seized){S.batt+=n;if(S.batt>=8){S.batt=0;c.mins+=6;note=' · 배터리 교체 6분'}}
+ if(c.over){note+=' · 짐이 무거워 '+(c.overMin||0)+'분 더 걸렸습니다';if(!c.drv&&Math.random()<KB.OVER.FALL*risk()){var ofm=fallMin(7),ofc=fallCost(15000);c.mins+=ofm;S.cash-=ofc;note+=' · 짐 때문에 휘청하다 넘어졌습니다 · +'+ofm+'분, 수리비 '+won(ofc)}}
  if(c.rush){if(!c.drv&&Math.random()<KB.MS_RUSH_FALL*risk()){var rfm=fallMin(8),rfc=fallCost(20000);c.mins+=rfm;S.cash-=rfc;note+=' · 서두르다 넘어졌습니다 · +'+rfm+'분, 수리비 '+won(rfc)}else note+=' · 서두른 만큼 '+KB.MS_RUSH_MINS+'분 줄었습니다'}
  var pn=null,NOTEHTML='';if(c.ruined){c.fee=Math.round(c.fee*.5/10)*10;c.tip=0;note+=' · 차에 치여 음식을 쏟았습니다. 배달료가 반으로 줄었습니다'}/* 임시값 */
  var noisy=S.gear.exF&&S.clock>=22*60&&['villa','apt','op'].indexOf(c.dtype)>=0&&Math.random()<.25;
@@ -4105,7 +4175,9 @@ function complete(c){
  if(c.fast){S.shops[c.store]=(S.shops[c.store]||0)+1;if(S.shops[c.store]===2)note+=' · '+c.store+' 단골 기사가 됐습니다'}
  if(!S.week.done&&S.week.cnt>=WEEK_GOAL){S.week.done=true;addStar(10,'주간 미션');S.today.bonus+=WEEK_BONUS;S.cash+=WEEK_BONUS;S.today.gross+=WEEK_BONUS;S.stat.gross+=WEEK_BONUS;note=' · 주간 미션 달성 +'+won(WEEK_BONUS)}
  if(!S.goalHit&&S.today.cnt>=S.dayGoal){S.goalHit=true;addStar(1,'하루 목표');S.tp=Math.min(3,(S.tp||0)+1);S.today.bonus+=DAY_BONUS;S.cash+=DAY_BONUS;S.today.gross+=DAY_BONUS;S.stat.gross+=DAY_BONUS;note=' · 오늘 목표 달성 +'+won(DAY_BONUS)+', 순간이동권 +1'+', 큰 목표 '+Math.round(have()/OWN_PRICE*100)+'% 지점'}
- note+=msDone(c,n);
+ if(c.muk)note+=' · 묵은지 값 +'+won(c.mukAdd||0);
+ if(c.flatSlow){S.flatNext=0;note+=' · 바람 빠진 바퀴로 달려 느렸습니다. 끝나고 바퀴를 땜질했습니다'}
+ if(!c.noMs)note+=msDone(c,n);
  flowPush(c.tags.some(function(t){return /꿀콜|복귀콜/.test(t[0])})?'good':(c.tags.some(function(t){return /똥콜|똥장타/.test(t[0])})||get-fuel<2500)?'bad':'mid');
  if(c.pk)persDone(c);
  if(c.first)note+=' · “첫 배달이세요? 힘내요” 손님 팁 5,000원';
@@ -4163,6 +4235,11 @@ function brawl(c,w){
  else if(t==='gran'){S.rage=0;tail='';c.mins+=6;R='차마 언성을 높일 수가 없습니다. 할머니가 “젊은 사람이 그러면 못써” 하며 등짝을 한 대 때립니다. 손해: 6분, 그리고 종일 찜찜합니다.'}
  else{if(win){c.mins+=5;R='치열한 랠리 끝에 사장님이 먼저 주저앉았습니다. “알았어요, 미안해요.” 속은 시원합니다. 손해: 5분.'}else{c.mins+=9;S.cash-=5000;R='랠리 끝에 몸을 날리다 헬멧 턱끈이 끊어졌습니다. 둘 다 숨만 찹니다. 손해: 9분, 턱끈 수리 5,000원.'}}
  return R+tail}
+function bellClaim(c){k3('claim');if(S.gear.hcam||S.gear.cam){c.mins+=2;return kt('나중에 고객이 “못 받았다”고 민원을 넣었지만, 영상에 1층 현관에 두는 장면이 찍혀 있어 소명이 바로 끝났습니다. 손해: 2분.','고객이 “못 받았다” 민원을 넣었다. 영상에 1층 현관에 두는 장면이 있어서 소명 끝. 손해: 2분.',c)}
+ c.mins+=8;S.rage=2;return kt('나중에 고객이 “음식을 못 받았다”고 민원을 넣었습니다. 전화도 고센 통보도 없이 둔 터라 소명이 길어졌습니다. 손해: 소명 8분, 다음 2건 단가 10% 하락. 전화 세 번 → 고센 통보 → 1층 순서를 지켰다면 쉬웠을 겁니다.','민원이 들어왔다. “음식 못 받았는데요.” 전화도 고센도 건너뛴 터라 소명이 한참 간다. 손해: 소명 8분, 다음 2건 단가 10% 하락. 순서를 지켰으면 이럴 일이 없었다.',c)}
+function stuckEnd(c,m,t){if(c.pf&&c.pf.id==='dal'){var i=msNow();if(i>=0){c.noMs=1;t+=' '+kt('달려요 '+MSN[i]+' 미션 구간 중이었습니다. 이 배달은 미션 건수로 세지 않아 이번 단계는 실패 처리됩니다.',MSN[i]+' 미션 한창인 때였다. 이 배달은 건수로 안 쳐 준다. 이번 단계는 날아갔다.',c)}}return t}
+function dmgCut(c,r){c.price=c.price||ri(14,32)*1000;var q=Math.round(c.price*r/100)*100;S.cash-=q;S.stat.pen=(S.stat.pen||0)+q;return q}
+function gosenWait(){return ri(KB.GOSEN_WAIT[0],KB.GOSEN_WAIT[1])}
 function pen(c){c.price=c.price||ri(14,32)*1000;var q=Math.round(c.price*.75/100)*100;S.cash-=q;S.stat.pen=(S.stat.pen||0)+q;try{if(isPlus())brSay('지사 공지','오배달 소명 결과 안내: 정상 배달을 입증할 근거가 부족해 차감 철회가 안 됩니다. 사진·녹취·영상이 있으면 재접수하세요. 배달 완료 전에 영수증과 주소를 꼭 확인합시다')}catch(e){}return '음식값 '+won(c.price)+'의 75%인 '+won(q)+'을 기사가 물었습니다. 나머지 25%만 플랫폼이 부담합니다'}
 /* ---------- 층수 상황: 노엘베 · 엘리베이터 고장 · 점검 · 이사 · 화물 엘베 · 층층이 정지 ---------- */
 function floorEv(c){var n=c.fl,full=Math.round(n*.5)+2,mid=Math.max(2,Math.round(n/2)),half=Math.round(mid*.5)+1;
@@ -4171,9 +4248,13 @@ function floorEv(c){var n=c.fl,full=Math.round(n*.5)+2,mid=Math.max(2,Math.round
  var down={l:['1층 수령을 정중히 부탁한다','“1층에서 받아 주시면 안 될까요” 부탁한다'],s:n>=15?'층이 높아 잘 안 통함':'통하면 시간 절약',f:function(c){var w=Math.round(n*.2)+1;if(Math.random()<(n>=20?.25:n>=10?.4:.6)+talk()){c.mins+=w;return '고객이 1층까지 내려왔습니다. 기다린 시간 '+w+'분.'}c.mins+=full+2;return '거절당했습니다. 통화하고 '+n+'층까지 올라가느라 '+(full+2)+'분이 걸렸습니다.'}};
  var climb={l:['그냥 걸어 올라간다','“운동이다 운동” '+n+'층을 걸어 올라간다'],s:'왕복 약 '+full+'분',f:function(c){c.mins+=full;var t=thanks(n>=15?.6:.4,n>=20?3000:2000);return n+'층 계단을 올랐습니다. 다리가 후들거립니다. +'+full+'분.'+t}};
  if(c.noElev)return {sc:['stairs',null,''],t:n+'층인데 엘리베이터가 없습니다',d:pick(['소액 주문입니다. 고객 메모: “문 앞까지 올라와요.”','생수 2L 6병이 같이 들어 있습니다. 봉지 손잡이가 손가락을 파고듭니다.','계단이 좁고 층마다 센서등이 한 박자 늦게 켜집니다.'])+' 배달지는 '+n+'층입니다.',o:n>=4?[down,meet,climb]:[down,climb]};
- var k=pick(n>=20?['broken','broken','rush','cargo','inspect','move']:['broken','broken','inspect','move','cargo']);
- if(k==='broken'){var o=[meet,down,climb];if(n>=15)o.push({l:['고객센터에 사유를 접수하고 경비실에 맡긴다','“이건 못 올라갑니다” 고객센터에 접수한다'],s:'승인되면 1층에서 끝',f:function(c){if(Math.random()<.5){c.mins+=4;return '고객센터가 고객과 통화한 뒤 경비실 보관을 승인했습니다. +4분.'}c.mins+=full+4;return '“고객 동의 없이는 처리가 어렵습니다.” 결국 '+n+'층까지 걸어 올라갔습니다. 손해: '+(full+4)+'분.'}});
-  return {sc:['elev',null,'broken'],t:n+'층인데 엘리베이터가 고장 났습니다',d:'1층 엘리베이터 문에 “고장 · 수리 중” 종이가 붙어 있습니다. 배달지는 '+n+'층입니다.',o:o}}
+ var k0=null;if(c.hiElev&&n>=KB.STUCK_FLOOR&&!(S.today&&S.today.stuck)&&Math.random()<KB.STUCK_P)k0='stuck';
+ var k=k0||pick(n>=20?['broken','broken','rush','cargo','inspect','move']:['broken','broken','inspect','move','cargo']);
+ if(k==='stuck'){return {sc:['elev',null,'broken'],big:1,t:'엘리베이터에 갇혔습니다',d:function(c){S.today.stuck=1;k3('stuck');return kt('배달지 '+n+'층으로 올라가는 중에 건물이 정전됩니다. 엘리베이터가 덜컹 멈추고 불이 꺼졌습니다. 비상등만 깜빡이는 좁은 상자 안에서 식어 가는 음식 봉지를 안고 서 있습니다.','딱 멈췄다. 불이 꺼졌다. 비상등만 깜빡이는 상자 안에서 식어 가는 음식을 안고 서 있다. 손바닥에 식은땀이 난다.',c)},o:[
+   {l:['비상벨을 눌러 119를 부른다','비상벨 누르고 119에 전화한다'],s:['구조를 기다리는 수밖에','일단 침착하자. 침착하자'],f:function(c){var m=ri(KB.STUCK_MIN[0],KB.STUCK_MIN[1]);c.mins+=m;return stuckEnd(c,m,kt('119 구조대가 도착해 문을 열었습니다. 다친 곳은 없지만 오래 걸렸습니다. 손해: '+m+'분.','119 구조대가 와서 문을 열어 줬다. 다친 데는 없는데 한참 걸렸다. 손해: '+m+'분.',c))}},
+   {l:['인터폰으로 관리실을 부르고 119에도 알린다','인터폰으로 관리실, 그래도 119도 같이 부른다'],s:['관리실이 받으면 조금 빠르다','받아 주기만 하면 된다'],f:function(c){var m=ri(KB.STUCK_MIN[0]-8,KB.STUCK_MIN[1]-8);if(Math.random()<.4)m+=8;c.mins+=m;return stuckEnd(c,m,kt('관리실이 전원을 살피는 사이 119도 도착했습니다. 문이 열릴 때까지 기다렸습니다. 손해: '+m+'분.','관리실이 전원을 살피는 사이 119도 왔다. 문이 열릴 때까지 서 있었다. 손해: '+m+'분.',c))}}]}}
+ if(k==='broken'){var ef=KB.ELEV_FEE[Math.min(n,KB.ELEV_FEE.length)-1]||0,climbF=ef>0?{l:['추가금을 받고 걸어 올라간다','추가금 붙는 층이라 걸어 올라간다'],s:'왕복 약 '+full+'분 · 추가금 +'+ef.toLocaleString('ko-KR')+'원',f:function(c){c.mins+=full;c.tip+=ef;k3('elevfee');return kt(n+'층 계단을 올랐습니다. 다리가 후들거립니다. 손해: '+full+'분. 보상: 엘리베이터 고장 추가금 '+won(ef)+'.',n+'층을 걸어 올랐다. 다리가 후들거린다. 손해: '+full+'분. 보상: 엘베 고장 추가금 '+won(ef)+'.',c)}}:climb,o=[meet,down,climbF];if(n>=15)o.push({l:['고객센터에 사유를 접수하고 경비실에 맡긴다','“이건 못 올라갑니다” 고객센터에 접수한다'],s:'승인되면 1층에서 끝',f:function(c){if(Math.random()<.5){c.mins+=4;return '고객센터가 고객과 통화한 뒤 경비실 보관을 승인했습니다. +4분.'}c.mins+=full+4;return '“고객 동의 없이는 처리가 어렵습니다.” 결국 '+n+'층까지 걸어 올라갔습니다. 손해: '+(full+4)+'분.'}});
+  return {sc:['elev',null,'broken'],t:n+'층인데 엘리베이터가 고장 났습니다',d:'1층 엘리베이터 문에 “고장 · 수리 중” 종이가 붙어 있습니다. 배달지는 '+n+'층입니다.'+(ef>0?kt(' 엘리베이터가 고장이면 6층부터 층수에 따라 추가금이 붙습니다 (이 층은 +'+won(ef)+', 최대 '+won(KB.ELEV_FEE[KB.ELEV_FEE.length-1])+'). 1층 수령을 부탁해 볼 수도 있습니다.',' 엘베 고장이면 6층부터 층마다 추가금이 붙는다. 이 층은 +'+won(ef)+'. 고객에게 1층으로 내려오라고 해 볼 수도 있다.'):''),o:o}}
  if(k==='inspect'){var w=ri(4,8);return {sc:['elev',null,'broken'],t:'엘리베이터 정기 점검 중',d:'“점검 중 · 20분 소요” 안내판이 서 있습니다. 배달지는 '+n+'층입니다.',o:[{l:'점검이 끝나기를 기다린다',s:'얼마나 걸릴지 모름',f:function(c){c.mins+=w;return '기사님이 “거의 끝났어요” 하더니 '+w+'분 뒤에 문이 열렸습니다. +'+w+'분.'}},meet,climb]}}
  if(k==='move'){var w2=ri(3,7);return {sc:['elev',null,''],t:'이삿짐이 엘리베이터를 잡고 있습니다',d:'엘리베이터 안에 보호대가 붙어 있고 이삿짐이 층마다 내리고 있습니다. 배달지는 '+n+'층입니다.',o:[{l:['이삿짐 사이에 끼어 탈 수 있는지 묻는다','“한 번만 같이 탑시다” 이삿짐 사이에 낀다'],s:'태워 주면 바로 올라감',f:function(c){if(Math.random()<.6){c.mins+=1;return '이삿짐센터 직원이 “타요 타” 하고 자리를 내줍니다. 냉장고 옆에 끼어 올라갔습니다. +1분.'}c.mins+=w2+2;return '“짐 다 실었어요, 다음 거 타세요.” 한 번을 그냥 보냈습니다. +'+(w2+2)+'분.'}},{l:'다음 엘리베이터를 기다린다',s:'몇 분 걸림',f:function(c){c.mins+=w2;return '엘리베이터가 세 번 오르내린 뒤에야 탔습니다. +'+w2+'분.'}},climb]}}
  if(k==='cargo'){var w3=ri(3,6);return {sc:['gate','guard',''],t:'배달은 화물 엘리베이터로',d:'경비원이 막아섭니다. “배달 기사님은 화물용 타세요. 헬멧도 벗으시고요.” 화물용은 한 대뿐이고 '+n+'층에 가 있습니다.',o:[{l:['화물 엘리베이터를 기다린다','“네네” 화물용 앞에 선다'],s:'규정대로',f:function(c){c.mins+=w3;return '화물 엘리베이터가 내려오기까지 '+w3+'분이 걸렸습니다.'}},{l:['일반 엘리베이터를 그냥 탄다','눈치 보다가 일반 엘베에 올라탄다'],s:'걸리면 실랑이',f:function(c){if(Math.random()<.5){return '경비원이 다른 차를 보는 사이에 일반 엘리베이터로 올라갔습니다. 시간 손해 없음.'}c.mins+=7;S.stat.bad=(S.stat.bad||0)+1;return '경비원이 따라와 엘리베이터를 세웠습니다. 실랑이 끝에 화물용을 다시 기다렸습니다. 손해: 7분.'}},down]}}
@@ -4228,9 +4309,12 @@ var EV={
   {l:'감사히 받는다',s:'',f:function(c){c.tip+=2000;S.stat.heart++;return '김밥 한 줄과 "기사님 몫"이라며 얹어 준 2,000원. 보상: +2,000원, 보람 +1.'}}]},
  {good:true,t:'"별 다섯 개 드렸어요"',d:'배달을 마치자마자 알림이 울립니다. 고객이 칭찬 리뷰와 함께 팁을 보냈습니다.',o:[
   {l:'리뷰를 읽는다',s:'',f:function(c){c.tip+=3000;S.stat.heart++;return '"이 시간에 이렇게 빨리, 음식도 그대로예요. 감사합니다." 보상: +3,000원, 보람 +1.'}}]},
- {good:true,dt:['villa','apt','op'],t:'요청사항: 벨은 누르지 말아 주세요',d:'“문 앞에 놓아주세요. 아이가 자고 있어요.” 현관문에는 손글씨 쪽지가 붙어 있습니다. “항상 고생이 많으십니다.”',o:[
-  {l:'조용히 내려놓고 문자로 알린다',s:'요청대로',f:function(c){c.tip+=1000;S.stat.heart++;return '문은 열리지 않았습니다. 문 너머의 속마음: “겨우 재웠는데 조용히 두고 가 주셔서 살았어요.” 잠시 뒤 앱으로 팁이 들어옵니다. 보상: +1,000원, 보람 +1.'}},
-  {l:'평소처럼 벨을 누르고 간다',s:'습관대로',f:function(){return '안에서 아이 울음소리가 들립니다. 고객은 아무 말도 하지 않았습니다. 보상 없음.'}}]},
+ {good:true,dt:['villa','apt','op'],t:'요청사항: 벨은 누르지 말아 주세요',d:function(c){if(c.pw===undefined)c.pw=c.dtype!=='villa'&&Math.random()<KB.BELL_PW_P;if(c.pw){k3('pw');return kt('“문 앞에 놓아주세요. 벨은 누르지 말아 주세요.” 요청사항은 그대로인데 공동현관 비밀번호가 맞지 않습니다. “삑—” 소리만 세 번째입니다. 벨 대신 전화는 해도 되는지 망설여집니다.','벨 누르지 말라면서 비번은 틀렸다. “삑—” 세 번째. 문은 안 열리고 전화를 해도 되나 싶다.',c)}return '“문 앞에 놓아주세요. 아이가 자고 있어요.” 현관문에는 손글씨 쪽지가 붙어 있습니다. “항상 고생이 많으십니다.”'},o:[
+  {hide:function(c){return c.pw},l:'조용히 내려놓고 문자로 알린다',s:'요청대로',f:function(c){c.tip+=1000;S.stat.heart++;return '문은 열리지 않았습니다. 문 너머의 속마음: “겨우 재웠는데 조용히 두고 가 주셔서 살았어요.” 잠시 뒤 앱으로 팁이 들어옵니다. 보상: +1,000원, 보람 +1.'}},
+  {hide:function(c){return c.pw},l:'평소처럼 벨을 누르고 간다',s:'습관대로',f:function(){return '안에서 아이 울음소리가 들립니다. 고객은 아무 말도 하지 않았습니다. 보상 없음.'}},
+  {hide:function(c){return !c.pw},l:['전화 세 번 → 고센 통보 → 1층에 둔다','순서대로. 전화 세 번, 안 받으면 고센, 그다음 1층'],s:['정해진 순서 · 시간은 걸려도 뒤탈이 없다','귀찮아도 이 순서가 소명 때 나를 지킨다'],f:function(c){var w=gosenWait();if(Math.random()<KB.CALL_OK_P){c.mins+=2;c.tip+=500;S.stat.heart++;return kt('두 번째 전화에 고객이 받았습니다. 비밀번호가 바뀌었다며 알려 줬고 문 앞에 조용히 두었습니다. 손해: 2분. 보상: 팁 500원.','두 번째 전화에 받았다. 비번이 바뀌었단다. 조용히 문 앞에 두고 나왔다. 손해: 2분. 보상: 팁 500원.',c)}c.mins+=3+w;return kt('세 번 걸었지만 받지 않았습니다. 고센에 통보했더니 연결에 '+w+'분이 걸렸고 “1층 현관에 두고 사진을 남기세요” 안내를 받았습니다. 순서를 지켰으니 소명 걱정은 없습니다. 손해: '+(3+w)+'분.','세 번 걸었는데 안 받는다. 고센 연결에 '+w+'분. “1층에 두고 사진 남기세요.” 순서를 다 지켰으니 나중에 따져도 된다. 손해: '+(3+w)+'분.',c)}},
+  {hide:function(c){return !c.pw},l:['전화만 걸어 보고 1층에 둔다','전화 한두 번 걸어 보고 안 받으면 1층에 둔다'],s:['고센 통보를 건너뜀','고센은 귀찮다'],f:function(c){c.mins+=3;if(Math.random()<KB.SKIP_CLAIM_P*.5)return bellClaim(c);return kt('전화는 받지 않아 1층에 두고 사진을 남겼습니다. 이번에는 아무 일도 없었습니다. 손해: 3분.','전화는 안 받아서 1층에 두고 사진만 찍었다. 이번엔 무사하다. 손해: 3분.',c)}},
+  {hide:function(c){return !c.pw},l:['바로 1층에 두고 사진만 찍는다','전화고 고센이고 다 건너뛰고 1층에 둔다'],s:['가장 빠르지만 순서를 건너뜀','나중에 소명 요청이 올 수도'],f:function(c){c.mins+=1;if(Math.random()<KB.SKIP_CLAIM_P)return bellClaim(c);return kt('1층에 두고 사진을 남기고 나왔습니다. 이번에는 아무 일도 없었습니다. 순서를 건너뛴 운이 좋았습니다.','1층에 두고 사진만 남기고 튀었다. 이번엔 무사하다. 운이 좋았다.',c)}}]},
  {good:true,wx:'눈',dt:['villa'],t:'눈 쌓인 골목 끝 집',d:'문이 살짝 열리고 아이가 고개를 내밉니다. “엄마, 눈사람 아저씨 왔어!”',o:[
   {l:'음식을 건넨다',s:'',f:function(c){S.stat.heart++;S.warm=true;return '아이 엄마가 말없이 핫팩을 쥐여 줍니다. 문 너머의 속마음: “눈 오는데 아이랑 집에서 따뜻하게 먹을 수 있어서 감사해요.” 보상: 핫팩(오늘은 추위로 느려지지 않음), 보람 +1.'}}]},
  {good:true,wx:'비',dt:['villa','apt','op'],t:'비에 젖지 않게',d:'“비 오는 날이라 죄송해요. 수건 걸어 뒀으니 쓰고 가세요.” 문고리에 마른 수건과 쪽지가 걸려 있습니다.',o:[
@@ -4248,10 +4332,12 @@ var EV={
   {l:['“창문 좀 내려 보세요” 야차 뜰래?','헬멧 벗고 창문 두드린다. 야차 뜰래?'],s:['일이 커질 것 같긴 하다','도로 위 싸움은 손해라는 걸 안다'],mg:'blocks',mgL:4,f:function(c,w){c.fx='fight';S.stat.bad=(S.stat.bad||0)+1;if(typeof w==='boolean'?w:Math.random()<.2){c.fres='win';c.mins+=4;return '기싸움에서 이겼습니다. 상대가 “알았어요, 미안해요” 하고 창문을 올린 채 가 버렸습니다. 속은 시원합니다. 손해: 4분.'}c.fres='ko';if(Math.random()<.5){c.mins+=22;S.cash-=50000;return '기싸움에서 밀렸습니다. 상대 차 블랙박스에 창문 두드리는 장면이 다 찍혔습니다. 협박으로 신고당했습니다. 손해: 조사 22분, 합의금 50,000원. 끼어든 건 저쪽인데 물어 준 건 이쪽입니다.'}c.mins+=12;S.cash-=10000;return '상대가 한 수 위였습니다. 말 한마디 못 하고 밀려났고 그사이 오토바이가 넘어졌습니다. 손해: 12분, 수리비 10,000원.'}},
   {l:['손만 들어 주고 간다','“네네 제가 죄인입니다” 속으로 삼키고 간다'],s:['시간 손해 없음','존버'],f:function(c){return '신호가 바뀌어 그냥 출발했습니다. 손해: 없음. 화는 났지만 오늘 번 돈은 지켰습니다.'}}]},
  /* 기사끼리 다툼: 도자킥(도보·자전거·킥보드) 기사 vs 오토바이 기사. ride: doja=내가 도자킥, wheel=내가 자전거·킥보드, moto=내가 오토바이 */
- {rare:1,ride:'doja',t:'픽업대 새치기',at:.3,sc:['shop','rbike','angry'],d:'픽업대 앞에서 먼저 와 기다리는데, 오토바이 기사가 헬멧도 안 벗고 앞으로 끼어듭니다. <b>“도보는 어차피 느리잖아요. 사장님, 제 거 먼저요.”</b>',o:[
-  {l:['먼저 왔다고 차분히 말한다','“제가 먼저 왔는데요” 팩트로 말한다'],s:'사장님 판단에 달림',f:function(c){if(Math.random()<.5){c.mins+=1;return '사장님이 “이분 먼저 오셨어요” 하고 순서대로 줍니다. 손해: 1분.'}c.mins+=3;return '사장님은 바빠서 못 들은 척합니다. 오토바이 기사가 먼저 받아 갔습니다. 손해: 3분.'}},
-  {l:['“저와 순서 정해 보시죠” 야차 뜰래?','“헬멧 벗어 봐요” 야차 뜰래?'],s:['기사끼리 순서는 실력으로','진검승부다'],mg:'volley',mgL:5,f:function(c,w){return riderDuel(c,w,.35,'기싸움에서 이겼습니다. 오토바이 기사가 머쓱하게 “먼저 하세요” 하고 물러납니다. 손해: 2분.',2,'졌습니다. 오토바이 기사가 음식을 먼저 받아 휙 나갑니다. 사장님은 못 본 척합니다. 손해: 6분.',6)}},
-  {l:['그냥 양보한다','“네네 먼저 가세요” 속으로 삼킨다'],s:'시간 손해',f:function(c){c.mins+=4;return '먼저 보내 줬습니다. 손해: 4분. 다음엔 픽업대 정면에 서기로 합니다.'}}]},
+ {rare:1,t:'픽업대 새치기',at:.3,sc:['shop','rbike',''],cond:function(c){return !!doja()||Math.random()<KB.TAKEN_P},d:function(c){if(c.taken===undefined)c.taken=!doja()||Math.random()<KB.TAKEN_P;if(c.taken){k3('taken');return kt('픽업대에서 순서를 기다리는데 내 주문번호 봉지가 사라졌습니다. 방금 바쁘게 나간 라이더가 번호를 잘못 보고 들고 간 모양입니다. 사장님이 난처한 얼굴입니다. “어머, 방금 가져가신 게 기사님 거였나 봐요. 그분도 정신이 없으셨는데…”','내 번호 봉지가 없다. 방금 나간 기사가 급한 김에 번호를 잘못 본 모양이다. 사장님이 머리를 긁적인다. “아이고, 그분도 정신이 없어 보이던데…” 누구 탓하기도 애매하다.',c)}return '픽업대 앞에서 먼저 와 기다리는데, 오토바이 기사가 헬멧도 안 벗고 앞으로 끼어듭니다. <b>“도보는 어차피 느리잖아요. 사장님, 제 거 먼저요.”</b>'},o:[
+  {hide:function(c){return c.taken},l:['먼저 왔다고 차분히 말한다','“제가 먼저 왔는데요” 팩트로 말한다'],s:'사장님 판단에 달림',f:function(c){if(Math.random()<.5){c.mins+=1;return '사장님이 “이분 먼저 오셨어요” 하고 순서대로 줍니다. 손해: 1분.'}c.mins+=3;return '사장님은 바빠서 못 들은 척합니다. 오토바이 기사가 먼저 받아 갔습니다. 손해: 3분.'}},
+  {hide:function(c){return c.taken},l:['“저와 순서 정해 보시죠” 야차 뜰래?','“헬멧 벗어 봐요” 야차 뜰래?'],s:['기사끼리 순서는 실력으로','진검승부다'],mg:'volley',mgL:5,f:function(c,w){return riderDuel(c,w,.35,'기싸움에서 이겼습니다. 오토바이 기사가 머쓱하게 “먼저 하세요” 하고 물러납니다. 손해: 2분.',2,'졌습니다. 오토바이 기사가 음식을 먼저 받아 휙 나갑니다. 사장님은 못 본 척합니다. 손해: 6분.',6)}},
+  {hide:function(c){return c.taken},l:['그냥 양보한다','“네네 먼저 가세요” 속으로 삼킨다'],s:'시간 손해',f:function(c){c.mins+=4;return '먼저 보내 줬습니다. 손해: 4분. 다음엔 픽업대 정면에 서기로 합니다.'}},
+  {hide:function(c){return !c.taken},l:['사장님께 재조리를 부탁하고 기다린다','“다시 해 주세요” 부탁하고 기다린다'],s:['시간은 들지만 깔끔하다','사장님도 미안해한다'],f:function(c){var m=ri(KB.REMAKE_MIN[0],KB.REMAKE_MIN[1]);c.mins+=m;var t=kt('사장님이 다시 조리해 주기로 했습니다. 상대 기사에게도 연락이 갔습니다. 손해: '+m+'분.','사장님이 다시 해 주겠단다. 상대 기사한테도 연락이 갔다. 손해: '+m+'분.',c);if(Math.random()<KB.COOK_PAY_P){var cp=ri(KB.COOK_PAY[0]/100,KB.COOK_PAY[1]/100)*100;c.tip+=cp;t+=' 보상: 조리지연 대기료 '+won(cp)+'.'}return t}},
+  {hide:function(c){return !c.taken},l:['고센에 접수하고 함께 처리한다','고센에 접수부터 하고 재조리를 기다린다'],s:['기록이 남아 대기료가 붙기 쉽다','느리지만 기록이 남는다'],f:function(c){var w=gosenWait(),m=ri(KB.REMAKE_MIN[0],KB.REMAKE_MIN[1]);c.mins+=w+m;var cp=ri(KB.COOK_PAY[0]/100,KB.COOK_PAY[1]/100)*100;if(Math.random()<.7){c.tip+=cp;return kt('고센에 접수하자 센터가 가게와 통화해 재조리를 확정했습니다. 손해: '+(w+m)+'분. 보상: 조리지연 대기료 '+won(cp)+'.','고센에 접수. 센터가 가게와 통화해 재조리를 확정했다. 손해: '+(w+m)+'분. 보상: 조리지연 대기료 '+won(cp)+'.',c)}return kt('고센에 접수하고 재조리를 기다렸습니다. 대기료는 이번엔 인정되지 않았습니다. 손해: '+(w+m)+'분.','고센 접수하고 재조리를 기다렸다. 대기료는 이번엔 안 붙었다. 손해: '+(w+m)+'분.',c)}}]},
  {rare:1,ride:'doja',t:'“도보가 단가 다 망쳐요”',at:.32,sc:['shop','rbike','angry'],d:'가게 앞에서 기다리던 오토바이 기사가 내 배달 가방을 보더니 들으라는 듯 말합니다. <b>“도보들이 싼 콜 다 받으니까 단가가 이 모양이지.”</b>',o:[
   {l:'못 들은 척한다',s:'손해 없음',f:function(c){return '이어폰을 꽂고 못 들은 척했습니다. 손해: 없음. 기분만 조금 상했습니다.'}},
   {l:['단가는 플랫폼이 정한다고 받아친다','“단가는 플랫폼이 깎은 거죠” 팩트로 조진다'],s:'말로 응수',f:function(c){c.mins+=1;if(Math.random()<.5)return '옆에 있던 다른 기사가 “그건 맞지” 하고 거듭니다. 오토바이 기사가 조용해집니다. 손해: 1분.';return '오토바이 기사가 코웃음을 치고 나갑니다. 손해: 1분.'}},
@@ -4312,14 +4398,36 @@ var EV={
  {rare:2,dt:['villa','apt','op'],t:'오배달을 알아챘습니다',at:.97,d:function(c){return '배달 완료를 누르고 돌아서는 순간, 주문서의 동·호수와 방금 놓은 곳이 다르다는 걸 깨달았습니다. 음식은 아직 그 문 앞에 있습니다.'},o:[
   {l:['플랫폼 센터에 바로 연락한다','고센에 바로 전화한다'],s:'규정대로 · 결과는 센터 판단',f:function(c){c.mins+=3;if(S.gear.hcam||Math.random()<.5)return '센터가 상황을 확인하고 재배달을 승인했습니다. 규정대로 처리되어 차감이 없습니다. 손해: 3분.'+(S.gear.hcam?' 헬멧캠 영상으로 경위가 바로 확인됐습니다.':'');return '센터는 오배달로 접수했습니다. 손해: '+pen(c)+'.'}},
   {l:'얼른 집어서 맞는 집에 옮겨 놓는다',s:'정정배달 · 규정상 금지',f:function(c){c.mins+=2;if(!S.fixUsed){S.fixUsed=true;return '옮겨 놓았지만 고객 신고로 오배달이 접수됐습니다. 지사 공지: “오배달 뒤에 임의로 회수해 다시 배달하는 정정배달은 엄격히 금지됩니다. 이번 1회에 한해 면책 처리합니다.” 이번에는 차감이 없습니다. 다음부터는 면책되지 않습니다.'}return '또 정정배달을 했습니다. 지사 공지: “임의 정정배달은 소명과 면책이 불가합니다.” 손해: '+pen(c)+'.'}}]},
- {rare:2,hot:1,dt:['villa','apt','op','gosi'],t:'배달거지',foe:'cust',who:'허위 환불 고객',at:.93,d:function(c){return '주문서에 적힌 대로 '+c.dest+' 문 앞에 두고 사진을 찍었습니다. 조금 뒤 플랫폼에서 연락이 옵니다. “고객님이 음식이 안 왔다고 하십니다. 본인 집은 옆 호수라고요.” 일부러 옆집 호수를 적고, 음식은 가져가고, 오배송이라며 환불을 받는 수법입니다. 플랫폼은 환불해 주고 그 책임을 기사에게 묻습니다.'},o:[
-  {l:['헬멧캠 영상을 제출한다','헬멧캠 영상 풀버전으로 참교육한다'],s:'주문서 호수와 문 앞까지 찍힌 영상',f:function(c){if(S.gear.hcam){S.beg=S.beg||{};S.beg[c.dname||c.dest]=1;S.stat.heart++;return '영상에 주문서에 적힌 호수와 그 집 문패, 내려놓는 장면이 다 찍혀 있습니다. 플랫폼이 기사 귀책이 아니라고 판단했고, 해당 고객은 허위 환불로 기록됐습니다. 보상: 배달료 그대로, 평점 불이익 없음. 이 주소를 내 메모에 적어 뒀습니다.'}return '헬멧캠이 없습니다. 제출할 영상이 없어 플랫폼은 고객 말을 들어 줬습니다. 손해: '+pen(c)+'. 차고에서 헬멧캠을 달면 이런 일을 막을 수 있습니다.'}},
-  {l:'배달 완료 사진만 제출한다',s:'사진에는 문만 찍혀 있음',f:function(c){if(Math.random()<.4){return '사진 속 문패가 주문서 호수와 같아서 가까스로 인정받았습니다. 보상: 배달료 그대로.'}return '“주소를 잘못 보고 갔다”는 고객 주장을 사진만으로는 못 뒤집었습니다. 손해: '+pen(c)+'.'}},
-  {l:['싸우기 싫어 그냥 넘어간다','더러워서 피한다. 그냥 넘어간다'],s:'대응 안 함',f:function(c){return '환불 처리됐습니다. 손해: '+pen(c)+'. 만만한 건 늘 기사입니다.'}},
-  {l:['“영상 있습니다” 야차 뜰래?','“그 호수, 제가 다 찍어 놨는데요” 야차 뜰래?'],s:['사람 잘못 건드렸다','이번엔 물러서면 내가 물어낸다'],mg:'mole',mgL:5,f:function(c,w){return yacha(c,w,.3,'yell',function(c){c.tip+=5000;return '고객이 말문이 막혀 전화를 끊더니 플랫폼에 환불 요청을 직접 취소합니다. 보상: 차감 철회, 위자료 5,000원.'},function(c){c.mins+=5;return '말싸움에서 밀렸습니다. 플랫폼은 고객 말을 들어 줬습니다. 손해: 5분, '+pen(c)+'.'})}}]},
+ {rare:2,hot:1,dt:['villa','apt','op','gosi'],t:'배달거지',foe:'cust',who:'허위 환불 고객',at:.93,d:function(c){if(c.dmg===undefined)c.dmg=Math.random()<KB.DMG_P;if(c.dmg){k3('dmg');return kt('배달을 마치고 얼마 뒤 플랫폼에서 연락이 옵니다. “고객님이 치킨이 훼손된 채로 왔다고 하십니다. 사진을 보냈으니 소명해 주세요.” 사진 속 치킨은 한쪽이 눌려 있지만, 내가 놓은 문 앞에서 그렇게 된 건지는 알 수 없습니다.','플랫폼에서 연락이 온다. “치킨이 훼손됐다는 민원입니다. 소명하세요.” 사진 속 치킨은 한쪽이 짓눌려 있다. 내가 놓을 땐 멀쩡했는데, 그걸 어떻게 증명하나.',c)}return '주문서에 적힌 대로 '+c.dest+' 문 앞에 두고 사진을 찍었습니다. 조금 뒤 플랫폼에서 연락이 옵니다. “고객님이 음식이 안 왔다고 하십니다. 본인 집은 옆 호수라고요.” 일부러 옆집 호수를 적고, 음식은 가져가고, 오배송이라며 환불을 받는 수법입니다. 플랫폼은 환불해 주고 그 책임을 기사에게 묻습니다.'},o:[
+  {hide:function(c){return c.dmg},l:['헬멧캠 영상을 제출한다','헬멧캠 영상 풀버전으로 참교육한다'],s:'주문서 호수와 문 앞까지 찍힌 영상',f:function(c){if(S.gear.hcam){S.beg=S.beg||{};S.beg[c.dname||c.dest]=1;S.stat.heart++;return '영상에 주문서에 적힌 호수와 그 집 문패, 내려놓는 장면이 다 찍혀 있습니다. 플랫폼이 기사 귀책이 아니라고 판단했고, 해당 고객은 허위 환불로 기록됐습니다. 보상: 배달료 그대로, 평점 불이익 없음. 이 주소를 내 메모에 적어 뒀습니다.'}return '헬멧캠이 없습니다. 제출할 영상이 없어 플랫폼은 고객 말을 들어 줬습니다. 손해: '+pen(c)+'. 차고에서 헬멧캠을 달면 이런 일을 막을 수 있습니다.'}},
+  {hide:function(c){return c.dmg},l:'배달 완료 사진만 제출한다',s:'사진에는 문만 찍혀 있음',f:function(c){if(Math.random()<.4){return '사진 속 문패가 주문서 호수와 같아서 가까스로 인정받았습니다. 보상: 배달료 그대로.'}return '“주소를 잘못 보고 갔다”는 고객 주장을 사진만으로는 못 뒤집었습니다. 손해: '+pen(c)+'.'}},
+  {hide:function(c){return c.dmg},l:['싸우기 싫어 그냥 넘어간다','더러워서 피한다. 그냥 넘어간다'],s:'대응 안 함',f:function(c){return '환불 처리됐습니다. 손해: '+pen(c)+'. 만만한 건 늘 기사입니다.'}},
+  {hide:function(c){return c.dmg},l:['“영상 있습니다” 야차 뜰래?','“그 호수, 제가 다 찍어 놨는데요” 야차 뜰래?'],s:['사람 잘못 건드렸다','이번엔 물러서면 내가 물어낸다'],mg:'mole',mgL:5,f:function(c,w){return yacha(c,w,.3,'yell',function(c){c.tip+=5000;return '고객이 말문이 막혀 전화를 끊더니 플랫폼에 환불 요청을 직접 취소합니다. 보상: 차감 철회, 위자료 5,000원.'},function(c){c.mins+=5;return '말싸움에서 밀렸습니다. 플랫폼은 고객 말을 들어 줬습니다. 손해: 5분, '+pen(c)+'.'})}},
+  {hide:function(c){return !c.dmg||!(S.gear.hcam||S.gear.cam)},l:['블랙박스·헬멧캠 영상을 제출한다','영상 한 방에 소명 끝낸다'],s:['내려놓는 순간이 찍혀 있다','증거는 거짓말을 안 한다'],f:function(c){S.stat.heart++;return kt('영상에 포장을 멀쩡하게 내려놓는 장면이 그대로 찍혀 있습니다. 소명이 바로 끝났습니다. 보상: 차감 없음, 평점 불이익 없음.','영상 재생 10초. 치킨은 멀쩡하게 내려놓았다. 소명 끝. 보상: 차감 없음, 평점 그대로.',c)}},
+  {hide:function(c){return !c.dmg||!!(S.gear.hcam||S.gear.cam)},l:['차분히 사실만 말한다','“놓은 그대로입니다” 사실만 말한다'],s:['통화 한 번에 갈림','말이 짧을수록 좋다'],f:function(c){c.mins+=3;if(Math.random()<.55+talk())return kt('“문 앞에 놓을 때 사진 그대로입니다. 시각과 사진을 같이 봐 주세요.” 상담원이 사진을 다시 보더니 기사 귀책이 아니라고 판단했습니다. 손해: 3분. 보상: 차감 없음.','“놓을 때 사진 그대로예요. 시각이랑 같이 봐 주세요.” 상담원이 사진을 다시 보고 기사 책임 아님으로 정리한다. 손해: 3분. 보상: 차감 없음.',c);var q=dmgCut(c,.25);return kt('상담원이 “증거가 부족해 일부는 기사 부담입니다” 합니다. 손해: 3분, 음식값 일부 '+won(q)+'.','상담원: “증거가 부족해서 일부는 기사님 부담이에요.” 손해: 3분, 음식값 일부 '+won(q)+'.',c)}},
+  {hide:function(c){return !c.dmg||!!(S.gear.hcam||S.gear.cam)},l:['우물쭈물한다','“어… 그게… 놓을 때는…” 말이 길어진다'],s:['말이 길수록 불리하다','머리가 하얘진다'],f:function(c){c.mins+=4;if(Math.random()<.2)return kt('말이 길어졌지만 상담원이 사진 시각을 직접 짚어 줘서 겨우 넘어갔습니다. 손해: 4분. 보상: 차감 없음.','횡설수설했는데 상담원이 사진 시각을 짚어 줘서 겨우 넘어갔다. 손해: 4분. 보상: 차감 없음.',c);return kt('“어… 그게… 제가 놓을 때는…” 말이 길어질수록 상담원 목소리가 건조해집니다. 손해: 4분, '+pen(c)+'.','“어… 그게… 놓을 땐…” 말이 길어질수록 상담원 목소리가 마른다. 손해: 4분, '+pen(c)+'.',c)}},
+  {hide:function(c){return !c.dmg||!!(S.gear.hcam||S.gear.cam)},l:['화를 낸다','“제가 그랬겠어요?!” 소리친다'],s:['속은 시원한데 기록이 남는다','통화는 녹음된다'],f:function(c){c.mins+=4;if(Math.random()<.1)return kt('목소리가 컸지만 상담원이 침착하게 사진 시각을 확인해 줬습니다. 손해: 4분. 보상: 차감 없음.','소리를 질렀는데 상담원이 의외로 침착하게 시각을 확인해 줬다. 손해: 4분. 보상: 차감 없음.',c);S.rage=3;S.stat.bad=(S.stat.bad||0)+1;return kt('“제가 그랬겠어요?!” 통화 기록에 “응대 불량”이 남았습니다. 손해: 4분, '+pen(c)+', 다음 3건 단가 10% 하락.','“제가 그랬겠어요?!” 통화 기록에 “응대 불량”이 박혔다. 손해: 4분, '+pen(c)+', 다음 3건 단가 10% 하락.',c)}}]},
  {t:'"음료가 빠졌어요"',d:'배달 직후 고객 전화. 가게가 음료를 안 넣었습니다.',o:[
   {l:'가게에 다시 들러 가져다준다',s:'시간은 들지만',f:function(c){c.mins+=8;S.stat.heart++;if(Math.random()<.5){c.tip+=3000;return '고객이 고맙다며 팁 3,000원을 보냈습니다.'}return '고객이 고맙다는 리뷰를 남겼습니다.'}},
-  {l:'가게 누락으로 고객센터에 넘긴다',s:'내 책임 아님을 기록',f:function(){return '가게 귀책으로 처리되었습니다.'}}]}
+  {l:'가게 누락으로 고객센터에 넘긴다',s:'내 책임 아님을 기록',f:function(){return '가게 귀책으로 처리되었습니다.'}}]},
+ /* ---- v0.65 새 상황 (모두 드문 쪽 · 이름은 가상) ---- */
+ {rare:1,dt:['apt','op','shop','inst'],t:'요청사항: 길 안내가 열두 줄',at:.44,sc:['phone',null,'call'],d:function(c){return kt('요청사항 칸이 화면 아래까지 길게 이어집니다. “푸른솔대 정문 말고 쪽문으로 들어와서 공학관 뒤편을 돌고, 어울림상가 후문 계단으로 내려가 지하 복도 끝 회색 문입니다. 노크 세 번.” 지도 앱은 정문 앞에 핀을 찍어 두었습니다.','요청사항이 스크롤을 세 번 내려야 끝난다. “푸른솔대 쪽문, 공학관 뒤, 어울림상가 후문 계단, 지하 끝 회색 문, 노크 세 번.” '+won(c.fee)+' 받고 방탈출을 하란 얘기다.',c)},o:[
+  {l:['끝까지 읽고 찾아간다','끝까지 읽고 방탈출을 한다'],s:['시간이 들지만 확실하다','걷고 또 걷는다'],f:function(c){var m=ri(6,10);c.mins+=m;if(Math.random()<.3){c.tip+=1000;return kt('길 안내를 한 줄씩 짚어 가며 지하 끝 회색 문을 찾았습니다. 문 앞에 두자 “찾아 주셔서 감사해요” 문자가 옵니다. 손해: '+m+'분. 보상: 팁 1,000원.','열두 줄을 한 줄씩 깨고 회색 문을 찾았다. 문자가 온다. “찾아 주셔서 감사해요.” 손해: '+m+'분. 보상: 팁 1,000원.',c)}return kt('길 안내를 한 줄씩 짚어 가며 지하 끝 회색 문을 찾았습니다. 손해: '+m+'분.','방탈출 클리어. 보상은 없다. 손해: '+m+'분.',c)}},
+  {l:['고객에게 전화해 가까운 곳에서 받아 달라고 한다','“정문으로 나와 주세요” 전화한다'],s:['통하면 한결 편한데','말은 곱게 하자'],f:function(c){if(Math.random()<.55+talk()){c.mins+=2;return kt('“아, 그냥 정문 앞에서 받을게요.” 고객이 정문까지 내려왔습니다. 손해: 2분.','“…그냥 정문에서 받을게요.” 열두 줄은 뭐였나 싶다. 손해: 2분.',c)}c.mins+=8;return kt('통화음만 길고 “문자에 다 적었는데요” 하고 끊깁니다. 결국 읽고 찾아갔습니다. 손해: 8분.','“문자에 다 적었잖아요.” 뚝. 결국 열두 줄을 다 읽었다. 손해: 8분.',c)}},
+  {l:['음식을 가게에 돌려주고 배취한다','못 찾겠다. 가게에 도로 갖다주고 배취한다'],s:['시간은 덜 쓰지만 수락률이 깎이고 가게와 서먹해짐','가게 사장님 표정이 걱정이다'],f:function(c){c.cancel=true;c.cancelWhy='plain';c.cancelMin=4;S.shops[c.store]=(S.shops[c.store]||0)-2;return kt('음식을 가게에 돌려주고 배정을 취소했습니다. 사장님 표정이 굳었습니다. 손해: 4분, 수락률 하락, 이 가게와는 사이가 서먹해졌습니다.','음식을 도로 갖다주고 배취. 사장님 얼굴이 굳는다. 손해: 4분, 수락률 하락, 이 가게와는 서먹해졌다.',c)}}]},
+ {rare:1,dt:['villa','apt','op','gosi'],t:'주문서 주소가 이상합니다',at:.6,sc:['phone',null,'call'],d:function(c){if(!c.addr)c.addr=Math.random()<KB.FIX_PIN_P?'pin':'num';k3('addr');return c.addr==='pin'?kt('지도 핀은 길 건너 다른 단지에 찍혀 있는데, 주문서에 적힌 동·호수는 이쪽입니다. 고객이 주소를 잘못 적은 건지, 앱이 핀을 잘못 잡은 건지 알 수 없습니다.','핀은 건너편 단지, 주문서 글자는 이쪽 동. 둘 중 하나는 틀렸다. 누가 틀렸는지는 아무도 안 알려 준다.',c):kt('주문서에 적힌 동·호수가 이 단지에는 없는 번호입니다. 고객이 주소를 잘못 적은 것 같습니다. 음식은 아직 내 가방 안에 있습니다.','주문서의 호수가 이 단지에 없다. 고객이 틀려 적은 게 분명한데 음식은 지금 내 가방에 있다.',c)},o:[
+  {l:['고센에 연락해 정정배달을 승인받는다','고센에 전화해 “바로잡아 가겠습니다” 하고 승인받는다'],s:['시간은 들지만 규정대로','고센 연결은 느리다'],f:function(c){var w=gosenWait();if(c.addr==='pin'){c.mins+=w+3;return kt('고센이 확인해 보니 지도 핀만 틀린 거였습니다. 정확한 위치로 옮겨 배달했고 추가금은 없습니다. 손해: '+(w+3)+'분.','고센 확인 결과 핀만 틀렸다. 제대로 된 위치로 옮겨 갔고 추가금은 없다. 손해: '+(w+3)+'분.',c)}var pay=ri(KB.FIX_PAY[0]/100,KB.FIX_PAY[1]/100)*100;c.mins+=w+5;c.tip+=pay;return kt('고센이 고객과 통화해 바른 주소를 받았습니다. 정정배달이 승인됐습니다. 손해: '+(w+5)+'분. 보상: 정정배달 추가금 '+won(pay)+'.','고센이 고객에게 물어 바른 주소를 받아 줬다. 정정배달 승인. 손해: '+(w+5)+'분. 보상: 추가금 '+won(pay)+'. 몇백 원이다.',c)}},
+  {l:['고센에 물어보고 적힌 주소 그대로 둔다','고센 승인 받고 적힌 대로 둔다'],s:['승인이 나야 안전','승인 없이 두면 내가 물어낸다'],f:function(c){var w=gosenWait();c.mins+=w;if(c.addr==='pin')return kt('고센이 “핀 오류는 앱 쪽 문제, 주문서 주소가 맞으면 그대로 완료하세요” 하고 승인했습니다. 추가금은 없습니다. 손해: '+w+'분.','고센: “핀 오류는 앱 문제예요, 주문서 주소대로 완료하세요.” 추가금 없음. 손해: '+w+'분.',c);if(Math.random()<.5)return kt('고센이 “주소 오기재는 고객 책임, 적힌 주소에 두고 사진 남기세요” 하고 승인했습니다. 없는 호수라 현관 앞에 두었습니다. 손해: '+w+'분.','고센: “주소 틀린 건 고객 책임이에요, 적힌 곳에 두고 사진 남기세요.” 현관 앞에 두고 왔다. 손해: '+w+'분.',c);c.mins+=4;return kt('고센이 “없는 호수는 완료 처리가 안 됩니다, 정정배달 하세요” 합니다. 결국 고객에게 바른 주소를 받아 다시 갔습니다. 손해: '+(w+4)+'분.','고센: “없는 호수는 완료 처리 안 돼요. 정정배달 하세요.” 결국 바른 주소 받아 다시 갔다. 손해: '+(w+4)+'분.',c)}},
+  {l:['고객에게 직접 전화한다','고객한테 바로 전화한다. 고센 전에 한 번 더'],s:['받으면 가장 빠름','안 받으면 시간만 날린다'],f:function(c){if(Math.random()<.5+talk()){c.mins+=3;return kt('고객이 바로 받아 바른 위치를 알려 줬습니다. 고센을 거치지 않아 추가금은 없지만 금방 끝났습니다. 손해: 3분.','고객이 바로 받아 위치를 불러 줬다. 고센 안 거쳐서 추가금은 없다. 손해: 3분.',c)}var w=gosenWait();c.mins+=w+6;return kt('신호음만 길게 울리다 끊깁니다. 결국 고센으로 넘어가 한참 기다렸습니다. 손해: '+(w+6)+'분.','신호음만 울리다 끊겼다. 결국 고센으로 넘어가 한참을 기다렸다. 손해: '+(w+6)+'분.',c)}}]},
+ {rare:1,t:'간판이 다른 가게',at:.3,sc:['shop',null,''],cond:function(c){return !(S.sign&&S.sign[c.store])&&!c.pk&&!c.intro},d:function(c){return kt('앱에는 “'+c.store+'”라고 되어 있는데 건물에 걸린 간판은 전혀 다른 이름입니다. 한 주방에서 여러 가게 주문을 받는 샵인샵(공유주방)인 것 같습니다. 어느 문으로 들어가야 할지 알 수 없습니다.','앱엔 “'+c.store+'”, 건물 간판은 딴 이름이다. 공유주방이라는데 어느 문인지는 아무도 안 알려 준다.',c)},o:[
+  {l:['주변 가게에 들어가 주문서를 보여 준다','옆 가게 들어가 주문서 들이밀고 묻는다'],s:['아는 사람이 있을 확률이 높다','부끄러움은 접어 둔다'],f:function(c){S.sign[c.store]=1;k3('sign');if(Math.random()<.7){c.mins+=3;return kt('옆 가게 점원이 주문서를 보더니 “아, 그 집은 2층 공유주방이에요” 하고 알려 줬습니다. 손해: 3분. 가게 메모에 “간판 다름”을 적었습니다. 다음에는 바로 찾아갑니다.','옆 가게 점원: “아 그 집, 2층 공유주방이에요.” 손해: 3분. 가게 메모에 “간판 다름”을 적었다. 다음엔 바로 간다.',c)}c.mins+=6;return kt('두 곳을 더 물어본 끝에야 뒷골목 쪽문을 찾았습니다. 손해: 6분. 가게 메모에 “간판 다름”을 적었습니다. 다음에는 바로 찾아갑니다.','세 번째 가게에서야 뒷골목 쪽문을 알아냈다. 손해: 6분. 가게 메모에 “간판 다름”을 적었다. 다음엔 바로 간다.',c)}},
+  {l:['가게에 전화한다','가게에 전화해서 어느 문이냐고 묻는다'],s:['통하면 가장 빠르다','바쁠 시간이라 안 받을 수도'],f:function(c){S.sign[c.store]=1;k3('sign');if(Math.random()<.5+talk()){c.mins+=2;return kt('“간판 말고 뒷문 쪽 파란 문이요.” 바로 찾았습니다. 손해: 2분. 가게 메모에 “간판 다름”을 적었습니다.','“간판 말고 뒷문 파란 문이요.” 바로 찾았다. 손해: 2분. 가게 메모에 “간판 다름”을 적었다.',c)}c.mins+=7;return kt('주방이 바쁜지 전화를 받지 않았습니다. 결국 건물을 한 바퀴 돌고서야 찾았습니다. 손해: 7분. 가게 메모에 “간판 다름”을 적었습니다.','바쁜지 전화를 안 받는다. 건물을 한 바퀴 돌고서야 찾았다. 손해: 7분. 가게 메모에 “간판 다름”을 적었다.',c)}},
+  {l:['일단 이리저리 헤맨다','일단 돌아다니며 찾는다. 헤매는 것도 일이다'],s:['시간만 간다','감으로 간다'],f:function(c){S.sign[c.store]=1;k3('sign');var m=ri(7,11);c.mins+=m;return kt('건물을 두 바퀴 돌고 계단 아래 작은 문에서 가게 이름을 발견했습니다. 손해: '+m+'분. 가게 메모에 “간판 다름”을 적었습니다.','건물을 두 바퀴 돌고 계단 밑 작은 문에서 가게 이름을 발견했다. 손해: '+m+'분. 가게 메모에 “간판 다름”을 적었다.',c)}}]},
+ {good:true,rare:1,t:'“다른 기사님이 다 가져가셨어요”',at:.32,sc:['shop','owner',''],cond:function(c){return !c.intro&&!c.pk},d:function(c){return kt('대량 주문을 두 기사에게 나눠 배차한 콜입니다. 가게에 도착하니 사장님이 난처한 얼굴입니다. “다른 기사님이 번호를 잘못 보고 전부 들고 가셨어요. 많이 급하셨나 봐요.”','두 기사에게 나눈 대량 주문인데 가게에 오니 이미 텅 비었다. 사장님: “아까 그 기사님이 번호를 잘못 보고 싹 들고 가셨어요. 엄청 급해 보이던데.” 누구 탓할 일은 아니다.',c)},o:[
+  {l:['고센에 알리고 확인을 기다린다','고센에 전화해 “음식이 없는데요” 하고 기다린다'],s:['배달료가 어떻게 될지는 센터 판단','센터가 어떻게 나올지는 모른다'],f:function(c){k3('free');if(Math.random()<KB.FREE_P){var fm=Math.max(2,Math.round(c.mins*.35));c.mins=fm;S.stat.heart++;return kt('센터가 확인해 이번 콜을 “정상 완료”로 처리했습니다. 배달할 음식이 없으니 시간은 거의 안 들고 배달료는 그대로 나옵니다. 보상: 배달료 그대로, 남은 시간 '+fm+'분.','센터가 확인하더니 “정상 완료”로 돌려 준다. 배달할 게 없으니 시간은 안 들고 배달료는 그대로 나온다. 이런 날도 있다. 남은 시간 '+fm+'분.',c)}var w=gosenWait();c.mins+=w;return kt('센터가 상대 기사에게 연락하느라 시간이 걸렸습니다. 결국 가게에서 남은 재료로 다시 싸 주기로 했습니다. 손해: '+w+'분.','센터가 상대 기사를 찾느라 한참 걸렸다. 결국 가게에서 다시 싸 주기로 했다. 손해: '+w+'분.',c)}},
+  {l:['사장님께 다시 만들어 달라고 부탁한다','“다시 만들어 주세요” 부탁하고 기다린다'],s:['사장님이 고마워하실 것 같다','시간은 가지만 사장님 편이 된다'],f:function(c){var m=ri(KB.REMAKE_MIN[0],KB.REMAKE_MIN[1]);c.mins+=m;S.shops[c.store]=(S.shops[c.store]||0)+1;S.stat.heart++;return kt('사장님이 “미안해요, 금방 해 드릴게요” 하고 팔을 걷습니다. 기다리는 동안 서비스 음료를 한 잔 받았습니다. 손해: '+m+'분. 보상: 사장님과 조금 더 가까워졌습니다, 보람 +1.','사장님이 “미안해요, 바로 해 드릴게요” 하고 팔을 걷는다. 기다리는 동안 서비스 음료 한 잔. 손해: '+m+'분. 보상: 사장님과 조금 더 가까워졌다, 보람 +1.',c)}}]},
+ {good:true,rare:1,dt:['villa','apt','op'],t:'1층에 미리 나와 계십니다',at:.97,sc:['door','cust','smile'],cond:function(c){return !c.noElev&&!c.hiElev},d:function(c){return kt('건물 앞에 도착하니 고객이 벌써 1층 현관에 나와 기다리고 있습니다. 손에는 캔 음료가 들려 있습니다.','도착하니 손님이 1층에 이미 나와 있다. 올라갈 일이 없다. 손에는 캔 하나.',c)},o:[
+  {l:['“감사합니다” 하고 받는다','“감사합니다” 하고 음식 건네고 콜라를 받는다'],s:'',f:function(c){c.mins=Math.max(0,c.mins-2);c.tip+=KB.PRE_TIP;S.stat.heart++;S.stat.pre=(S.stat.pre||0)+1;k3('pre');return kt('“비 오는 날 올라오시게 하기 미안해서요. 이거 한 캔 드세요.” 콜라 한 캔을 건넵니다. 보상: 콜라 한 캔(+'+won(KB.PRE_TIP)+'어치), 2분 절약, 보람 +1.','“올라오시게 하기 미안해서요. 이거 드세요.” 콜라 한 캔이 건너온다. 보상: 콜라 한 캔(+'+won(KB.PRE_TIP)+'어치), 2분 절약, 보람 +1.',c)}}]}
  ]};
 EV.good=EV.pool.filter(function(e){return e.good});
 EV.chun=EV.pool.filter(function(e){return e.chun})[0];
@@ -4347,12 +4455,18 @@ EV.partner={at:.4,t:'"기사님, 이것 좀 보세요"',d:function(c){var un=[];
   c.rv=un.length?pick(un):Math.floor(Math.random()*REVIEWS.length);
   return sn(c)+' 사장님이 휴대폰을 내밉니다. 조금 전 내가 배달한 주문에 달린 후기입니다.</p><div class="note" style="background:#e6f6ec;color:#0f3320"><small style="color:#1f7a47">고객 후기 · '+sn(c)+'</small>'+REVIEWS[c.rv]+'</div><p>'},
  o:[{l:'후기를 같이 읽는다',s:'',f:function(c){c.tip+=1500;S.stat.heart++;S.met[c.store]=1;S.reviews.push([c.rv,c.store]);return '“기사님이 콜을 바로 받아 주니까 음식이 식기 전에 나가요. 별점은 우리가 같이 받는 거예요.” 사장님이 음료를 건넵니다. 보상: +1,500원, 보람 +1. 이 가게는 앞으로 기사님 음식을 미리 준비해 둡니다.'}}]};
+EV.flat={at:.62,big:1,t:'뒷바퀴에서 덜컥덜컥 소리가 납니다',sc:['road',null,''],d:function(c){S.today.flat=1;k3('flat');return kt('두 번째 가게로 가는 길에 뒷바퀴가 덜컥거립니다. 갓길에 세우고 보니 못이 박혀 바람이 새고 있습니다. 가방에는 아직 배달할 음식이 남아 있습니다.','2배차 중간에 못이 박혔다. 뒷바퀴가 푹 꺼지는 소리. 가방에는 아직 식어 가는 음식이 있다.',c)},o:[
+  {hide:function(){return !S.gear.kit},l:['지렁이 키트로 때운다','지렁이 키트를 꺼낸다. 사 두길 잘했다'],s:['5분이면 끝','차고에서 15,000원 쓴 값을 한다'],f:function(c){c.mins+=KB.KIT_MIN;return kt('못을 뽑고 고무 끈을 밀어 넣어 구멍을 막았습니다. 공기를 채우고 다시 출발합니다. 손해: '+KB.KIT_MIN+'분.','못 뽑고 지렁이 쑤셔 넣고 바람 넣고 끝. 손해: '+KB.KIT_MIN+'분. 키트값은 이미 뽑았다.',c)}},
+  {l:['긴급출동을 부른다','긴급출동 부르고 하염없이 기다린다'],s:['대기가 길고 출장비가 든다','수리 기사님이 올 때까지 서 있는다'],f:function(c){var p=ri(KB.FLAT_COST[0]/1000,KB.FLAT_COST[1]/1000)*1000;c.mins+=KB.FLAT_WAIT;S.cash-=p;return kt('긴급출동 기사님이 와서 임시로 땜질해 줬습니다. 오래 기다렸습니다. 손해: '+KB.FLAT_WAIT+'분, 출장비 '+won(p)+'. 지렁이 키트가 있었다면 5분이었을 일입니다.','긴급출동을 기다리다 해가 졌다. 땜질은 금방인데 기다림이 길었다. 손해: '+KB.FLAT_WAIT+'분, 출장비 '+won(p)+'. 키트 하나 사 둘걸.',c)}},
+  {l:['소리가 나지만 일단 달린다','바람 빠진 채로 일단 간다'],s:['시간은 아끼지만 위험하다','다음 콜까지 느려진다'],f:function(c){c.mins+=3;S.flatNext=1;if(Math.random()<.2*risk()){var fm=fallMin(8),fc=fallCost(20000);c.mins+=fm;S.cash-=fc;return kt('바람이 빠진 바퀴가 코너에서 미끄러져 넘어졌습니다. 손해: '+(3+fm)+'분, 수리비 '+won(fc)+'. 바퀴는 다음 콜까지 느립니다.','바람 빠진 바퀴로 코너를 돌다 그대로 넘어졌다. 손해: '+(3+fm)+'분, 수리비 '+won(fc)+'. 바퀴는 여전히 물렁하다.',c)}return kt('바람이 빠진 바퀴로 조심조심 달려 배달은 마쳤습니다. 손해: 3분. 하지만 바퀴는 그대로라 다음 콜은 느립니다. 이렇게 달리면 위험합니다.','물렁한 바퀴로 살살 기어서 어찌어찌 끝냈다. 손해: 3분. 바퀴는 그대로라 다음 콜도 느릴 거다. 솔직히 위험하다.',c)}}]};
 var LIEOPT=[
  {l:['사장님께 차분히 사정을 말한다','“사장님, 조완 누르셨잖아요” 차분하게 따진다'],s:['관계를 지키는 쪽','어금니 꽉 깨물고 존댓말'],f:function(c){if(Math.random()<.6+talk()){S.clean[c.store]=1;S.shops[c.store]=(S.shops[c.store]||0)+1;return '“미안해요. 기사가 안 잡힐까 봐 먼저 눌렀어요. 기사님 시간도 돈인데, 다음부터는 맞춰서 누를게요.” 보상: 이 가게는 앞으로 조리 상태를 정확히 올립니다. 단골 신뢰 +1.'}S.liar[c.store]=(S.liar[c.store]||0)+1;return '“바쁜데 좀 기다려요.” 달라진 건 없습니다. 가게 메모에 기록했습니다.'}},
  {l:['도착 시각을 캡처해 플랫폼에 신고한다','도착 시각 캡처 박제하고 플랫폼에 꽂는다'],s:['대기료라도 받아내자','증거는 거짓말을 안 한다'],f:function(c){c.tip+=ev15(2000);S.liar[c.store]=(S.liar[c.store]||0)+1;return '허위 조리 상태가 인정됐습니다. 보상: 대기료 +'+won(ev15(2000))+(S.gear.cam?' (블랙박스 영상 첨부)':'')+'. 가게에는 경고가 갔고, 가게 메모에 기록했습니다.'}},
  {l:function(c){return verbalOwner(c)?['“말씀 좀 합시다” 야차 뜰래?','“사장님, 말씀 좀 합시다” 야차 뜰래?']:['“장난합니까?” 야차 뜰래?','“아니, 장난합니까?” 야차 뜰래?']},s:function(c){return ['이길 수 있을지는 사장님 얼굴을 보고 정하자','상대를 잘 보고 덤비자']},mg:function(c){return mgOwn(c)[0]},mgL:function(c){return mgOwn(c)[1]},f:function(c,w){return brawl(c,w)}},
- {l:['배취하고 떠난다','“꼬우면 가라면서요” 배취 박고 나간다'],s:['배차 취소 · 기다리지 않음','콜 버리고 탈출'],f:function(c){c.cancel=true;S.liar[c.store]=(S.liar[c.store]||0)+1;return '배취하고 가게를 나왔습니다. 손해: 여기까지 온 6분, 수락률 하락. 가게 메모에 기록했습니다.'}},
- {l:['말없이 기다린다','하… 속으로 삼키고 폰만 본다'],s:['시간만 손해','존버'],f:function(c){c.mins+=10;S.liar[c.store]=(S.liar[c.store]||0)+1;return '10분을 서서 기다렸습니다. 손해: 10분. 싸우지는 않았지만 그 10분은 아무도 안 물어 줍니다. 가게 메모에 기록했습니다.'}}];
+ {l:['배취하고 떠난다','“꼬우면 가라면서요” 배취 박고 나간다'],s:['배차 취소 · 기다리지 않음','콜 버리고 탈출'],f:function(c){c.cancel=true;S.liar[c.store]=(S.liar[c.store]||0)+1;return kt('배취하고 가게를 나왔습니다. 사유는 조리지연으로 올라갑니다. 손해: 여기까지 온 6분. 일반 기사는 수락률에 안 들어가고, 플러스는 사유 상관없이 거절로 잡힙니다. 가게 메모에 기록했습니다.','배취 박고 나왔다. 사유는 조리지연. 손해: 여기까지 온 6분. 일반 기사는 수락률에서 빠지고, 플러스는 사유 따윈 안 본다. 가게 메모에 기록했다.',c)}},
+ {l:['말없이 기다린다 (대기료 신청)','하… 속으로 삼키고 폰만 본다. 대기료는 신청한다'],s:['시간은 손해 · 대기료가 붙을 수도','존버. 앱이 알아주면 대기료 몇 푼'],f:function(c){c.mins+=10;S.liar[c.store]=(S.liar[c.store]||0)+1;
+   if(Math.random()<KB.COOK_PAY_P){var cp=ri(KB.COOK_PAY[0]/100,KB.COOK_PAY[1]/100)*100;c.tip+=cp;return kt('10분을 서서 기다렸습니다. 도착 시각과 조리 시간이 기록에 남아 조리지연 대기료가 붙었습니다. 손해: 10분. 보상: 조리지연 대기료 '+won(cp)+'. 가게 메모에 기록했습니다.','10분을 서서 버텼다. 앱이 도착 시각을 알아줘서 조리지연 대기료가 붙었다. 손해: 10분. 보상: 대기료 '+won(cp)+'. 가게 메모에 기록했다.',c)}
+   return kt('10분을 서서 기다렸습니다. 손해: 10분. 대기료는 이번엔 붙지 않았습니다. 싸우지는 않았지만 그 10분은 아무도 안 물어 줍니다. 가게 메모에 기록했습니다.','10분을 서서 기다렸다. 손해: 10분. 대기료는 이번엔 안 붙었다. 싸우진 않았지만 그 10분은 아무도 안 물어 준다. 가게 메모에 기록했다.',c)}}];
 var TALK_LIE=[
  {say:'조완 누른 건 맞는데, 기사님이 안 오면 어떡해요.',g:'먼저 눌러 두시면 저희도 헛걸음이에요',m:'아… 그런 사정이 있으시군요',h:'그럼 사장이 손님 속여도 돼요?'},
  {say:'바쁜 거 안 보여요? 좀 기다려요.',g:'바쁘신 건 알아요. 예상 시간만 알려 주세요',m:'네… 기다릴게요…',h:'바쁘면 조완은 왜 누르는데요'},
@@ -4786,7 +4900,7 @@ function runOp(c,op,i,w,luck){var m0=c.mins,t0=c.tip,cs0=S.cash,res,b;c.fres=nul
  if(!b){var dm=c.mins-m0,dg=(c.tip-t0)+(S.cash-cs0);b=(dm<0||(dg>0&&dm<=2))?'good':(dm>=5||dg<0)?'bad':'mid'}
  if(typeof w!=='string'&&c.fres&&!c.dxB&&(op.mg))b=c.fres==='win'?'win':'lose';
  dexAdd(c,i,b);if(c.ev&&!c.ev.fl&&i!=null&&i>=0)heatFromOp(c.ev,op,b);return res}
-function dexEvents(){var L=[EV.liewan,EV.liedae,EV.late,EV.noelev,EV.ped,EV.slip,EV.partner].concat(EV.pool),k,out=[];for(k in EVX)L.push(EVX[k]);
+function dexEvents(){var L=[EV.liewan,EV.liedae,EV.late,EV.noelev,EV.ped,EV.slip,EV.partner,EV.flat].concat(EV.pool),k,out=[];for(k in EVX)L.push(EVX[k]);
  L.forEach(function(e){if(e&&e.t&&out.indexOf(e)<0&&e.o)out.push(e)});return out}
 function optLabel(op,i){try{var l=op.l;if(typeof l==='function')l=l({store:'가게',dname:'',tags:[]});if(l&&l.pop)l=l[0];return String(l||'선택 '+(i+1))}catch(e){return '선택 '+(i+1)}}
 function dexSlots(e){var o=[];
@@ -4922,6 +5036,7 @@ var PROUD=[
  ['w7',function(){return (S.stat.work||0)>=7},'7일을 출근했습니다. 고수의 기준은 돈이 아니라 꾸준함입니다.'],
  ['w30',function(){return (S.stat.work||0)>=30},'30일 출근. 한 달을 버텼습니다.'],
  ['clean',function(){return (S.today.cnt||0)>=10&&!(S.stat.bad>0)},'하루 10건을 다툼 없이 마쳤습니다.'],
+ ['pre',function(){return (S.stat.pre||0)>=1},'손님이 1층까지 내려와 기다려 줬습니다. 콜라 한 캔이 이상하게 오래 기억에 남았습니다.'],
  ['own',function(){return S.own},'리스에서 벗어났습니다. 이제 내 오토바이입니다.']];
 function proudCheck(){S.proud=S.proud||[];var got={},nw=[];S.proud.forEach(function(x){got[x[0]]=1});
  PROUD.forEach(function(x){if(!got[x[0]]&&x[1]()){S.proud.push([x[0],S.day]);nw.push(x[2]);starGrant(2,'뿌듯함 수첩')}});return nw}
@@ -4939,7 +5054,7 @@ function routeMap(){
  return '<p class="small" style="margin:10px 0 4px">오늘 탄 동선 · 노란 원은 픽업, 검은 네모는 전달'+(L.some(function(x){return x[1]<0})?' · 오른쪽 아래는 유배지':'')+'</p><svg viewBox="0 0 '+W+' '+H+'" style="width:100%;background:#e9edf3;border-radius:12px" role="img" aria-label="오늘 배달 동선">'+h+'</svg>';
 }
 function endShift(){
- stop();S.phase='settle';msResolve(true);var t=S.today,hrs=Math.max(.5,(Math.min(S.clock,SHIFT_END)-SHIFT_START)/60),nr=0;
+ stop();S.phase='settle';msResolve(true);S.week.min=(S.week.min||0)+Math.max(0,Math.min(S.clock,SHIFT_END)-SHIFT_START);var t=S.today,hrs=Math.max(.5,(Math.min(S.clock,SHIFT_END)-SHIFT_START)/60),nr=0;
  if(S.noRej===true&&t.cnt>0){nr=NOREJ;S.cash+=nr;t.gross+=nr;S.stat.gross+=nr}
  var cbw=0,cbTxt='';if(S.rival&&t.cnt>0){var rn=rivalNow();if(t.cnt>rn){cbw=3000;starGrant(1,'콜배 승');S.cash+=cbw;t.gross+=cbw;S.stat.gross+=cbw;S.stat.cbw=(S.stat.cbw||0)+1}cbTxt='<div><span>콜배 · '+S.rival.n+' '+rn+'건 vs 나 '+t.cnt+'건</span><span style="color:'+(cbw?'var(--go)':'var(--mute)')+'">'+(cbw?'승 · +'+won(cbw):t.cnt===rn?'무승부':'패')+'</span></div>'}
  var gb=0;if(S.grit&&S.clock>=SHIFT_END){gb=GRIT_BONUS;S.cash+=gb;t.gross+=gb;S.stat.gross+=gb}
@@ -4973,7 +5088,7 @@ function nextDay(){
  }else msg='리스료 걱정 없는 아침입니다.';
  var delta=have()-S.debt-before;S.prevHave=have()-S.debt;
  if(!S.leaseFree){S.avg.push(delta);if(S.avg.length>5)S.avg.shift()}
- S.rested=S.leaseFree;S.leaseFree=false;S.goalHit=false;S.rejStreak=0;S.grit=false;S.warm=false;S.at=S.home;S.away=false;
+ S.rested=S.leaseFree;S.leaseFree=false;S.flatNext=0;S.punW=0;S.punHit=0;S.goalHit=false;S.rejStreak=0;S.grit=false;S.warm=false;S.at=S.home;S.away=false;
  if(S.aff==='plus'&&S.br.off>=8){if(brRate()<=KB.PLUS_DAY_REJ&&S.prio<0){S.prio=0;msg+=' 지사에서 배차 우선순위를 되돌렸습니다.'}}S.br={off:0,rej:0,can:0,warn:0,ph:0,vow:0,vowAt:0};S.brLog=[];if(S.prio>0)S.prio=0;S.day++;S.clock=SHIFT_START;S.today={cnt:0,gross:0,fuel:0,tip:0,bonus:0};S.combo=0;S.noRej=false;S.sinceRest=0;S.lastBack=false;
  if((S.day-1)%7===0)S.restUsed=false;
  if((S.day-1)%7===0){S.week={cnt:0,done:false,net:0};if(S.cleanWk&&!doja()&&S.insLv<4){S.insLv++;msg+=' 한 주를 위반 없이 탔습니다. 보험이 '+INSN[S.insLv]+'로 내려가 하루 '+won(insNow())+'이 됩니다.'}if(S.cleanWk&&S.pts>0){S.pts=Math.max(0,S.pts-10);msg+=' 벌점이 10점 줄었습니다.'}S.cleanWk=true}
@@ -5075,8 +5190,8 @@ document.addEventListener('click',function(ev){
   case 'cancelRun':if(S.phase==='run'&&cur&&!(RUN&&RUN.hold)&&!cwCb)cur.cancelAsk=true;break;
   case 'tpBtn':if(S.tp>0&&S.away){S.tp--;S.away=false;S.at=S.home;stop();toast('순간이동. 내 동네로 돌아왔습니다');idle()}break;
   case 'buyLic':if(!S.lic&&S.cash>=LIC){S.cash-=LIC;S.lic=true;toast('2종 소형 면허 취득');renderAll();save()}break;
-  case 'go':S.noRej=false;idle();break;
-  case 'goNR':S.noRej=true;idle();break;
+  case 'go':S.noRej=false;if(overWarn())break;idle();break;
+  case 'goNR':S.noRej=true;if(overWarn())break;idle();break;
   case 'quit':stop();var netNow=S.today.gross-S.today.fuel-fixed();
    if(!S.grit&&S.clock<SHIFT_END-30){sheet('<h3>'+(S.goalHit?'야리끼리 · 목표 채웠으니 칼퇴?':'시마이하고 집에 갈까')+'</h3><p>'+(S.goalHit?'오늘 정한 '+S.dayGoal+'건을 채웠습니다. 지금 들어가도 할 일은 다 한 겁니다. ':'')+(netNow<0?'오늘 번 돈이 고정비에 '+won(-netNow)+' 모자랍니다. 이대로 퇴근하면 목표가 그만큼 멀어집니다.':'오늘은 고정비를 넘겨 '+won(netNow)+'을 남겼습니다.')+'</p>'+
     '<div class="rows"><div class="sum"><span>조금만 더 타면 받는 것</span><span></span></div><div><span>고객 감사·팁 같은 좋은 일</span><span>확률 2배</span></div><div><span>감사 쪽지</span><span>확률 3배</span></div><div><span>마감(24:00)까지 버티면</span><span>+'+won(GRIT_BONUS)+'</span></div></div>'+
@@ -5449,8 +5564,16 @@ introStart(function(){if(S.bike&&S.why)ready();else contract()});
 })();
 
 /* ---------- 테스트 배포 설정: 이 세 줄만 고치면 됩니다 ---------- */
-try{window.CJT={season:season,realWx:realWx,applyReal:applyReal,wxFromCode:wxFromCode,wxText:wxText,getS:function(){return S},tireAt:tireAt,wearFix:wearFix,wearing:wearing,fallMin:fallMin,mkCode:mkCode,readCode:readCode,applyCode:applyCode,pedHit:pedHit,pedHitEv:pedHitEv,pedPolice:pedPolice,swCheck:swCheck,getPend:function(){return PEND},fixDef:fixDef,fixLoaded:fixLoaded,setS:function(x){S=x},d3init:d3init,getD3:function(){return D3},funAsk:funAsk,showEvent:showEvent,getCur:function(){return cur},setCur:function(c){cur=c},runOp:runOp,memSet:memSet,mgPick:mgPick,heatAdd:heatAdd,yachaCost:yachaCost,miniAsk:miniAsk,mgFinish:mgFinish,renderDex:renderDex,pickEv:pickEv,genCall:genCall,nextDay:nextDay,memCall:memCall,EV:EV,dexSlots:dexSlots,dexEvents:dexEvents,getMGQ:function(){return MGQ},setMGQ:function(q){MGQ=q},evRes:evRes,pickFork:pickFork,FORKS:FORKS,forkVar:forkVar,eventVar:eventVar,deepSub:deepSub,vehAct:vehAct,nextGoal:nextGoal,stageN:stageN,fixLoaded:fixLoaded,idle:idle,hud:hud,msGet:msGet,msResolve:msResolve,msLast:msLast,renderAll:renderAll}}catch(e){}
-var CONFIG={version:'0.64.0',feedback:'',build:'2026-12-15'};
+try{window.CJT={season:season,realWx:realWx,applyReal:applyReal,wxFromCode:wxFromCode,wxText:wxText,getS:function(){return S},K3:K3,
+ /* 검사용(v0.65): 새 상황을 억지로 띄워 화면을 찍어 볼 때 씁니다. 게임 규칙에는 쓰이지 않습니다 */
+ find:function(pred,max){for(var i=0;i<(max||3000);i++){stop();offer();if(pred(cur))return true}stop();return false},
+ force:function(title,c0){var c,e,i,L;stop();c=cur=genCall();Object.assign(c,c0||{});S.phase='run';
+  if(title==='stuck'||title==='broken'){c.hiElev=true;c.noElev=false;c.fl=c.fl||15;for(i=0;i<400;i++){S.today.stuck=0;e=floorEv(c);if(title==='stuck'?e.t==='엘리베이터에 갇혔습니다':/고장 났습니다/.test(e.t))break}e.fl=1}
+  else if(title==='flat')e=EV.flat;
+  else{L=dexEvents().filter(function(x){return x.t===title});e=L[0]}
+  if(!e)return false;c.ev=e;showEvent(c,function(){});return true}
+,tireAt:tireAt,wearFix:wearFix,wearing:wearing,fallMin:fallMin,mkCode:mkCode,readCode:readCode,applyCode:applyCode,pedHit:pedHit,pedHitEv:pedHitEv,pedPolice:pedPolice,swCheck:swCheck,getPend:function(){return PEND},fixDef:fixDef,fixLoaded:fixLoaded,setS:function(x){S=x},d3init:d3init,getD3:function(){return D3},funAsk:funAsk,showEvent:showEvent,getCur:function(){return cur},setCur:function(c){cur=c},runOp:runOp,memSet:memSet,mgPick:mgPick,heatAdd:heatAdd,yachaCost:yachaCost,miniAsk:miniAsk,mgFinish:mgFinish,renderDex:renderDex,pickEv:pickEv,genCall:genCall,nextDay:nextDay,memCall:memCall,EV:EV,dexSlots:dexSlots,dexEvents:dexEvents,getMGQ:function(){return MGQ},setMGQ:function(q){MGQ=q},evRes:evRes,pickFork:pickFork,FORKS:FORKS,forkVar:forkVar,eventVar:eventVar,deepSub:deepSub,vehAct:vehAct,nextGoal:nextGoal,stageN:stageN,fixLoaded:fixLoaded,idle:idle,hud:hud,msGet:msGet,msResolve:msResolve,msLast:msLast,renderAll:renderAll}}catch(e){}
+var CONFIG={version:'0.65.0',feedback:'',build:'2026-12-16'};
 function hotLabel(){try{setTgl('hotBtn','말투',HOT?'현장 말투 그대로':'순하게 다듬은 말투',HOT,'매운맛','순한맛')}catch(e){}}hotLabel();
 try{$('inVer').textContent='v'+CONFIG.version.replace(/\.0$/,'')+' · 체험판'}catch(e){}
 try{$('verTxt').textContent='v'+CONFIG.version+' · '+CONFIG.build;if(CONFIG.feedback)$('fbBtn').hidden=false}catch(e){}
