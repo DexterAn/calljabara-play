@@ -117,6 +117,7 @@ main{flex:1;min-height:0;overflow-y:auto}
 .show .big{width:100%}
 .gv{position:relative;height:250px;margin:-4px -16px 0;background:radial-gradient(120% 90% at 50% 20%,#1b2860 0%,#070b24 75%);border-bottom:3px solid var(--edge)}
 .gv canvas{width:100%;height:100%;display:block;touch-action:pan-y}
+.gvReset{position:absolute;right:12px;top:10px;z-index:2;padding:5px 11px;border-radius:99px;border:2px solid rgba(255,255,255,.35);background:rgba(14,17,23,.6);color:#fff;font:800 12px/1.2 inherit;font-family:inherit;cursor:pointer}
 .gv-badge{position:absolute;left:14px;top:10px;display:flex;gap:8px;align-items:center;color:#fff;pointer-events:none}.gv-badge b{font:400 19px/1.2 var(--disp);text-shadow:0 2px 0 #000}.gv-badge span{font-size:12px;background:#ffc93c;color:#1a1200;font-weight:700;padding:3px 9px;border-radius:99px;border:2px solid #7a3a00}
 .gbank{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:9px 12px;margin-top:12px;font-size:13px}
 .gbank button{padding:6px 12px;font-size:12px;border-radius:999px;--c1:#4a5cab;--c2:#2d3b82;--cd:#0d1440}.gbank button.on{--c1:#62eb9c;--c2:#1fb263;--cd:#0a5a31;--tx:#04200f;text-shadow:none}
@@ -443,7 +444,7 @@ button.no{padding:10px 8px;font-size:14px;border-radius:14px}
 </style>
 <section class="view" id="v-garage">
   <div class="sh-me gme" id="garMe"></div>
-  <div class="gv"><canvas id="garCv" aria-label="내 바이크와 장비의 3D 모습. 좌우로 밀어 돌려 볼 수 있습니다"></canvas><div class="gv-badge" id="garBadge"></div></div>
+  <div class="gv"><canvas id="garCv" aria-label="내 바이크와 장비의 3D 모습. 좌우로 밀어 돌려 볼 수 있습니다"></canvas><div class="gv-badge" id="garBadge"></div><button class="gvReset" id="resetAsk" type="button">↺ 처음부터 다시</button></div>
   <div class="gbank" id="garBank"></div>
   <div class="gtabs" id="garTabs"></div>
   <div class="ggrid" id="garGrid"></div>
@@ -510,7 +511,7 @@ button.no{padding:10px 8px;font-size:14px;border-radius:14px}
   <div class="sh-me gme" id="setMe" style="margin-top:10px"></div>
   <button class="tgl" id="calmBtn" style="margin-top:10px" type="button" role="switch" aria-checked="false">흔들림·진동 줄이기</button>
   <button class="ghost" id="updBtn" style="width:100%;margin-top:10px">최신 버전 확인</button>
-  <button class="ghost dng" id="reset" style="width:100%;margin-top:10px">처음부터 다시 시작</button>
+  <button class="ghost dng" id="resetAsk2" style="width:100%;margin-top:10px">처음부터 다시 시작</button>
 </section>
 
 <style>
@@ -2327,6 +2328,7 @@ function fresh(){return {v:6,prog:(SIM&&!(process.env&&process.env.PROG==='1'))?
  apps:{dal:KB.APPS_DEF.dal,quick:KB.APPS_DEF.quick,dn:KB.APPS_DEF.dn},gpA:{dal:0,quick:0},accLogA:{dal:[],quick:[],dn:[]},
  today:{cnt:0,gross:0,fuel:0,tip:0,bonus:0},sign:{},week:{cnt:0,done:false,min:0},stat:{cnt:0,gross:0,overdue:0,seized:0,heart:0}}}
 var S=fresh(), cur=null, tm=null, raf=null, RUN=null, UI='dark', stepCb=null, lastRc='';
+try{if(localStorage.getItem('calljabara-free')==='1'){S.prog=0;S.free=1}}catch(e){}/* [처음부터 다시 → 모든 탈것 열고 시작](시험용): 탈것 잠금 없이 새 게임 */
 try{UI=localStorage.getItem('calljabara-ui')||'dark'}catch(e){}
 var CALM=false;try{CALM=localStorage.getItem('calljabara-calm')==='1'}catch(e){}/* 설정 [흔들림·진동 줄이기] */
 /* 그린 아이콘(32×32 선 그림, 색은 글자색을 따름). 하단 탭은 index.html 에 같은 그림이 들어 있다 */
@@ -2375,7 +2377,7 @@ S.pts=S.pts||0;S.susp=S.susp||0;S.insLv=S.insLv||0;S.gp=S.gp||0;S.starPaid=S.sta
 }
 try{var sv=JSON.parse(localStorage.getItem(KEY)||'null'); if(sv&&sv.v===6&&sv.bike&&sv.why&&sv.region){S=sv; fixLoaded()}}catch(e){}
 fixDef(false);
-function save(){try{clFlush()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){if(window.__cjReset)return;if(S.free)try{localStorage.removeItem('calljabara-free')}catch(e){}try{clFlush()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 /* ---------- 이어하기 코드 (v0.52): 서버 없이 저장 기록을 글자 코드로 바꿔 복사해 두었다가 다른 폰에서 붙여 넣기 ----------
    형식: CJ1.<만든 버전(점 대신 -)>.<확인값 8자리>.<압축한 기록>   (기록 → JSON → UTF-8 바이트 → LZW 12비트 → 글자(base64url)). 외부 라이브러리 없음. 비밀번호·개인정보는 기록에 들어 있지 않습니다 */
@@ -5903,7 +5905,9 @@ document.addEventListener('click',function(ev){
   case 'okDay':case 'bikeMode':closeSheet();renderAll();break;
   case 'payBack':S.seized=false;S.overdue=0;closeSheet();ready();toast('오토바이 회수');break;
   case 'buyOwn':if(ownOk()&&have()>=OWN_PRICE&&S.cash>=0&&S.debt===0&&!S.seized){S.dep=0;S.depCut=0;S.leaseId='';var fromSave=Math.min(S.save,OWN_PRICE);S.save-=fromSave;cw('내 오토바이 구매'),S.cash-=OWN_PRICE-fromSave;S.own=true;renderAll();save();win()}break;
-  case 'reset':stop();try{localStorage.removeItem(KEY)}catch(e){}S=fresh();S.exile={};S.chunMemo={};S.liar={};S.clean={};S.ban={};S.seed=Math.floor(Math.random()*5);closeSheet();mapIdle();$('card').innerHTML='<div class="wait">리스 계약을 고르면 첫 출근이 시작됩니다.</div>';renderAll();contract();break;
+  case 'resetAsk':case 'resetAsk2':if(S.phase==='run'){toast('배달을 마친 뒤에 할 수 있습니다');break}sheet('<h2>처음부터 다시 시작할까요?</h2><p>지금의 돈, 탈것, 장비, 등급, 돈 내역이 모두 지워집니다. 그리고 <b>첫 탈것(리스 계약)부터 다시 고릅니다.</b> 걷기, 자전거, 킥보드, 오토바이를 바꿔 가며 해 볼 때 쓰세요.</p><p class="small">지금 기록을 남겨 두고 싶으면 먼저 [이어하기 코드 만들기]로 코드를 복사해 두세요. 나중에 [코드로 이어하기]로 되돌아올 수 있습니다.</p><button class="ghost" id="codeMake" style="width:100%;margin-top:8px">이어하기 코드 먼저 만들기</button><button class="big" id="reset" style="width:100%;margin-top:8px;background:#e8334a">지우고 처음부터 시작</button><button class="ghost" id="resetFree" style="width:100%;margin-top:8px">지우고 모든 탈것 열고 시작 (시험용)</button><p class="small">시험용은 오토바이·전기자전거·킥보드 등 잠긴 탈것을 처음부터 고를 수 있습니다. (자동차는 원래 조건대로)</p><button class="ghost" id="xClose" style="width:100%;margin-top:8px">그만두기</button>');break;
+  case 'resetFree':try{localStorage.setItem('calljabara-free','1')}catch(e){}
+  case 'reset':stop();window.__cjReset=1;try{localStorage.removeItem(KEY)}catch(e){}/* 처음 시작 흐름(표지→쇼룸·리스 계약→동네…)을 그대로 다시 밟도록 새로 불러옴 */try{location.reload();break}catch(e){window.__cjReset=0}S=fresh();S.exile={};S.chunMemo={};S.liar={};S.clean={};S.ban={};S.seed=Math.floor(Math.random()*5);closeSheet();mapIdle();$('card').innerHTML='<div class="wait">리스 계약을 고르면 첫 출근이 시작됩니다.</div>';renderAll();contract();break;
  }
 });
 
@@ -6261,7 +6265,7 @@ try{window.CJT={season:season,realWx:realWx,applyReal:applyReal,wxFromCode:wxFro
   else{L=dexEvents().filter(function(x){return x.t===title});e=L[0]}
   if(!e)return false;c.ev=e;showEvent(c,function(){});return true}
 ,tireAt:tireAt,wearFix:wearFix,wearing:wearing,fallMin:fallMin,mkCode:mkCode,readCode:readCode,applyCode:applyCode,pedHit:pedHit,pedHitEv:pedHitEv,pedPolice:pedPolice,swCheck:swCheck,getPend:function(){return PEND},louPost:louPost,louS:louS,louSync:louSync,louFame:louFame,louDrafts:louDrafts,louMoney:louMoney,louAll:louAll,louBest:louBest,louScore:louScore,louSamples:louSamples,louHzZone:louZoneForTest,fixDef:fixDef,fixLoaded:fixLoaded,setS:function(x){S=x},d3init:d3init,getD3:function(){return D3},funAsk:funAsk,showEvent:showEvent,getCur:function(){return cur},setCur:function(c){cur=c},runOp:runOp,memSet:memSet,mgPick:mgPick,heatAdd:heatAdd,yachaCost:yachaCost,miniAsk:miniAsk,mgFinish:mgFinish,renderDex:renderDex,pickEv:pickEv,genCall:genCall,nextDay:nextDay,memCall:memCall,EV:EV,dexSlots:dexSlots,dexEvents:dexEvents,getMGQ:function(){return MGQ},setMGQ:function(q){MGQ=q},evRes:evRes,pickFork:pickFork,FORKS:FORKS,forkVar:forkVar,eventVar:eventVar,deepSub:deepSub,vehAct:vehAct,nextGoal:nextGoal,stageN:stageN,fixLoaded:fixLoaded,idle:idle,hud:hud,msGet:msGet,msResolve:msResolve,msLast:msLast,renderAll:renderAll}}catch(e){}
-var CONFIG={version:'0.69.3',feedback:'',build:'2026-12-16'};
+var CONFIG={version:'0.69.4',feedback:'',build:'2026-12-16'};
 function hotLabel(){try{setTgl('hotBtn','말투',HOT?'현장 말투 그대로':'순하게 다듬은 말투',HOT,'매운맛','순한맛')}catch(e){}}hotLabel();
 try{$('inVer').textContent='v'+CONFIG.version.replace(/\.0$/,'')+' · 체험판'}catch(e){}
 try{$('verTxt').textContent='v'+CONFIG.version+' · '+CONFIG.build;if(CONFIG.feedback)$('fbBtn').hidden=false}catch(e){}
