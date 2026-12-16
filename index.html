@@ -507,7 +507,10 @@ button.no{padding:10px 8px;font-size:14px;border-radius:14px}
    <div><span>출입 규칙이 다른 단지</span><span>오토바이 진입 금지, 정문에서 등록하고 입구부터 걸어가야 하는 단지</span></div>
   </div>
   </details>
-  <h2 style="margin-top:14px">테스트 버전</h2>
+</section>
+<section class="view" id="v-set">
+  <h2>설정</h2>
+  <h2 style="margin-top:14px">버전</h2>
   <div class="rows"><div><span>버전</span><span id="verTxt">-</span></div></div>
   <button class="big" id="fbBtn" style="width:100%;margin-top:10px" hidden>의견 보내기</button>
   <button class="tgl" id="ctlBtn" style="margin-top:10px" type="button" role="switch" aria-checked="false">조작 방식</button>
@@ -620,7 +623,7 @@ button.loupin{--c1:var(--panel);--c2:var(--panel);--cd:var(--line)}
 
 <style>
 /* 아래 탭: 게임 하단 탭. 고른 탭은 금색으로 솟아 빛난다 */
-.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:14px 8px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,var(--hud1),var(--hud2));border-top:3px solid var(--edge);position:relative;z-index:3}
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:14px 8px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,var(--hud1),var(--hud2));border-top:3px solid var(--edge);position:relative;z-index:3}
 .tabs button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 5px;border-radius:14px;--c1:#2c3b7e;--c2:#1d2961;--cd:#0b1240;color:#c9d3f7;font:400 13px/1.1 var(--disp);letter-spacing:.02em;box-shadow:inset 0 2px 0 rgba(255,255,255,.14),0 3px 0 var(--cd)}
 .tabs button .ic{width:26px;height:26px}
 .tabs button.on{--c1:#ffd86b;--c2:#f2900f;--cd:#7a3a00;color:#2b1400;text-shadow:none;transform:translateY(-8px);box-shadow:inset 0 3px 0 rgba(255,255,255,.5),0 5px 0 var(--cd),0 0 18px rgba(255,200,61,.7);animation:tabPop .2s ease-out}/* 임시값: 탭 튐 */
@@ -672,6 +675,7 @@ button.loupin{--c1:var(--panel);--c2:var(--panel);--cd:var(--line)}
   <button data-v="garage"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><circle cx="8" cy="22" r="4.5"/><circle cx="25" cy="22" r="4.5"/><path d="M8 22l5-9h7l5 9M13 13l-2-3H7M20 13l1-4h4"/></svg><span>차고</span><i class="dot" hidden></i></button>
   <button data-v="rank"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 5h12v7a6 6 0 0 1-12 0zM10 8H5c0 4 2 6 5 6M22 8h5c0 4-2 6-5 6M16 18v5M11 27h10M13 23h6"/></svg><span>랭킹</span><i class="dot" hidden></i></button>
   <button data-v="lounge"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H15l-6 5v-5H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><path d="M10 15h.01M16 15h.01M22 15h.01"/></svg><span>라운지</span><i class="dot" hidden></i></button>
+  <button data-v="set"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10.2" style="stroke-width:4.6;stroke-dasharray:4 4.01"/><circle cx="16" cy="16" r="7.4"/><circle cx="16" cy="16" r="2.6"/></svg><span>설정</span><i class="dot" hidden></i></button>
 </nav>
 <div class="show" id="showroom" hidden>
   <div class="sh-me" id="shMe"></div>
@@ -7502,7 +7506,7 @@ document.addEventListener('click',function(ev){
  var b=ev.target.closest('button');if(!b)return;
  if(b.id==='acc')stamp(b);
  if(b.dataset.v){var v=b.dataset.v;[].forEach.call($('tabs').children,function(x){x.classList.toggle('on',x===b)});if(v==='pay'){S.seenPay=(S.notes||[]).length+(S.reviews||[]).length+(S.proud||[]).length;if($('dotPay'))$('dotPay').hidden=true}
-  ['call','pay','garage','rank','lounge'].forEach(function(n){$('v-'+n).classList.toggle('on',n===v)});renderAll();return}
+  ['call','pay','garage','rank','lounge','set'].forEach(function(n){$('v-'+n).classList.toggle('on',n===v)});renderAll();return}
  if(b.dataset.xg!==undefined){if(!exitOpen()){toast('아직 잠겨 있습니다. 리스를 벗어나거나 자동차 갈래에 닿으면 열립니다');return}S.path=b.dataset.xg==='none'?'':b.dataset.xg;S.goalSeen=1;closeSheet();toast(S.path==='side'?'다음 목표 · 부업 전환':S.path==='study'?'다음 목표 · 시험 준비':'다음 목표를 정하지 않았습니다');if(S.phase==='ready')ready();else{renderAll();save()}return}
  if(b.dataset.inter!==undefined){interRes(+b.dataset.inter);return}
  if(b.dataset.exq!==undefined){examAns(+b.dataset.exq);return}
@@ -8005,7 +8009,7 @@ try{window.CJT={season:season,realWx:realWx,applyReal:applyReal,wxFromCode:wxFro
   else{L=dexEvents().filter(function(x){return x.t===title});e=L[0]}
   if(!e)return false;c.ev=e;showEvent(c,function(){});return true}
 ,tireAt:tireAt,wearFix:wearFix,wearing:wearing,fallMin:fallMin,mkCode:mkCode,readCode:readCode,applyCode:applyCode,pedHit:pedHit,pedHitEv:pedHitEv,pedPolice:pedPolice,swCheck:swCheck,getPend:function(){return PEND},louPost:louPost,louS:louS,louSync:louSync,louFame:louFame,louDrafts:louDrafts,louMoney:louMoney,louAll:louAll,louBest:louBest,louScore:louScore,louSamples:louSamples,louHzZone:louZoneForTest,fixDef:fixDef,fixLoaded:fixLoaded,setS:function(x){S=x},d3init:d3init,getD3:function(){return D3},funAsk:funAsk,showEvent:showEvent,getCur:function(){return cur},setCur:function(c){cur=c},runOp:runOp,memSet:memSet,mgPick:mgPick,heatAdd:heatAdd,yachaCost:yachaCost,miniAsk:miniAsk,mgFinish:mgFinish,renderDex:renderDex,pickEv:pickEv,genCall:genCall,nextDay:nextDay,memCall:memCall,EV:EV,dexSlots:dexSlots,dexEvents:dexEvents,getMGQ:function(){return MGQ},setMGQ:function(q){MGQ=q},evRes:evRes,pickFork:pickFork,FORKS:FORKS,forkVar:forkVar,eventVar:eventVar,deepSub:deepSub,vehAct:vehAct,nextGoal:nextGoal,stageN:stageN,fixLoaded:fixLoaded,idle:idle,hud:hud,msGet:msGet,msResolve:msResolve,msLast:msLast,renderAll:renderAll}}catch(e){}
-var CONFIG={version:'0.70.0',feedback:'',build:'2026-12-16'};
+var CONFIG={version:'0.70.1',feedback:'',build:'2026-12-16'};
 function hotLabel(){try{setTgl('hotBtn','말투',HOT?'현장 말투 그대로':'순하게 다듬은 말투',HOT,'매운맛','순한맛')}catch(e){}}hotLabel();
 try{$('inVer').textContent='v'+CONFIG.version.replace(/\.0$/,'')+' · 체험판'}catch(e){}
 try{$('verTxt').textContent='v'+CONFIG.version+' · '+CONFIG.build;if(CONFIG.feedback)$('fbBtn').hidden=false}catch(e){}
