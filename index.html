@@ -182,8 +182,10 @@ main{flex:1;min-height:0;overflow-y:auto}
 @keyframes barFlow{to{background-position:32px 0,0 0}}
 .goal .gb::after{content:"";position:absolute;right:5px;top:50%;width:11px;height:11px;margin-top:-5.5px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23ffd86b' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 4v24M8 6h16l-4 6 4 6H8'/%3E%3C/svg%3E")}
 .goal.back .gb i{background:repeating-linear-gradient(115deg,rgba(255,255,255,.25) 0 8px,transparent 8px 16px),linear-gradient(180deg,#ff8a82,#cf3028);background-size:32px 100%,100% 100%}.goal.back b{color:#ff8a82}
-.note{background:#fff3cf;color:#3a2d08;border:3px solid #8a6d1c;border-radius:4px 18px 18px 18px;padding:12px 14px;font-size:14px;line-height:1.55;transform:rotate(-.5deg);box-shadow:0 5px 0 rgba(0,0,0,.35)}
-.note small{display:block;font-size:11px;color:#6b520f;margin-bottom:4px;font-weight:700}
+.note{background:#fff3cf;color:#3a2d08;border:3px solid #8a6d1c;border-radius:4px 18px 18px 18px;padding:12px 14px;font-size:15.5px;line-height:1.6;transform:rotate(-.5deg);box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.note small{display:block;font-size:12.5px;color:#5a4208;margin-bottom:4px;font-weight:700}
+.stbody .note{font-size:18px;line-height:1.65;padding:15px 17px;font-weight:600;letter-spacing:-.01em}
+.stbody .note small{font-size:14px;line-height:1.45;margin-bottom:8px}/* 대표님 12/16: 속마음 카드 글자 작음 → 사건 장면에서 크게 */
 .notes{display:grid;gap:12px}
 .why{font-size:13px;color:var(--gold);text-align:center}
 input[type=text]{font:inherit;color:var(--ink);background:var(--field,rgba(0,0,0,.3));border:3px solid var(--line);border-radius:14px;padding:11px 14px;width:100%}
@@ -340,7 +342,7 @@ input[type=text]:focus{border-color:var(--amber);outline:0}
 .pf{font:400 13px/1 var(--disp);padding:5px 11px;border-radius:999px;color:#12151b;background:var(--c);border:2px solid rgba(0,0,0,.45);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 2px 0 rgba(0,0,0,.4)}
 .tag{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:2px solid var(--line);color:var(--mute);background:rgba(0,0,0,.25)}
 .tag.plus{color:#d9ffe9;border-color:#62eb9c;background:#14603b}.tag.bad{color:#ffe0dd;border-color:#ff8a82;background:#7a1d18}
-.tag.heart{color:#ffe0ec;border-color:#ff7aa8;background:#7a1f45}.tag.sur{color:#3a2400;border-color:#7a3a00;background:linear-gradient(180deg,#ffe07a,#f2a21a);font-weight:800}
+.tag.lm{color:#dff1ff;border-color:#6bb8ff;background:#173a66}.tag.sp{color:#efe3ff;border-color:#a98bff;background:#33225e}.tag.heart{color:#ffe0ec;border-color:#ff7aa8;background:#7a1f45}.tag.sur{color:#3a2400;border-color:#7a3a00;background:linear-gradient(180deg,#ffe07a,#f2a21a);font-weight:800}
 .fee{font:400 40px/1 var(--disp);color:var(--gold);text-shadow:0 3px 0 #7a3a00,0 0 18px rgba(255,200,61,.7);animation:feeGlow 1.4s ease-in-out infinite alternate}
 @keyframes feeGlow{from{text-shadow:0 3px 0 #7a3a00,0 0 8px rgba(255,200,61,.4)}to{text-shadow:0 3px 0 #7a3a00,0 0 24px rgba(255,220,100,.95)}}
 #app.light .fee{color:#8a4b00;text-shadow:none;animation:none}
@@ -501,7 +503,7 @@ button.no{padding:10px 8px;font-size:14px;border-radius:14px}
    <div><span>앞단 · 뒷단</span><span>앞단가(평소 2,600원)와 뒷단가(평소 3,600원)</span></div>
    <div><span>유배지</span><span>주변에 가게가 없어 빈차로 나와야 하는 곳</span></div>
    <div><span>배취</span><span>배차 취소</span></div>
-   <div><span>천룡인 아파트</span><span>오토바이 진입 금지, 입구부터 걸어가야 하는 아파트</span></div>
+   <div><span>출입 규칙이 다른 단지</span><span>오토바이 진입 금지, 정문에서 등록하고 입구부터 걸어가야 하는 단지</span></div>
   </div>
   </details>
   <h2 style="margin-top:14px">테스트 버전</h2>
@@ -2523,10 +2525,181 @@ return {ok:ok,info:info,run:run,games:GAMES};
     ud.half=5.2;ud.door={x:8.3,z:0};ud.bag={x:8.4,y:.62,z:-.45};ud.top=9}
    ud.mx=ud.door.x};
 
+  /* =====================================================================================
+     조각 L6: 명소 배달지(t:'out', lk 10가지) · 특별 배달지(sp 4가지) · 손님 단서 1명.
+     부품(Mesh) 24개 이하, 조명 없음, half≤12. 바닥 부품은 x>7.9 (도보 칸 x 5.8·7.7 을 막지 않음).
+     판 글자는 info.nm(명소 이름)과 문서가 허락한 낱말만: 배달존 N · ○번 입구 · 출구 N · 공사 중 · 임대 · 계단 주의 · 방문 차량·배달은 정문에서 등록해 주세요.
+     특별 배달지는 기본 dtype 모양을 대신 그립니다(부품 수를 지키려고 위에 덧붙이지 않음).
+     ===================================================================================== */
+  var OUTS={};
+  var CLUEH=[0x1f2430,0xd9534f,0x3b6fd8,0xe8b43a],CLUEC=[0xd9534f,0x3b6fd8,0x2f9e6b,0xe8b43a,0x8a5fd0,0x1f2430,0xe9e6df,0xe07a3c,0x4fb6c9,0xb85c8a],
+   CLUEID={blueHat:{h:2},redHat:{h:1},yellowHat:{h:3},blackHat:{h:0},whiteTop:{c:6},greenTop:{c:2},purpleTop:{c:4}};
+  function numIn(s,re){var m=re.exec(String(s||''));return m?parseInt(m[1],10):0}
+  function clueOf(i){var c=i&&i.clue;if(typeof c==='string')c=CLUEID[c];if(!c||typeof c!=='object'||(c.h==null&&c.c==null))return null;return c}
+  /* 손님 1명: K.person 이 있으면 그것을, 없으면 블록 사람(다리·몸·머리·모자 4부품). 피부·머리 단서 없이 옷·모자 색만 */
+  function customer(k,i,x,z){var c=clueOf(i),K=k.K,q;if(!c)return null;
+   if(typeof K.person==='function'){try{q=K.person({hat:c.h,top:c.c,div:.1})}catch(e){if(window.__cjDev)throw e;q=null}
+    if(q&&q.isObject3D){q.position.set(x,0,z);q.rotation.y=-Math.PI/2;k.g.add(q);return q}}
+   q=k.grp(x,0,z);k.pb(q,0x2c3140,.26,.7,.36,0,.35,0);k.pb(q,c.c!=null?CLUEC[c.c%CLUEC.length]:0x7d8a96,.3,.62,.48,0,1.0,0);k.pb(q,0xf0c8a0,.34,.34,.34,0,1.48,0);
+   if(c.h!=null)k.pb(q,CLUEH[c.h%CLUEH.length],.46,.12,.4,-.04,1.72,0);
+   return q}
+  function sgn(k,o,rx,ry,x,y,z){return k.face('hm-o-'+(o.l?o.l.join('/'):o.t)+o.bg+(o.w||384),o.w||384,o.h||96,plateDraw({txt:o.t,lines:o.l,bg:o.bg,fg:o.fg,rim:o.rim||o.fg,ff:k.ff,fmax:o.fm||50,fmin:o.fn||18,px:o.px||24}),rx,ry,x,y,z)}
+  function pole(k,h,x,z,col){return k.box(col||0x4a4f56,.1,h,.1,x,h/2,z)}
+  function nmOf(i){return i.nm||baseName(i.dest)||''}
+  function ends(k,i,h,half,dx,top){var ud=k.g.userData;ud.half=half;ud.door={x:dx,z:0};ud.bag={x:dx+.1,y:.3,z:-.45};ud.top=top||h;ud.mx=dx+.2;ud.out=1}
+  function emi(k,col){return k.day?0:col}
+
+  /* 한강 배달존: 노란 판, 벤치, 난간, 잔디 */
+  OUTS.river=function(k,i){var n=numIn(i.dest,/배달존\s*(\d+)/)||1+k.seed%4,nm=nmOf(i);
+   k.box(0x6fa05a,8,.06,16,12.5,.03,0);k.box(0xf2c52e,1.3,.07,6.2,8.7,.04,0);
+   pole(k,2.6,8.2,-3.4);sgn(k,{l:nm?[nm,'배달존 '+n]:['배달존 '+n],bg:'#f2c52e',fg:'#2a2a2a',w:256,h:128,fm:44},1.9,.95,8.12,2.3,-3.4);
+   k.box(0x8a6a4a,.5,.08,1.8,9.9,.5,2.9);k.box(0x8a6a4a,.08,.5,1.8,10.2,.82,2.9);k.box(0x3a3f46,.4,.5,1.6,9.9,.25,2.9);
+   k.box(0xcfd2d6,.1,.1,14,13.8,1.1,0);k.box(0xcfd2d6,.08,.08,14,13.8,.6,0);k.box(0xcfd2d6,.14,1.1,.14,13.8,.55,-6.6);k.box(0xcfd2d6,.14,1.1,.14,13.8,.55,6.6);
+   k.tree(11.8,-4.8,1.1);customer(k,i,9.0,-1.9);ends(k,i,3,8,8.5,3)};
+  /* 해변 입구: 계단, 모래, 파라솔 */
+  OUTS.beach=function(k,i){var n=numIn(i.dest,/(\d+)\s*번\s*입구/)||1+k.seed%5,nm=nmOf(i),j;
+   k.box(0xe4cf9a,7,.06,16,11.5,.03,0);
+   for(j=0;j<3;j++)k.box(0xd2c8b0,.8,.3*(j+1),3.6,8.5+j*.8,.15*(j+1),-3.4);
+   pole(k,2.8,8.2,-5.9);sgn(k,{l:nm?[nm,n+'번 입구']:[n+'번 입구'],bg:'#1f6f8f',fg:'#ffffff',w:256,h:128,fm:44},2.0,1.0,8.12,2.5,-5.9);
+   [[12,3.4,0xd9534f],[12.8,-2.2,0x3b8fd8]].forEach(function(p){k.cyl(k.g,0xe8e0d0,.05,2.3,p[0],1.15,p[1]);k.cyl(k.g,p[2],1.3,.16,p[0],2.35,p[1])});
+   k.box(0xe8645a,1.2,.04,.8,10.6,.08,3.4);customer(k,i,9.4,1.9);ends(k,i,3,8,8.3,3)};
+  /* 지하철 출입구: 유리 지붕, 계단, 출구 N */
+  OUTS.stn=function(k,i){var n=numIn(i.dest,/(\d+)\s*번\s*출구/)||numIn(i.dest,/출구\s*(\d+)/)||1+k.seed%9,nm=nmOf(i),gl=k.day?0x9fc4d6:0x2a3040,j;
+   k.box(gl,4.2,.18,5,10.6,3.3,0,emi(k,0x4a5870));
+   k.box(0x6a7078,.15,3.3,.15,8.6,1.65,-2.4);k.box(0x6a7078,.15,3.3,.15,8.6,1.65,2.4);
+   k.box(gl,3.8,2.4,.06,10.6,1.5,-2.45,emi(k,0x4a5870));k.box(gl,3.8,2.4,.06,10.6,1.5,2.45,emi(k,0x4a5870));
+   k.box(0x555c66,.3,3.3,5,12.7,1.65,0);k.box(0x1c1f26,3.6,.08,3.6,10.6,.04,0);
+   for(j=0;j<3;j++)k.box(j%2?0x6c717a:0x8a9099,.5,.1,3.4,9.5+j*.9,.1,0);
+   k.box(0x8d949c,3.6,.08,.06,10.6,1.0,-1.9);k.box(0x8d949c,3.6,.08,.06,10.6,1.0,1.9);
+   sgn(k,{t:'출구 '+n,bg:'#1d3a6e',fg:'#ffffff',w:256,h:80,fm:50},1.8,.56,8.42,2.95,0);
+   if(nm)sgn(k,{t:nm,bg:'#f4f0e0',fg:'#1d3a6e',w:384,h:96},2.8,.7,12.52,2.3,0);
+   customer(k,i,8.6,3.6);ends(k,i,3.4,6,8.1,3.4)};
+  /* 호수 데크와 오리배 */
+  OUTS.lake=function(k,i){var nm=nmOf(i);
+   k.box(0x9a7a52,5,.3,12,11,.15,0);k.box(0x7a5a3a,.1,.1,12,13.3,1.0,0);k.box(0x7a5a3a,.12,1.0,.12,13.3,.5,-5.8);k.box(0x7a5a3a,.12,1.0,.12,13.3,.5,5.8);
+   k.box(0x4a90b8,6.4,.04,16,16.5,.02,0);
+   [[15.4,3.2,0xf4d54a],[15.0,-2.8,0xf2f2ee]].forEach(function(p){k.box(p[2],1.6,.5,2.4,p[0],.3,p[1]);k.box(p[2],.3,.8,.3,p[0]-.6,.8,p[1])});
+   pole(k,2.6,9.0,4.4,0x3a3f46);k.box(0xfff0b0,.4,.26,.4,9.0,2.7,4.4,emi(k,0xfff0b0));
+   pole(k,2.4,8.2,-4.9);if(nm)sgn(k,{t:nm,bg:'#2f6f5a',fg:'#ffffff'},2.2,.55,8.12,2.2,-4.9);
+   k.tree(10.5,-5.2,1.1);customer(k,i,9.2,2.2);ends(k,i,3,7,8.6,3)};
+  /* 공원 잔디와 돗자리 */
+  OUTS.park=function(k,i){var nm=nmOf(i);
+   k.box(0x74ad5c,8,.06,16,12,.03,0);
+   k.box(0xe05a4a,1.6,.05,1.8,9.4,.08,-3);k.box(0x4a8fe0,1.6,.05,1.8,10.8,.08,2.6);k.box(0xf0c640,1.6,.05,1.8,12,.08,-.6);k.box(0xb88a4a,.4,.3,.5,10.8,.2,2.6);
+   k.tree(13.5,-5,1.2);k.tree(14.5,4.5,1.1);
+   k.box(0x8a6a4a,.5,.08,1.6,8.8,.5,-5.5);k.box(0x8a6a4a,.08,.5,1.6,9.1,.82,-5.5);k.box(0x3a3f46,.4,.5,1.4,8.8,.25,-5.5);
+   pole(k,2.2,8.2,5.4);if(nm)sgn(k,{t:nm,bg:'#2f6f5a',fg:'#ffffff'},2.2,.55,8.12,1.95,5.4);
+   customer(k,i,9.0,-1.9);ends(k,i,3,8,8.4,3)};
+  /* 시장 입구 문과 천막 */
+  OUTS.market=function(k,i){var nm=nmOf(i)||'시장',tc=[0xd9534f,0x3b8f5a,0xe8b43a];
+   k.box(0xb8453a,.5,3.8,.5,8.3,1.9,-3.2);k.box(0xb8453a,.5,3.8,.5,8.3,1.9,3.2);k.box(0x7a2a24,.7,.7,7.4,8.3,3.95,0);
+   sgn(k,{t:nm,bg:'#7a2a24',fg:'#ffe9b0',w:512,h:80,fm:46},6.6,.58,7.93,3.95,0);
+   [[-5,0],[0,1],[5,2]].forEach(function(p){k.box(tc[(p[1]+k.seed)%3],2.4,.12,3.6,11.5,2.7,p[0]).rotation.z=.25;k.box(0xc9a46a,1.4,.9,3.0,11.1,.45,p[0]);k.box(0xe8dcc0,.08,2.6,3.6,12.6,1.3,p[0])});
+   k.box(0xc9a46a,.7,.6,.7,9.2,.3,-4.7);customer(k,i,9.0,4.4);ends(k,i,4,8,8.5,4.4)};
+  /* 거리 행사 부스와 테라스 */
+  OUTS.street=function(k,i){var nm=nmOf(i),bc=[0x2a5a9a,0xe8873a];
+   k.box(0xb8b2a4,7,.06,16,11.5,.03,0);
+   [-4.6,4.6].forEach(function(z,j){k.box(bc[j],2.4,.14,3.0,9.8,2.6,z);k.box(0xf2f0e8,.1,2.6,3.0,10.9,1.3,z);k.box(bc[j],.9,.9,3.0,9.2,.45,z)});
+   pole(k,2.4,8.2,1.9);if(nm)sgn(k,{t:nm,bg:'#2a5a9a',fg:'#ffffff'},2.2,.55,8.12,2.1,1.9);
+   [[12.2,-1.4],[12.2,2.6]].forEach(function(p){k.cyl(k.g,0x3a3f46,.05,.8,p[0],.4,p[1]);k.cyl(k.g,0xe8d9b0,.5,.06,p[0],.83,p[1])});
+   k.box(0x8a6a4a,.4,.5,.4,11.4,.25,-1.4);k.box(0x8a6a4a,.4,.5,.4,11.4,.25,2.6);
+   customer(k,i,9.0,-1.8);ends(k,i,3,7,8.6,3)};
+  /* 학원가: 층층 학원 간판(글자 없이 색 띠), 1층 문 앞 */
+  function acadDraw(o){return function(c,w,h){var rng=mkRng(o.seed),rows=4,rh=h/rows,r,j,bands=['#2a5a9a','#2f7a5a','#b8862a','#8a4a8a','#c0392b'];
+   c.fillStyle=tn(o.day,'#dcd3c0');c.fillRect(0,0,w,h);
+   for(r=0;r<rows;r++){c.fillStyle=tn(o.day,bands[(o.seed+r)%5]);c.fillRect(w*.06,r*rh+rh*.08,w*.88,rh*.22);c.fillStyle='rgba(255,255,255,.35)';c.fillRect(w*.06,r*rh+rh*.08,w*.88,rh*.05);
+    for(j=0;j<3;j++)winRect(c,w*(.1+j*.3),r*rh+rh*.42,w*.22,rh*.42,o.day,rng,.6)}}}
+  OUTS.acad=function(k,i){var nm=nmOf(i);
+   k.box(0xdcd3c0,4.6,15,6.4,12.3,7.5,0);k.box(0x6a6f76,4.9,.4,6.7,12.3,15.2,0);
+   k.face('hm-o-ac'+(k.seed%5),256,512,acadDraw({seed:k.seed%5,day:k.day}),6.4,11.1,9.98,9.45,0);
+   k.box(0x30343c,.1,2.4,1.5,9.95,1.2,0,emi(k,0xffe2a0));k.box(0x2a5a9a,1.2,.12,3.2,9.5,2.6,0);
+   if(nm)sgn(k,{t:nm,bg:'#fff6d8',fg:'#2a5a9a',w:384,h:96},3.6,.8,9.96,3.4,0);
+   k.box(0x8a6a4a,.5,.08,1.6,8.8,.5,3.6);k.box(0x8a6a4a,.08,.5,1.6,9.1,.82,3.6);
+   k.tree(9.2,-4.6,1.0);customer(k,i,8.8,1.8);ends(k,i,15,5,9.2,15)};
+  /* 공사 가림막 옆 사무실 */
+  OUTS.work=function(k,i){var nm=nmOf(i);
+   k.box(0x4f7fb8,.25,2.6,8,8.6,1.3,-7.6);k.box(0xf2c52e,.27,.4,8,8.6,.4,-7.6);
+   sgn(k,{t:'공사 중',bg:'#f2c52e',fg:'#2a2a2a',w:256,h:80,fm:50},2.4,.75,8.45,1.7,-7.6);
+   k.box(0x9a9fa6,3,9,6,12.5,4.5,-8);k.box(0x6a707a,.3,13,.3,15,6.5,-8);k.box(0x6a707a,7,.3,.3,12,13,-8);
+   k.box(0xe0d9c8,3.4,6,6,11.4,3,0);k.box(0x6a6f76,3.7,.4,6.3,11.4,6.2,0);
+   k.face('hm-o-wk',256,128,function(c,w,h){var rng=mkRng(k.seed),r,j;c.fillStyle=tn(k.day,'#e0d9c8');c.fillRect(0,0,w,h);for(r=0;r<2;r++)for(j=0;j<3;j++)winRect(c,w*(.08+j*.3),h*(.1+r*.48),w*.24,h*.38,k.day,rng,.6)},6,3,9.68,4.5,0);
+   k.box(0x30343c,.1,2.3,1.3,9.67,1.15,0,emi(k,0xffe2a0));k.box(0x2a5a9a,1.0,.12,3.0,9.2,2.55,0);
+   if(nm)sgn(k,{t:nm,bg:'#fff6d8',fg:'#2a3a52',w:384,h:96},3.0,.7,9.66,3.3,0);
+   k.box(0xff7a1a,.3,.6,.3,8.3,.3,-3.4);k.box(0xff7a1a,.3,.6,.3,8.3,.3,-2.6);
+   customer(k,i,8.6,3.9);ends(k,i,6.3,9,9.0,6.3)};
+  /* 수로 테라스 */
+  OUTS.canal=function(k,i){var nm=nmOf(i);
+   k.box(0xa8825a,4,.3,12,10.5,.15,0);k.box(0x4a88a8,3,.04,16,14.5,.02,0);
+   k.box(0xcfd2d6,.1,.1,12,12.6,1.0,0);k.box(0xcfd2d6,.12,1.0,.12,12.6,.5,-5.8);k.box(0xcfd2d6,.12,1.0,.12,12.6,.5,5.8);
+   k.cyl(k.g,0x3a3f46,.05,.8,10.6,.7,-2.8);k.cyl(k.g,0xe8d9b0,.5,.06,10.6,1.13,-2.8);
+   k.cyl(k.g,0xe8e0d0,.05,2.3,10.6,1.45,3.0);k.cyl(k.g,0xe8d9b0,.5,.06,10.6,.9,3.0);k.cyl(k.g,0xd9534f,1.3,.14,10.6,2.55,3.0);
+   k.box(0x8a6a4a,.4,.5,.4,9.8,.55,-2.8);k.box(0x8a6a4a,.4,.5,.4,9.8,.55,3.0);
+   k.box(0xb8b0a4,3.6,.25,1.6,14.5,.35,-6);k.box(0xcfd2d6,3.6,.08,.08,14.5,.9,-6.7);
+   pole(k,2.4,8.2,-4.9);if(nm)sgn(k,{t:nm,bg:'#2f6f5a',fg:'#ffffff'},2.2,.55,8.12,2.2,-4.9);
+   customer(k,i,9.2,1.7);ends(k,i,3,7,8.7,3)};
+
+  /* ---------------- 특별 배달지 (sp): 차분하고 정감 있게 ---------------- */
+  function spShape(i){var v=i.spv;if(typeof v==='string'){var n=parseInt(v,10);v=isNaN(n)?v:n}if(typeof v==='number')return ((v%3)+3)%3;return i.t==='inst'?1:i.t==='shop'?2:0}
+  function gable(k,col,x,y,z,w,d){var a=k.box(col,w,.18,d,x-w*.22,y,z),b=k.box(col,w,.18,d,x+w*.22,y,z);a.rotation.z=.5;b.rotation.z=-.5}
+  SPECIAL.dark=function(k,i){var v=spShape(i),night=!k.day,ud=k.g.userData;
+   if(v===0){/* 낡은 단층집 + 불 켜진 창 하나 */
+    k.box(0xa89f90,3.6,2.8,5.2,11.8,1.4,0);gable(k,0x5a4a44,11.8,3.2,0,2.4,5.6);
+    k.box(night?0xffd070:0xe8d8a0,.06,.8,1.0,9.98,1.7,-1.7,night?0xffd070:0);k.box(0x2a3038,.06,.8,1.0,9.98,1.7,1.7);k.box(0x4a3a30,.1,1.9,.9,9.97,.95,0);
+    k.box(0x8a8478,.25,.9,3.6,8.4,.45,-2.7);k.box(0x8a8478,.25,.9,3.6,8.4,.45,2.7);
+    pole(k,3.2,8.3,-5.4,0x3a3f46);k.box(0x2a2c30,.4,.25,.4,8.3,3.3,-5.4);
+    k.tree(10.5,4.8,1.0);k.cyl(k.g,0x8a5a3a,.28,.35,9.7,.18,1.0);k.sph(k.g,0x2f7a3a,.3,.35,.3,9.7,.5,1.0);
+    ud.half=5;ud.door={x:9.2,z:0};ud.bag={x:9.3,y:.45,z:-.5};ud.top=4}
+   else if(v===1){/* 공사 중단 건물: 골조, 가림막, 경비실 불빛 */
+    [[10.5,-3],[10.5,3],[13.5,-3],[13.5,3]].forEach(function(p){k.box(0x8f9399,.5,6.4,.5,p[0],3.2,p[1])});
+    k.box(0x9a9ea4,3.8,.35,6.6,12,3.2,0);k.box(0x9a9ea4,3.8,.35,6.6,12,6.4,0);
+    k.box(0x5c7a8f,.2,1.9,5,8.4,.95,-4.4);k.box(0x5c7a8f,.2,1.9,1.6,8.4,.95,2.2);
+    sgn(k,{t:'공사 중',bg:'#f2c52e',fg:'#2a2a2a',w:256,h:80,fm:50},2.2,.7,8.28,1.3,-4.4);
+    k.box(0xcfc7b0,1.6,2.3,2.0,9.0,1.15,4.4);k.box(0x55606a,2.0,.15,2.4,9.0,2.4,4.4);k.box(night?0xffd070:0xe8d8a0,.06,.8,1.1,8.19,1.5,4.4,night?0xffd070:0);
+    k.box(0xff7a1a,.3,.6,.3,8.3,.3,-.9);k.box(0xff7a1a,.3,.6,.3,8.3,.3,.9);
+    ud.half=8;ud.door={x:8.5,z:0};ud.bag={x:8.6,y:.45,z:-.5};ud.top=6.6}
+   else{/* 셔터 내린 상가 2층 불빛 작업실 */
+    var wl='#b8b0a0',lit=k.seed%3;
+    k.box(0xb8b0a0,4.6,7,7,12.3,3.5,0);k.box(0x6a6f76,4.9,.4,7.3,12.3,7.2,0);
+    k.face('hm-o-sh',256,128,function(c,w,h){var j;c.fillStyle=tn(k.day,'#8c9096');c.fillRect(0,0,w,h);c.fillStyle='rgba(0,0,0,.22)';for(j=0;j<h;j+=8)c.fillRect(0,j,w,3)},6.4,3,9.98,1.5,0);
+    sgn(k,{t:'임대',bg:'#fff6d8',fg:'#b3262a',w:160,h:80,fm:46},.9,.45,9.96,1.9,-1.8);
+    k.face('hm-o-up'+lit,256,128,function(c,w,h){var j,x;c.fillStyle=tn(k.day,wl);c.fillRect(0,0,w,h);for(j=0;j<3;j++){x=w*(.08+j*.31);if(k.day){c.fillStyle='#9bc0d4';c.fillRect(x,h*.2,w*.24,h*.55)}else{c.fillStyle=j===lit?'#ffd070':'#1f2733';c.fillRect(x,h*.2,w*.24,h*.55)}c.strokeStyle='rgba(30,30,40,.5)';c.lineWidth=2;c.strokeRect(x,h*.2,w*.24,h*.55)}},6.4,3.2,9.98,5.2,0);
+    k.box(0x4a5a6a,.9,.2,6.6,9.5,3.2,0);k.box(0x3a3038,.1,2.0,.9,9.97,1.0,2.5);k.box(0xfff0b0,.2,.2,.3,9.85,2.3,2.5,emi(k,0xfff0b0));
+    k.cyl(k.g,0x8a5a3a,.28,.35,9.5,.18,-2.6);k.sph(k.g,0x2f7a3a,.3,.35,.3,9.5,.5,-2.6);
+    ud.half=4.6;ud.door={x:9.3,z:2.5};ud.bag={x:9.4,y:.45,z:2.0};ud.top=7.4}
+   if(customer(k,i,8.6,v===1?-1.6:v===2?-1.6:1.9)){}
+   ud.mx=ud.door.x+.2};
+  SPECIAL.mount=function(k,i){var ud=k.g.userData,night=!k.day;
+   k.box(0x8a6a48,8,.05,16,12,.025,0);k.box(0xb8a98c,3.6,2.6,4.6,11.8,1.3,0);gable(k,0x6a4a3a,11.8,3.0,0,2.4,5.0);
+   k.box(night?0xffd88a:0x7a98a8,.06,.7,.9,9.98,1.5,-1.4,night?0x8a6a30:0);k.box(0x6a4a30,.1,1.8,.9,9.97,.9,0);
+   k.tree(13.8,-4.8,1.3);k.tree(14.2,4.6,1.2);
+   k.box(0x6a4a30,.12,1.1,.12,8.4,.55,-2.6);k.box(0x9a5a4a,.3,.3,.5,8.4,1.25,-2.6);
+   k.box(0x8a6238,.8,.7,1.6,10.4,.35,3.4);k.sph(k.g,0x8c8f90,.5,.35,.6,9.4,.2,-4.2);k.sph(k.g,0x8c8f90,.35,.25,.4,9.0,.15,4.6);
+   customer(k,i,8.7,1.8);ud.half=8;ud.door={x:9.4,z:0};ud.bag={x:9.5,y:.45,z:-.5};ud.top=4;ud.mx=9.6};
+  SPECIAL.hill=function(k,i){var ud=k.g.userData,night=!k.day,j;
+   k.box(0xb7aa90,7,1.4,14,13.8,.7,0);
+   for(j=0;j<3;j++)k.box(0xc9bda4,.55,.35*(j+1),1.8,8.65+j*.55,.175*(j+1),0);
+   var r=k.box(0x8d949c,1.9,.07,.07,9.2,1.4,.95);r.rotation.z=.56;k.box(0x8d949c,.07,.9,.07,8.4,.45,.95);
+   sgn(k,{t:'계단 주의',bg:'#f2c52e',fg:'#2a2a2a',w:256,h:80,fm:46},1.5,.5,10.28,.85,-3.4);
+   k.box(0xd8c7a8,3,2.4,3.4,12.5,2.6,-2.6);k.box(0x7a5a4a,3.4,.25,3.8,12.5,3.9,-2.6);k.box(0xcfd8d0,3,2.2,3.0,12.5,2.5,3.1);k.box(0x7a5a4a,3.4,.25,3.4,12.5,3.7,3.1);
+   k.box(0x6a4a30,.1,1.6,.8,10.98,2.2,-2.6);
+   k.box(0xb8764a,.4,.35,.4,10.6,1.58,-.9);k.sph(k.g,0x2f7a3a,.32,.35,.32,10.6,2.0,-.9);
+   pole(k,3.2,8.4,-4.6,0x3a3f46);k.box(0xfff0b0,.4,.25,.4,8.4,3.3,-4.6,emi(k,0xfff0b0));
+   pole(k,2.4,8.2,4.8);k.face('hm-o-bus',128,96,function(c,w,h){c.clearRect(0,0,w,h);rrect(c,3,3,w-6,h-6,10);c.fillStyle='#2a5a9a';c.fill();c.fillStyle='#ffffff';rrect(c,w*.22,h*.2,w*.56,h*.5,8);c.fill();c.fillStyle='#2a5a9a';c.fillRect(w*.28,h*.28,w*.44,h*.18);c.fillStyle='#ffffff';c.beginPath();c.arc(w*.34,h*.78,h*.08,0,7);c.arc(w*.66,h*.78,h*.08,0,7);c.fill()},.9,.7,8.12,2.2,4.8);
+   customer(k,i,8.9,-2.0);ud.half=8;ud.door={x:8.1,z:0};ud.bag={x:8.2,y:.45,z:-.5};ud.top=4.2;ud.mx=8.3};
+  SPECIAL.lux=function(k,i){var ud=k.g.userData,j;
+   [-1,1].forEach(function(s){k.box(0xb8aa94,.5,1.1,9,8.2,.55,s*6.9);k.box(0x3f7a45,.8,1.1,9,8.9,.55,s*6.9);k.box(0xcfc9ba,.6,2.3,.6,8.2,1.15,s*2.7);k.cyl(k.g,0x55606a,.13,.8,8.2,.4,s*1.5)});
+   k.box(0xe0dccf,1.6,2.3,1.8,9.6,1.15,4.0);k.box(0x55606a,2.0,.15,2.2,9.6,2.4,4.0);k.box(k.glass(),.06,.9,1.2,8.79,1.6,4.0);
+   k.box(0xdddddd,.3,1.0,.3,8.6,.5,2.5);var q=k.grp(8.6,1.0,2.5);q.rotation.x=1.3;k.pb(q,0xf2f2f2,.1,.12,3.2,0,0,-1.6);
+   pole(k,1.5,8.25,-4.3);sgn(k,{l:['방문 차량·배달은','정문에서 등록해 주세요'],bg:'#27407a',fg:'#ffffff',w:384,h:128,fm:40,fn:18},2.6,.9,8.12,1.9,-4.3);
+   k.box(0xd6d2c6,5,20,10,17,10,0);k.face('hm-o-lx',160,320,gridDraw({wall:'#d6d2c6',cols:4,rows:8,seed:k.seed,day:k.day,ww:.5,wh:.4}),10,20,14.48,10,0);
+   k.tree(10.5,-6,1.1);customer(k,i,9.4,-1.5);
+   ud.half=11;ud.door={x:8.8,z:0};ud.bag={x:8.9,y:.45,z:-.45};ud.top=20;ud.mx=9.0};
+
   function home(K,i){var t=i.t||'villa',k=kit(K,i),f=HOMES[t]||HOMES.villa,sp=i.sp&&SPECIAL[i.sp],n=0;
-   f(k,i);if(sp)sp(k,i);/* 특별 배달지(L6)는 SPECIAL[sp] 가 기본 모양 위에 덧붙입니다 */
+   /* 특별 배달지(sp)·명소(out)는 부품 수를 지키려고 기본 모양 대신 이 모양을 그립니다. 그 밖은 지금 그대로. */
+   if(sp)sp(k,i);else if(t==='out')(OUTS[i.lk]||OUTS.park)(k,i);else f(k,i);
    k.g.traverse(function(o){if(o.isMesh)n++});k.g.userData.parts=n;
-   if(window.__cjDev&&n>(t==='apt'?44:24))console.warn('[city3d] 배달지 부품 많음',t,n);
+   if(window.__cjDev&&n>((t==='apt'&&!sp)?44:24))console.warn('[city3d] 배달지 부품 많음',t,i.lk||i.sp||'',n);
    return k.g}
   window.CJCITY={v:3,
    ok:function(){return typeof THREE!=='undefined'},
@@ -2727,7 +2900,26 @@ var KB={
  HONEY_LIKE_CAP:8,      /* 임시값 — 공감 받은 수로 쌓는 기여도 최대(제보 없이 열 수 없게) */
  HONEY_WAIT:.85,        /* 임시값 — 열린 꿀통 구역에서 콜 대기 ×0.85(하루 한 구역) */
  REP_KINDS:[['jo','조대 심함'],['sign','간판 다름'],['gate','진입 막는 단지'],['kind','친절']], /* 제보 종류 → 가게 평판 태그 */
- EXAM_JOBS:['우편 배송원','물류 관리 사무직','기능사 자격 기술직'] /* 가상·일반 명사. 실제 기업·기관·시험 이름 금지 */
+ EXAM_JOBS:['우편 배송원','물류 관리 사무직','기능사 자격 기술직'], /* 가상·일반 명사. 실제 기업·기관·시험 이름 금지 */
+ /* ---- (8) 명소 콜 (v0.69.8, docs/LANDMARKS.md) ---- */
+ LM:{P:.22,DAY_MAX:3,NBX_P:.08,PICK_P:.35,PASS_P:.35,WKND:1.5,EN_P:.3,
+  WIN:{river:[1080,1350],lake:[1080,1320],park:[1080,1320],beach:[1080,1380],street:[1140,1440],market:[1080,1230],stn:[1140,1440],acad:[1080,1170],work:[1200,1440],canal:[1080,1320]},
+  WIN_X:{'범어·만촌 학원가':[1320,1440],'대림중앙시장':[1080,1230],'유성온천 족욕장 입구':[1080,1320]}, /* [사실] 학원 자정, 시장 20:30, 족욕장 22시 */
+  SEA:{summer:{beach:2.5,river:1.8,park:1.4,lake:1.3},winter:{beach:.25,river:.3,park:.4,lake:.5}},
+  WALK:{river:2,lake:2,park:3,beach:4,street:2,market:3,stn:1,acad:1,work:1,canal:2},
+  WALK_K:{walk:0,cyc:.5,kick:.5,pas:.5},FIND:[1,4],RIDE_IN_P:.25,
+  CROWD_CAP:28,FAR_N:48,
+  EV_P:.5,IN_P:.6,PASS_DUR:12,SAME:.3}, /* EV_P(명소 콜에서 전용 사건이 붙을 확률)·IN_P(입구 앞 갈림길)·SAME(오늘 이미 간 명소 가중)는 임시값. P 는 하루 1~2번이 되게 맞춘 임시값(명소가 있는 동에서만 굴려지므로 겉보기 빈도는 더 낮음) */
+ KICK_BAN:{dong:['서교동','상수동'],at:[720,1380],FINE:30000,P:.3}, /* [사실] 레드로드 12~23시 킥보드 금지, 범칙금 3만 원(서울시). 걸릴 확률은 임시값 */
+ /* ---- (9) 특별한 배달지 ---- */
+ SP:{P:.08,DAY_MAX:1,DARK_AT:1260,DARK_MISS_P:.3,MOUNT_MIN:[3,5],MOUNT_SLOWK:1.5,MOUNT_FEE:[2000,3000],HILL_MIN:[2,4],NAV_LOST:.3,LUX_TIP_P:.25,LUX_TIP:[1000,3000],
+  EV_P:.85,LUX_NBX_P:.03}, /* P·EV_P·LUX_NBX_P 는 임시값(특별 배달지는 하루 0~1번이 되게) */
+ /* ---- (10) 출입 규칙이 다른 단지 · 축제 · 인파 단계 ---- */
+ GATE:{WALK:[4,6],FEE:[500,1000],ID:1}, /* [사실] 왕복 약 15분 ÷ WEEK_SCALE 2.5 ≈ 6게임분, 할증 건당 500~1,000원(SBS Biz) */
+ FEST:{P:.15,GAP:7,DETOUR:[3,5],MUL:3,SURGE_AT:[1170,1260],
+  CLOSE:{ydfire:[[900,1440]],gafire:[[930,1440],[1110,1440],[1020,1440]],ydspring:[[1080,1440]]}, /* [사실] 여의동로 15~24시, 다리 위층 15:30~·아래층 18:30~, 민락수변로 17시~. 봄꽃 시간은 임시값 */
+  STOP:2,PLEAD_P:.25,RENT_WALK:4}, /* STOP(통제선 앞에 세우고 걷기)·PLEAD_P(사정이 통할 확률)·RENT_WALK(킥보드 대여 중지로 걷는 분)는 임시값 */
+ CROWD_LV:{L1:.25,L2:.55,ALLEY_MAX:2,TRIP_MAX:2,WALK_LV:4,FEST_LV:5}
 };
 var K3={};/* 검사용 횟수(저장 안 함): 새 상황이 몇 번 나왔는지 */
 function k3(n){K3[n]=(K3[n]||0)+1;louFlag(n)}
@@ -2953,7 +3145,7 @@ var SAMPLE=[
 
 var REGIONS={
  gwanak:{n:'서울 관악구',d:['난곡동','신림동','서원동','대학동','봉천동','행운동','낙성대동','인헌동'],nb:['동작구 사당동','금천구 독산동','구로구 구로동','송파구 방이동']},
- gangnam:{n:'서울 강남구',tuned:true,d:['압구정동','신사동','논현동','청담동','역삼동','삼성동','대치동','도곡동','개포동'],nb:['서초구 서초동','송파구 잠실동','성동구 성수동'],
+ gangnam:{n:'서울 강남구',tuned:true,d:['압구정동','신사동','논현동','청담동','역삼동','삼성동','대치동','도곡동','개포동'],nb:['서초구 서초동','송파구 잠실동','성동구 성수동'],nbx:['송파구 잠실동','용산구 한남동'],/* 한남동은 최고급 단지(보안 데스크) 전용 */
   cat:{k:50,c:16,j:10,w:9,b:7,ch:5,z:5,p:4,e:2},
   prof:{'역삼동':{op:.27,gosi:.13,villa:.2,apt:.08,shop:.22,inst:.03,motel:.07},'논현동':{villa:.38,op:.18,gosi:.06,apt:.06,shop:.2,motel:.1,inst:.02},
    '대치동':{apt:.55,villa:.1,op:.05,shop:.26,inst:.04},'압구정동':{apt:.6,villa:.08,op:.05,shop:.27},'도곡동':{apt:.63,op:.14,villa:.08,shop:.12,inst:.03},
@@ -2962,9 +3154,10 @@ var REGIONS={
   shopsD:['성형외과 데스크','피부과 데스크','헤어숍','네일샵','필라테스 스튜디오','공유오피스 12층','IT 스타트업 사무실','광고대행사 사무실','편집숍','치과 접수처','법무법인 사무실','스터디카페 로비'],
   shopsN:['공유오피스 야근팀','IT 스타트업 사무실','24시 PC방 카운터','코인노래방 카운터','심야 헤어숍','편의점 야간 알바','대리운전 사무실','촬영 스튜디오'],
   dshop:{'대치동':['수학학원 교무실','영어학원 데스크','입시컨설팅 사무실','독서실 총무 데스크','재수학원 자습실','과학학원 조교실'],'삼성동':['전시장 운영사무실','무역회사 사무실','공유오피스 12층','호텔 직원 휴게실'],'청담동':['헤어숍','웨딩숍','갤러리 사무실','편집숍'],'신사동':['성형외과 데스크','헤어숍','편집숍','촬영 스튜디오']}},
- mapo:{n:'서울 마포구',d:['상암동','성산동','망원동','연남동','서교동','합정동','상수동','공덕동'],nb:['서대문구 연희동','은평구 수색동','용산구 한강로동']},
+ mapo:{n:'서울 마포구',d:['상암동','성산동','망원동','연남동','서교동','합정동','상수동','공덕동'],nb:['서대문구 연희동','은평구 수색동','용산구 한강로동'],nbx:['용산구 용산2가동','용산구 한강로동']},/* nbx: 명소 원정 전용(장거리 콜의 nb 는 그대로). 녹사평·베트남 거리 동은 확인 뒤에 더함 */
  gimpo:{n:'경기 김포시',d:['구래동','마산동','장기동','운양동','걸포동','사우동','풍무동','고촌읍'],nb:['인천 서구 검단동','서울 강서구 방화동']},
- busanjin:{n:'부산 부산진구',d:['개금동','가야동','당감동','부전동','전포동','범천동','양정동','초읍동'],nb:['연제구 연산동','동구 범일동','남구 문현동']},
+ busanjin:{n:'부산 부산진구',d:['개금동','가야동','당감동','부전동','전포동','범천동','양정동','초읍동'],nb:['연제구 연산동','동구 범일동','남구 문현동'],nbx:['수영구 광안동','해운대구 중동']},
+ busanbay:{n:'부산 해운대·수영',d:['망미동','수영동','남천동','광안동','민락동','우동','중동','좌동','송정동'],nb:['부산진구 부전동','남구 대연동','동래구 온천동','기장군 기장읍']},/* v0.69.8 새 지역: busanjin 바로 뒤. d 순서는 저장(S.home·S.at 번호)과 묶여 있어 바꾸지 않음 */
  yuseong:{n:'대전 유성구',d:['노은동','지족동','궁동','봉명동','신성동','전민동','관평동'],nb:['대덕구 신탄진동','서구 둔산동']},
  suseong:{n:'대구 수성구',d:['범어동','만촌동','황금동','두산동','지산동','범물동','시지동'],nb:['중구 동성로','남구 대명동','동구 신천동']},
  yeongdeungpo:{n:'서울 영등포구',d:['여의도동','영등포동','당산동','문래동','양평동','신길동','대림동'],nb:['마포구 공덕동','동작구 노량진동','구로구 신도림동']}};
@@ -2998,8 +3191,13 @@ ext('suseong',{stay:['비즈니스호텔','모텔','호텔'],
  prof:{'범어동':{apt:.5,op:.12,shop:.33,villa:.05},'만촌동':{apt:.62,villa:.12,shop:.24,inst:.02},'황금동':{apt:.75,villa:.08,shop:.14,inst:.03},'두산동':{op:.18,motel:.15,shop:.32,apt:.2,villa:.15},
   '지산동':{apt:.7,villa:.12,shop:.15,inst:.03},'범물동':{apt:.75,villa:.08,shop:.13,inst:.04},'시지동':{apt:.68,villa:.08,shop:.2,inst:.04}},
  dshop:{'범어동':['법무법인 사무실','법무사 사무실','입시학원 교무실','치과 접수처','증권사 지점'],'만촌동':HAK,'시지동':HAK,'두산동':['식당가 주차관리실','웨딩홀 사무실','코인노래방 카운터','카페 직원 휴게실']}});
+ext('busanbay',{stay:['바닷가 호텔','레지던스','게스트하우스'],
+ prof:{'남천동':{apt:.55,op:.1,villa:.15,shop:.2},'광안동':{villa:.3,op:.2,shop:.3,motel:.12,apt:.08},'민락동':{op:.2,apt:.25,shop:.35,motel:.1,villa:.1},'수영동':{villa:.45,apt:.25,shop:.25,inst:.05},
+  '망미동':{villa:.4,apt:.35,shop:.2,inst:.05},'우동':{apt:.45,op:.2,shop:.25,motel:.05,inst:.05},'중동':{motel:.15,op:.2,apt:.25,shop:.3,villa:.1},'좌동':{apt:.7,shop:.2,villa:.05,inst:.05},'송정동':{villa:.35,apt:.15,shop:.3,motel:.15,inst:.05}},
+ dshop:{'민락동':['횟집 직원 휴게실'],'송정동':['서핑숍','게스트하우스 프런트'],'우동':['전시장 운영사무실','공유오피스 10층']}});
 /* 실제 날씨용 지역 대표 좌표(구청·시청 근처 고정값). 사용자 위치(GPS)는 쓰지 않음 */
 var GEO={gwanak:[37.4781,126.9515],gangnam:[37.5172,127.0473],mapo:[37.5663,126.9019],yeongdeungpo:[37.5264,126.8962],gimpo:[37.6153,126.7156],busanjin:[35.1629,129.0532],yuseong:[36.3622,127.3566],suseong:[35.8583,128.6306]};
+GEO.busanbay=[35.158,129.140];
 for(var gk in GEO)if(REGIONS[gk])REGIONS[gk].geo=GEO[gk];
 /* v0.54: 동네 성격 loc — res 주택가 · off 오피스 · uni 대학가 · acad 학원가 · night 번화가·술집 · stn 역세권. 가게의 loc 와 겹치면 그 동네에서 더 자주 뜹니다 */
 var DLOC={gwanak:{'난곡동':['res'],'신림동':['uni','night'],'서원동':['night','res'],'대학동':['uni','acad'],'봉천동':['res','stn'],'행운동':['res'],'낙성대동':['uni','stn'],'인헌동':['res']},
@@ -3010,6 +3208,7 @@ var DLOC={gwanak:{'난곡동':['res'],'신림동':['uni','night'],'서원동':['
  yuseong:{'노은동':['res','acad'],'지족동':['res','acad'],'궁동':['uni','night'],'봉명동':['night','stn'],'신성동':['res','off'],'전민동':['res'],'관평동':['off','res']},
  suseong:{'범어동':['off','acad'],'만촌동':['res','acad'],'황금동':['res','stn'],'두산동':['night','stn'],'지산동':['res'],'범물동':['res'],'시지동':['res','acad']},
  yeongdeungpo:{'여의도동':['off'],'영등포동':['stn','night'],'당산동':['res','stn'],'문래동':['off','night'],'양평동':['res','off'],'신길동':['res'],'대림동':['res','stn']}};
+DLOC.busanbay={'우동':['off','stn'],'중동':['night','stn'],'좌동':['res','acad'],'송정동':['res','night'],'광안동':['night','res'],'민락동':['night'],'남천동':['res','acad'],'수영동':['res','stn'],'망미동':['res']};
 for(var lk in DLOC)if(REGIONS[lk])REGIONS[lk].loc=DLOC[lk];
 function REG(){return REGIONS[S.region]||REGIONS.gwanak}
 /* ---------- 동네 붐빔 지수: 동 종류 × 시간대 (0~1). 화면 연출(3D 행인·차량)과 시비 사건 확률에만 쓰고 콜 수·단가에는 쓰지 않습니다 ---------- */
@@ -3018,6 +3217,7 @@ var DONGT={'여의도동':'biz','역삼동':'biz','삼성동':'biz','상암동':
  '서교동':'night','합정동':'night','상수동':'night','연남동':'night','신림동':'night','신사동':'night','논현동':'night','청담동':'night','전포동':'night','봉명동':'night','궁동':'night','대학동':'night','당산동':'night'};
 /* 시간대 칸: 07-09, 09-11:30, 11:30-13:30, 13:30-18, 18-20, 20-22, 22-02, 02-07 */ /* 임시값 */
 var CROWDT={biz:[.8,.45,1,.5,.7,.2,.08,.03],bed:[.6,.2,.3,.25,.9,.75,.3,.05],night:[.15,.2,.45,.45,.7,.95,1,.4],mix:[.45,.4,.6,.45,.7,.55,.3,.08]};
+['중동','광안동','민락동'].forEach(function(d){DONGT[d]='night'});['좌동','남천동','망미동'].forEach(function(d){DONGT[d]='bed'});/* 해운대·수영 */
 function dongKind(d){return DONGT[d]||'mix'}
 function crowd(dong,clock,wx){
  if(dong===undefined)dong=(S.region&&!S.away)?REG().d[S.at]||REG().d[0]:'';
@@ -3025,6 +3225,168 @@ function crowd(dong,clock,wx){
  var m=((clock%1440)+1440)%1440,b=m>=420&&m<540?0:m>=540&&m<690?1:m>=690&&m<810?2:m>=810&&m<1080?3:m>=1080&&m<1200?4:m>=1200&&m<1320?5:(m>=1320||m<120)?6:7;
  var v=CROWDT[dongKind(dong)][b];if(wx==='비')v*=.6;else if(wx==='눈')v*=.45;return Math.max(0,Math.min(1,v))}
 function crowdWord(){var v=crowd();return v>=.7?' · 거리 붐빔':v<=.25?' · 거리 한산':''}
+/* ---------- v0.69.8 명소 콜 · 특별한 배달지 · 출입 규칙이 다른 단지 · 축제 · 인파 단계 (docs/LANDMARKS.md 조각 L1) ----------
+   이름 표·시간 창은 src/places.js(window.CJ_PLACES), 숫자는 KB (8)(9)(10). CJ_PLACES 가 없으면 이 장치는 모두 꺼진 채로 돈다(출입 규칙 단지 할증·걷기만 남음).
+   3D 연출(D3.lm · D3.sp · 군중 · 하늘선)은 L3~L5 몫이라 여기서는 규칙·값·알림 자리(k3 · R.ev · d3info)까지만 둔다. */
+var PL=(window.CJ_PLACES&&window.CJ_PLACES.LMK)?window.CJ_PLACES:null,LMI={},PKLV=null,DAY_OV=null,WK_OV=null;
+if(PL)PL.LMK.forEach(function(x){LMI[x.id]=x});
+try{if(typeof process!=='undefined'&&process.env){if(process.env.CJ_DAY)DAY_OV=+process.env.CJ_DAY;if(process.env.CJ_WK!==undefined&&process.env.CJ_WK!=='')WK_OV=process.env.CJ_WK==='1'}}catch(e){}/* 시험용: CJ_DAY=날짜, CJ_WK=1(주말)·0(평일) — CJ_MONTH 와 같은 방식 */
+function curMo(){return MONTH_OV||(new Date().getMonth()+1)}
+function nowMD(){return curMo()*100+(DAY_OV||(MONTH_OV?15:new Date().getDate()))}
+function wkEnd(){if(window.__cjWk!==undefined&&window.__cjWk!==null)return !!window.__cjWk;if(WK_OV!==null)return WK_OV;var g=new Date().getDay();return g===0||g===6}/* 실제 요일(토·일). 시험용 window.__cjWk */
+function dmHas(v,d){return !!v&&(v.pop?v.indexOf(d)>=0:v===d)}
+function lmDongHas(it,d){return dmHas(it.dong,d)}
+/* ---- 축제 FEST ---- */
+function festToday(){var F=S.fest;if(!PL||!PL.FEST||!F||F.day!==S.day||!F.id)return null;return PL.FEST.filter(function(x){return x.id===F.id})[0]||null}
+function festTouch(dn){var r=festToday();if(!r||!dn)return null;return dmHas(r.dong,String(dn).split(' ').pop())?r:null}/* dn: 동 이름이나 '구 동' 원정 이름 */
+function festHit(r,it){var ds=it.nbx?[String(it.nbx).split(' ').pop()]:(it.dong&&it.dong.pop?it.dong:[it.dong]),i;if(S.region!==r.rg&&S.region!==r.nbxOf)return false;for(i=0;i<ds.length;i++)if(dmHas(r.dong,ds[i]))return true;return false}
+function festClosed(r,clock){var W=KB.FEST.CLOSE[r.id],i;if(!W)return false;for(i=0;i<W.length;i++)if(clock>=W[i][0]&&clock<W[i][1])return true;return false}
+/* 게임 하루마다 한 번만 굴린다(같은 날 몇 번을 불러도 그대로). 축제 달에 FEST.P 확률, 같은 축제는 GAP 게임일에 한 번 이하 */
+function festRoll(){
+ if(!PL||!PL.FEST)return null;var F=S.fest;if(!F||typeof F!=='object')F=S.fest={day:0,id:'',last:{}};F.last=F.last||{};
+ if(F.day===S.day)return festToday();
+ F.day=S.day;F.id='';if(hmDay())return null;
+ var mo=curMo(),L=PL.FEST.filter(function(x){return !x.season&&x.mo.indexOf(mo)>=0&&(x.rg===S.region||x.nbxOf===S.region)&&(S.day-(F.last[x.id]||-99))>=KB.FEST.GAP});
+ if(L.length&&Math.random()<KB.FEST.P){var r=pick(L);F.id=r.id;F.last[r.id]=S.day;k3('fest');
+  if(r.fx.indexOf('surge')>=0){S.surge=KB.FEST.SURGE_AT[0];S.surgeLen=KB.FEST.SURGE_AT[1]-KB.FEST.SURGE_AT[0];S.surgeSaid=false}/* 기존 단가 폭등을 축제 시각에 켠다 */
+  return r}
+ return null}
+function festTxt(){var r=festRoll();if(!r)return '';return '<br><span class="small" style="color:var(--amber)">오늘 '+r.n+'(게임 속 축제) · '+(r.dong.pop?r.dong.join('·'):r.dong)+' 일대'+(r.fx.indexOf('detour')>=0?' 도로 통제':'')+'</span>'}
+/* ---- 인파 단계 crowdLv(dong,road,ctx) → 1~5. 규칙·값만(화면은 L2·L3) ---- */
+function crowdLv(dong,road,ctx){var cl=KB.CROWD_LV,lm=ctx&&ctx.lm,v=crowd(dong,ctx&&ctx.clock),lv=v<cl.L1?1:v<cl.L2?2:3,mx=3,r=festToday();
+ if(lm){if(lm.lvMax)mx=lm.lvMax;
+  if(curMo()===4&&dmHas(lm.fest,'cherry')){lv=4;mx=Math.max(mx,4)}/* 석촌호수 벚꽃철(축제가 아니라 계절) */
+  if(lm.k==='beach'&&lm.rg==='busanbay'&&season()==='summer'){lv=Math.max(lv,4);mx=Math.max(mx,4)}/* 해수욕장 철 */
+  if(r&&r.fx.indexOf('crowd5')>=0&&(r.id==='ydfire'?(lm.k==='river'||lm.k==='park'):lm.k==='beach')&&festHit(r,lm)){lv=5;mx=5}/* 축제 구역 */
+  lv=Math.min(lv,mx)}
+ else lv=Math.min(lv,3);
+ if(road==='골목')lv=Math.min(lv,cl.ALLEY_MAX);/* 좁은 골목은 게임 전체에서 절대 붐비지 않는다 */
+ if((ctx&&ctx.trip)||(lm&&lm.nbx&&String(lm.nbx).indexOf('용산구')===0))lv=Math.min(lv,cl.TRIP_MAX);
+ return lv}
+function crowdWalkNow(){return !!(cur&&(cur.lv||0)>=KB.CROWD_LV.WALK_LV&&S.phase==='run')}/* 4단계 이상: 내려서 걷는 구역 — 들이받기 판정·분노 게이지·시비 사건 없음 */
+/* ---- 명소 고르기 ---- */
+function lmBan(nb){if(String(nb).indexOf('용산구')!==0)return false;var md=nowMD();return md>=1020&&md<=1105}/* 용산 원정은 10/20~11/5 에 나오지 않는다 */
+function lmNbItems(nb){var dn=String(nb).split(' ').pop(),res=[];
+ PL.LMK.forEach(function(it){if(it.passOnly||it.pending||(it.side&&it.side.indexOf('d')<0))return;
+  if(it.nbx===nb&&it.rg===S.region)res.push(it);
+  else if(!it.nbx&&S.region==='busanjin'&&it.rg==='busanbay'&&lmDongHas(it,dn))res.push(it)});/* 부산진 원정(광안동·해운대 중동)은 해운대·수영 명소를 그대로 씀 */
+ return res}
+function lmWt(it,clock){var k=it.k||'street',W=KB.LM.WIN_X[it.n]||KB.LM.WIN[k],w=1,sea=KB.LM.SEA[season()],r=festToday(),t=S.today;
+ if(W&&!(clock>=W[0]&&clock<W[1]))return 0;
+ if(sea&&sea[k]!==undefined)w*=sea[k];
+ if(wkEnd()&&k!=='acad'&&k!=='work')w*=KB.LM.WKND;
+ if(r&&(dmHas(it.fest,r.id)||festHit(r,it)))w*=KB.FEST.MUL;
+ if(t&&t.lmIds&&t.lmIds.indexOf(it.id)>=0)w*=KB.LM.SAME;
+ return w}
+/* 명소 한 곳 고르기. 반환 {lm,mode:'d'(배달지)|'p'(픽업)|'x'(원정 도착),nb}. NBX_P 확률로만 원정을 굴리고, 그렇지 않으면 이 동(dong)·픽업 동(sd)의 명소 */
+function lmPick(dong,clock,far,sd){if(!PL)return null;var L=[],tot=0,o=KB.LM;
+ function add(it,mode,w,nb){if(w>0){L.push({lm:it,mode:mode,w:w,nb:nb});tot+=w}}
+ if(far&&Math.random()<o.NBX_P){(REG().nbx||[]).forEach(function(nb){if(lmBan(nb))return;lmNbItems(nb).forEach(function(it){add(it,'x',lmWt(it,clock),nb)})})}
+ if(!tot)PL.LMK.forEach(function(it){if(it.passOnly||it.pending||it.nbx||it.rg!==S.region)return;var sdd=it.side||'d',w=lmWt(it,clock);if(w<=0)return;
+  if(sdd.indexOf('d')>=0&&lmDongHas(it,dong))add(it,'d',w*(sdd.indexOf('p')>=0?1-o.PICK_P:1));
+  if(sdd.indexOf('p')>=0&&sd&&lmDongHas(it,sd))add(it,'p',w*(sdd.indexOf('d')>=0?o.PICK_P:1))});
+ if(!tot)return null;var r=Math.random()*tot,i;for(i=0;i<L.length;i++){r-=L[i].w;if(r<=0)return L[i]}return L[L.length-1]}
+/* 배달지 글: 종류마다 모양이 다르다(이름은 places.js 목록에서만, 손님 단서는 옷·모자 색만) */
+function lmDest(c,it){var k=it.k||'street',nm=it.n,cl=pick(PL.CLUE),ex=null,who=' · '+cl.n+' 손님',s;c.clue=cl;
+ if(it.ex||nm.indexOf('○')>=0){var a=it.ex?it.ex[0]:1,b=it.ex?it.ex[1]:6,fr=festToday();if(fr&&fr.id==='ydspring'&&dmHas(it.fest,'ydspring'))b=Math.max(a,b-1);/* 봄꽃 축제: 배달존 4번은 닫혀 1~3번만 */ex=ri(a,b);c.lmEx=ex}
+ if(k==='river')s=nm+' '+ex+'번'+who;
+ else if(k==='beach')s=(nm.indexOf('○')>=0?nm.replace('○',ex):nm)+who;
+ else if(k==='stn')s=(nm.indexOf('○')>=0?nm.replace('○',ex):ex?nm.replace(/ 앞$/,'')+' '+ex+'번 출구 앞':nm)+who;
+ else if(k==='park')s=it.id==='ys_foot'?nm+' 앞 · 발 닦고 나오는 손님':nm.indexOf('입구')>=0?nm+' 앞'+who:nm+' 잔디밭 돗자리'+who;
+ else if(k==='lake')s=nm+who;
+ else if(k==='market')s=nm+' 안 '+pick(PL.MKT);
+ else if(k==='acad')s=nm+' 수학학원 1층 문 앞 · 쉬는 시간';
+ else if(k==='work')s='영동대로 공사 가림막 옆 사무실 · 야근';
+ else if(it.id==='gw_gosi')s=nm+' 고시원 · 건물 번호 확인';
+ else if(it.id==='ys_gungdong')s=nm+' · 비슷한 건물 302호';
+ else if(it.id==='gp_canal')s=nm+' 수변 데크 카페';
+ else if(it.id==='yd_workshop')s=nm;
+ else if(it.id==='mp_haebang')s=nm+' · 108계단 위';
+ else s=nm+' '+pick(['거리 행사 부스','팝업 매장 스태프','야외 테라스 자리','2층 작업실']);
+ return s}
+function lmName(it){return it.n.replace('○번 ','')}
+var ALC=/맥주|소주|막걸리|와인|하이볼|칵테일|술/,EN_MEMO=['Please leave it at the door. Thank you!','Could you knock twice, please? Thanks!','No chopsticks needed. Thank you so much!'];
+function lmGen(c,o){var t=S.today;if(!PL||!t||S.away||hmDay()||c.intro||c.sur||c.ret||o.sur)return;t.lm=t.lm||0;
+ var far=!doja()&&o.pf.id!=='dn'&&!o.up&&!o.iw,r=null,i;
+ if(t.lm<KB.LM.DAY_MAX&&Math.random()<KB.LM.P){
+  for(i=0;i<3;i++){r=lmPick(c.dd,S.clock,far,c.sd);if(!r||!r.lm.noAlc||!ALC.test(c.menu))break;
+   var ok=o.so.m.filter(function(x){return !ALC.test(x)});/* 술 없음: 금주 구역은 메뉴에 술이 있으면 술 없는 메뉴로 다시 고르고, 없으면 명소를 다시 뽑는다 */
+   if(ok.length){var m1=pick(ok);c.menu=m1+(ok.length>1&&Math.random()<.4?', '+pick(ok.filter(function(x){return x!==m1})):'');break}
+   r=null}
+  if(r){var it=r.lm;t.lm++;t.lmIds=t.lmIds||[];t.lmIds.push(it.id);k3('lm');
+   if(r.mode==='p')c.lmS=it.id;
+   else{c.lm=it.id;c.dtype='out';c.dname=it.n;c.dest=lmDest(c,it);if(r.mode==='x')c.lmNb=r.nb}}}
+ else if(far&&S.region==='gangnam'&&(t.sp||0)<KB.SP.DAY_MAX&&Math.random()<KB.SP.LUX_NBX_P&&!lmBan('용산구 한남동')){/* 최고급 단지(보안 데스크) 원정: 용산구 한남동 */
+  var a=pick(APT);c.lmNb='용산구 한남동';c.spForce='lux';c.dtype='apt';c.dname=a;c.dest=a+' '+ri(101,112)+'동 '+ri(1,22)+z2(ri(1,4))+'호'}}
+/* ---- 특별한 배달지 spPick: 새 dtype 없이 c.sp (dark·mount·hill·lux) ---- */
+function spPick(c){var P=PL&&PL.SPK,t=S.today,SPc=KB.SP,k=null,q;if(!P||!t||hmDay()||c.intro||c.sur||c.ret||c.lm||c.lmS)return;t.sp=t.sp||0;if(t.sp>=SPc.DAY_MAX)return;
+ if(c.spForce)k=c.spForce;
+ else{if(S.away||c.far||c.bundle||(c.dtype==='villa'&&c.fl)||Math.random()>=SPc.P)return;
+  var L=[];for(q in P){var s=P[q],at=s.at[S.region];if(s.dt.indexOf(c.dtype)<0||(s.night&&S.clock<SPc.DARK_AT))continue;if(at&&at.indexOf(c.dd)>=0)L.push(q)}
+  if(!L.length)return;k=pick(L)}
+ var sp=P[k];c.sp=k;c.spv=ri(0,sp.shape.length-1);t.sp++;k3('sp');c.tags.unshift([sp.ic+' '+sp.n,'sp']);
+ if(k==='mount'){var mf=ri(SPc.MOUNT_FEE[0]/100,SPc.MOUNT_FEE[1]/100)*100,w=ri(SPc.MOUNT_MIN[0],SPc.MOUNT_MIN[1]);if(doja()==='walk'||doja()==='cyc')w=Math.round(w*SPc.MOUNT_SLOWK);
+  c.fee+=mf;c.mins+=w;c.aim+=w;c.spW=w;c.tags.push(['산길 할증 +'+mf.toLocaleString('ko-KR'),'plus']);c.tags.push([kt('비포장 오르막 +'+w+'분','비포장 오르막이라 +'+w+'분',c),'bad'])}
+ else if(k==='hill'){var hw=ri(SPc.HILL_MIN[0],SPc.HILL_MIN[1]);if(doja()==='walk')hw=Math.round(hw*.5);
+  c.mins+=hw;c.aim+=hw;c.spW=hw;c.tags.push([kt('좁은 계단 · 세우고 걸어서 +'+hw+'분','좁은 계단이라 세워 두고 걸어 올라감 +'+hw+'분',c),'bad'])}}
+/* ---- 명소 콜을 마무리: 걷는 분·인파·표지(c.mins·c.aim 둘 다) · 축제 통제 ---- */
+function lmFinish(c){if(!PL)return;var cl=KB.CROWD_LV,id=c.lm||c.lmS,it=id?LMI[id]:null;
+ if(it){var k=it.k||'street',isD=!!c.lm,lv=crowdLv(isD?c.dd:c.sd,null,{lm:it}),w=KB.LM.WALK[k]||0,K=doja()?(KB.LM.WALK_K[doja()]||0):1;c.lv=lv;
+  if(lv>=cl.FEST_LV)w*=2;/* 5단계: 모든 수단이 내려서 걷기 */
+  w=Math.round(w*K);if(w>0&&isCar())w+=KB.CAR_WALK;c.lmW=w;if(w>0){c.mins+=w;c.aim+=w}
+  c.tags.unshift(['📍 '+lmName(it),'lm']);
+  if(!isD)c.tags.push([kt('시장·거리 입구에 세우고 걸어서 픽업','입구에 세워 두고 걸어 들어가 픽업',c),'']);
+  if(w>0)c.tags.push([kt('걸어서 +'+w+'분','입구에 세우고 걸어가기 +'+w+'분',c),'bad']);
+  if(lv>=cl.WALK_LV)c.tags.push([kt('인파 '+lv+'단계 · 내려서 걷는 구역','사람이 바글바글 · 내려서 걷는 구역',c),'bad']);
+  if(it.soup){c.soup=1;c.menu+=' · 덤 순댓국';c.tags.push(['국물 · 흔들림 주의',''])}
+  if(c.lmNb&&String(c.lmNb).indexOf('용산구')===0&&Math.random()<KB.LM.EN_P)c.enMemo=pick(EN_MEMO)}
+ if(c.spForce&&c.lmNb&&String(c.lmNb).indexOf('용산구')===0&&Math.random()<KB.LM.EN_P)c.enMemo=pick(EN_MEMO);
+ var r=festToday();
+ if(r&&r.fx.indexOf('detour')>=0&&festClosed(r,S.clock)){var t0=festTouch(c.sd),t1=festTouch(c.dd);
+  if(t0||t1){c.festG=[!!t0,!!t1];c.tags.push([kt('도로 통제 · 우회로 있음','통제선 걸려서 우회해야 함',c),'bad']);
+   if(doja()==='kick'&&r.fx.indexOf('rentalOff')>=0){var rw=KB.FEST.RENT_WALK;c.mins+=rw;c.aim+=rw;c.rentW=rw;c.tags.push([kt('공유 킥보드 대여 중지 · 걸어서 +'+rw+'분','공유 킥보드 대여 막힘 · 걸어서 +'+rw+'분',c),'bad'])}}}}
+/* ---- 출입 규칙이 다른 단지(EV.chun·lux): 정문 걷기 + 할증. 사건이 이미 걸어 들어가는 분을 세므로(EV.chun) 겹치지 않게 ---- */
+function gatePost(c){if(!c.chun)return;var G=KB.GATE,gf=ri(G.FEE[0]/100,G.FEE[1]/100)*100,viaEv=!!c.ev&&(c.ev.base||c.ev)===EV.chun;
+ c.fee+=gf;c.gateFee=gf;c.tags.push([kt('출입 규칙이 다른 단지 · 할증 +'+gf.toLocaleString('ko-KR'),'출입 규칙 단지 · 할증 +'+gf.toLocaleString('ko-KR'),c),'plus']);
+ if(!viaEv&&!isCar()){var gw=ri(G.WALK[0],G.WALK[1]);c.mins+=gw;c.aim+=gw;c.gateW=gw;c.tags.push([kt('정문에서 걸어 들어가기 +'+gw+'분','정문에 세우고 걸어서 +'+gw+'분',c),'bad'])}}/* 자동차는 CAR_GATE(진입 등록)가 같은 분이라 따로 더하지 않음 */
+/* ---- 명소·특별 배달지 전용 사건 고르기(lk·spk 로 걸러낸 것만) ---- */
+function lmEvPick(c,ok){if(!PL)return null;var p=c.sp==='lux'?1:c.sp?KB.SP.EV_P:KB.LM.EV_P;if(!c.sp&&(!c.lm||(LMI[c.lm]&&LMI[c.lm].noEvent)))return null;if(Math.random()>=p)return null;
+ var L=EV.pool.filter(function(e){return (e.lk||e.spk)&&ok(e)});return L.length?pickEv(L):null}
+/* ---- 지나가기: accept 의 RT 바로 뒤. 3D(D3.lm)는 L3 몫이라 여기서는 R.ev 에 알림 자리만 넣는다 ---- */
+function lmPass(RT,c){if(!PL||hmDay())return;var D=REG().d,i0=D.indexOf(c.sd),o=KB.LM,fl=[[S.at,i0],[i0,(c.away||c.far)?-1:c.di]];
+ [0,1].forEach(function(leg){var R0=RT[leg],a=fl[leg][0],b=fl[leg][1],lo,hi,L,it;if(!R0)return;
+  if(leg===1&&c.lm)R0.ev.push({type:'lm',f:.55,lm:c.lm,dest:1,dur:o.PASS_DUR});/* 목적지가 명소면 도착 앞에서 한 번 */
+  if(a>=0&&b>=0&&!c.lmNb){lo=Math.min(a,b);hi=Math.max(a,b);
+   L=PL.LMK.filter(function(x){if(!x.pass||x.noPass||x.nbx||x.rg!==S.region)return false;var ds=x.dong.pop?x.dong:[x.dong],j,ix;for(j=0;j<ds.length;j++){ix=D.indexOf(ds[j]);if(ix>=lo&&ix<=hi)return true}return false});
+   if(L.length&&Math.random()<o.PASS_P){it=pick(L);R0.ev.push({type:'lm',f:.2+Math.random()*.3,lm:it.id,dur:o.PASS_DUR});k3('lmPassSet')}}
+  R0.ev.sort(function(x,y){return x.f-y.f})})}
+/* ---- 갈림길: 통제선 앞 · 킥보드 금지 · 입구 앞(lmIn) ---- */
+function kickBanOn(c,leg){var B=KB.KICK_BAN;return doja()==='kick'&&B.dong.indexOf(leg===0?c.sd:c.dd)>=0&&S.clock>=B.at[0]&&S.clock<B.at[1]}
+function festGateOn(c,leg){var r=festToday();return !!(r&&r.fx.indexOf('detour')>=0&&festClosed(r,S.clock)&&festTouch(leg===0?c.sd:c.dd))}
+function forkWanted(c,leg){return !!(PL&&!(c.ffd&&c.ffd[leg])&&(festGateOn(c,leg)||kickBanOn(c,leg)))}
+function forkForced(c,leg){if(!forkWanted(c,leg))return null;c.ffd=c.ffd||{};c.ffd[leg]=1;return festGateOn(c,leg)?festGateFork(c,leg):kickBanFork(c)}
+function festGateFork(c,leg){var F=KB.FEST,r=festToday(),wk=doja()==='walk',dn=leg===0?c.sd:c.dd,o=[];
+ o.push(['우회로로 돌아간다','확실 · +'+F.DETOUR[0]+'분',function(c){c.mins+=F.DETOUR[0];return [kt('안내판을 따라 우회로로 돌아갔습니다 · +'+F.DETOUR[0]+'분','통제선 따라 우회로로 빙 돌았다 · +'+F.DETOUR[0]+'분',c),0]}]);
+ if(!wk)o.push(['통제선 앞에 세우고 걸어간다','+'+F.STOP+'분',function(c){c.mins+=F.STOP;return [kt('통제선 앞에 세워 두고 걸어 들어갔습니다 · +'+F.STOP+'분','통제선 앞에 세우고 걸어갔다. 다리가 후들 · +'+F.STOP+'분',c),0]}]);
+ o.push(['통제 요원에게 사정해 본다','운이 좋으면 바로 · 대부분 안 됨',function(c){if(Math.random()<F.PLEAD_P)return [kt('요원이 가까운 우회 골목을 알려 줬습니다 · +0분','요원이 우회 골목을 슬쩍 알려 줬다. 오늘은 운이 좋다 · +0분',c),1];
+  c.mins+=F.DETOUR[1];return [kt('“통제선은 못 넘어갑니다.” 결국 돌아갔습니다 · +'+F.DETOUR[1]+'분','“통제선은 못 넘습니다.” 사정해 봤자다. 돌아갔다 · +'+F.DETOUR[1]+'분',c),-1]}]);
+ return {id:'festGate',miss:'통제선 앞에서 우물쭈물했습니다',t:'통제선 앞',d:dn+' 일대는 '+(r?r.n:'행사')+' 때문에 도로가 통제되어 있습니다. 통제 요원이 우회로를 안내하고 있습니다.',o:o}}
+function kickBanFork(c){var B=KB.KICK_BAN;
+ return {id:'kickBan',miss:'입구 앞에서 우물쭈물했습니다',t:'킥보드 금지 구간',d:'홍대 레드로드 일대는 낮 12시부터 밤 11시까지 킥보드를 탈 수 없는 길입니다. 입구에 안내 표지가 서 있습니다.',o:[
+  ['입구에서 내려 끌고 간다','합법 · +2분',function(c){c.mins+=2;return [kt('입구에서 내려 끌고 갔습니다 · +2분','입구에서 내려서 끌고 갔다. 발이 바쁘다 · +2분',c),0]}],
+  ['그대로 타고 간다','위반 · 단속 위험',function(c){if(Math.random()<B.P){cw('킥보드 금지 구간 범칙금'),S.cash-=B.FINE;addPts(10,'킥보드 금지 구간');S.stat.fine=(S.stat.fine||0)+1;return [kt('단속 요원에게 걸렸습니다 · 범칙금 '+won(B.FINE),'단속 요원이 딱 서 있었다 · 범칙금 '+won(B.FINE),c),-1]}c.mins-=1;return [kt('이번에는 아무 일도 없었습니다 · -1분','이번엔 안 걸렸다. 그래도 위반은 위반 · -1분',c),0]}]]}}
+function lmInOk(c){var it=c.lm&&LMI[c.lm];return !!(it&&['park','beach','street','market','lake','canal'].indexOf(it.k)>=0&&!isCar())}
+function lmInFork(c){var it=LMI[c.lm],M=KB.LM,d=doja(),o=[],hi=(c.lv||0)>=KB.CROWD_LV.WALK_LV;
+ if(d==='walk')o.push(['그대로 걸어 들어간다','확실 · 그대로',function(c){return [kt('사람 사이로 천천히 걸어 들어갔습니다','사람 사이로 천천히 걸어 들어갔다',c),0]}]);
+ else{
+  o.push(['입구에 세우고 걸어간다','확실 · 그대로',function(c){return [kt('입구 옆에 세워 두고 걸어 들어갔습니다','입구 옆에 세우고 걸어 들어갔다. 이게 제일 속 편하다',c),0]}]);
+  o.push([d?'내려서 끌고 들어간다':'시동 끄고 끌바로 들어간다','합법 · -1분',function(c){c.mins-=1;return [kt('끌바로 천천히 들어갔습니다. 고수들이 시급을 지키는 방법입니다 · -1분','끌고 들어갔다. 이게 고수다 · -1분',c),1]}]);
+  if(!hi)o.push(['타고 들어간다','위반 · 단속 위험',function(c){if(Math.random()<M.RIDE_IN_P){cw('보도 통행 위반 범칙금'),S.cash-=FINE;addPts(10,'보도 통행 위반');S.stat.fine=(S.stat.fine||0)+1;c.mins+=2;return [kt('보행로에서 단속에 걸렸습니다 · +2분, 범칙금 '+won(FINE),'보행로에서 딱 걸렸다 · +2분, 범칙금 '+won(FINE),c),-1]}c.mins-=2;return [kt('이번에는 아무 일도 없었습니다 · -2분','이번엔 무사통과. 그래도 위반은 위반 · -2분',c),0]}])}
+ return {id:'lmIn',miss:'입구 앞에서 우물쭈물했습니다',t:'입구 앞',d:lmName(it)+' 입구입니다. 안쪽은 사람 걸음이 많고 길이 좁아집니다.',o:o,
+  kn:['배달존·입구 지름길로 들어간다','빠삭한 동네 · 확실',function(c){c.mins-=2;return [kt('아는 지름길로 들어갔습니다 · -2분','샛길로 쏙 들어갔다 · -2분',c),1]}]}}
+/* 옛 저장의 '천룡인 아파트' 도감 기록을 새 제목으로 옮김 */
+function dexRename(){var k,n;if(!S.dex)return;for(k in S.dex)if(k.indexOf('천룡인 아파트|')===0){n='출입 규칙이 다른 단지|'+k.slice('천룡인 아파트|'.length);if(S.dex[n]===undefined)S.dex[n]=S.dex[k];delete S.dex[k]}
+ if(S.evHist)S.evHist=S.evHist.map(function(x){return x==='천룡인 아파트'?'출입 규칙이 다른 단지':x})}
 var WHYS=['가족 생활비','빚 갚기','내 가게 차릴 돈','투잡 용돈','내 오토바이 갖기','아직 모르겠다'],WHY_NONE='아직 모르겠다';
 function whyQ(){return S.why===WHY_NONE?'<p class="why">“한 건 한 건 모이면 이유도 생깁니다”</p>':'<p class="why">“'+esc(S.why)+'”</p>'}
 var NOTES=[
@@ -3126,7 +3488,7 @@ function applyUI(){skyBtn();sndLabel();autoLabel();ctlLabel();lefLabel();calmLab
 /* 저장을 읽은 뒤 보정: 새 필드는 S.x=S.x||기본값 식으로 채움. imp=true 는 이어하기 코드로 불러온 경우 */
 function fixLoaded(){if(S.own&&(S.ride||0)>=RIDES.length)S.ride=RIDES.length-1;S.prog=S.prog||0;S.owned=S.owned||{walk:1};S.dep=S.dep||0;S.depCut=S.depCut||0;S.leaseId=S.leaseId||'';/* 예전 저장은 그대로: 도자킥이면 그 탈것을 가진 것으로, 리스 중이면 그 리스를 이어서 */if(S.bike&&S.bike.doja)S.owned[S.bike.doja]=1;if(S.bike&&S.bike.car)S.owned.car=1;if(S.bike&&!S.bike.doja&&!S.bike.car&&!S.own&&!S.leaseId)S.leaseId=S.bike.id; S.phase='ready'; S.clock=SHIFT_START; S.mg=S.mg||{};['st','win','play','best'].forEach(function(k){S.mg[k]=S.mg[k]||{}})}
 function fixDef(imp){
-wearFix();S.mem=S.mem||{};S.dex=S.dex||{};S.inn=S.inn||0;S.later=S.later||[];S.mgBag=S.mgBag||[];S.mgLast=S.mgLast||'';S.evHist=S.evHist||[];S.chunDoor=S.chunDoor||{};S.honey=S.honey||0;S.heat=S.heat||0;S.fav=S.fav||{};pairSync();flowInit();S.stat=S.stat||{};S.stat.funW=S.stat.funW||0;S.stat.funL=S.stat.funL||0;S.funDue=S.funDue||null;
+wearFix();S.mem=S.mem||{};S.dex=S.dex||{};S.inn=S.inn||0;S.later=S.later||[];S.mgBag=S.mgBag||[];S.mgLast=S.mgLast||'';S.evHist=S.evHist||[];S.chunDoor=S.chunDoor||{};S.fest=S.fest||{day:0,id:'',last:{}};dexRename();S.honey=S.honey||0;S.heat=S.heat||0;S.fav=S.fav||{};pairSync();flowInit();S.stat=S.stat||{};S.stat.funW=S.stat.funW||0;S.stat.funL=S.stat.funL||0;S.funDue=S.funDue||null;
 S.pts=S.pts||0;S.susp=S.susp||0;S.insLv=S.insLv||0;S.gp=S.gp||0;S.starPaid=S.starPaid||0;S.starFree=(S.starFree||0)+(S.star||0);S.star=0;/* 옛 저장의 별(S.star)만 한 번 옮김 — 전에는 stars()를 더해 앱을 열 때마다 별이 불어났음 */S.led=S.led||[];S.lots=S.lots||[];S.look=S.look||{};S.cos=S.cos||{};if(S.cleanWk===undefined)S.cleanWk=true;S.br=S.br||{off:0,rej:0,can:0,warn:0};S.accLog=S.accLog||[];S.brStrict=!!S.brStrict;S.accWarned=!!S.accWarned;if(!S.gpA)S.gpA={dal:S.gp||0,quick:S.gp||0};if(!S.accLogA)S.accLogA={dal:S.accLog.slice(),quick:S.accLog.slice(),dn:[]};if(!S.apps)S.apps=S.aff==='plus'?{dal:1,quick:0,dn:0}:{dal:KB.APPS_DEF.dal,quick:KB.APPS_DEF.quick,dn:KB.APPS_DEF.dn};if(!S.apps.dal&&!S.apps.quick&&!S.apps.dn)S.apps.dal=1;/* v0.67 옛 저장 이전: 등급 점수는 두 앱 모두에, 수락률 기록도 두 앱 모두에 이어받음 */S.brLog=S.brLog||[];S.liar=S.liar||{};S.exile=S.exile||{};S.chunMemo=S.chunMemo||{};S.clean=S.clean||{};S.ban=S.ban||{};S.sign=S.sign||{};S.week=S.week||{cnt:0,done:false};S.week.min=S.week.min||0;S.path=S.path||'';S.study=S.study||0;S.interNext=S.interNext||0;S.examNext=S.examNext||0;S.celeb=S.celeb||[];louS();shiftSync();if(S.seed===undefined)S.seed=Math.floor(Math.random()*5);
 }
 try{var sv=JSON.parse(localStorage.getItem(KEY)||'null'); if(sv&&sv.v===6&&sv.bike&&sv.why&&sv.region){S=sv; fixLoaded()}}catch(e){}
@@ -4093,7 +4455,7 @@ function contract(){
  if(showOk()&&showOpen())return;
  sheet('<div class="sh-me" style="padding:0 0 12px">'+meRow()+'</div><h3>리스 계약서</h3><p class="small">가진 돈 5만 원. 리스료는 매일 마감 때 차감됩니다. 여기에 유상운송 보험료 하루 '+won(INS)+'(연 800만 원 기준)과 생활비 '+won(LIVING)+'이 더 나갑니다. 수치는 커뮤니티 글에 나온 값을 참고한 임시값입니다.</p>'+
  BIKES.filter(function(b){return !b.doja&&!b.car}).map(function(b){return S.prog?'<button class="opt" disabled style="opacity:.5"><b>🔒 '+b.name+'</b><span>보증금 '+won(depOf(b.id))+' · 돈을 모으면 열려요</span></button>':'<button class="opt" data-bike="'+b.id+'"><b>'+b.name+'</b><span>'+b.d+'</span></button>'}).join('')+
- '<h3 style="margin-top:16px">도자킥으로 시작</h3><p class="small">도보·자전거·킥보드. 리스료와 유상운송 보험이 없어 고정비가 거의 없지만, 가까운 콜만 잡을 수 있고 2배차와 장거리는 못 받습니다. 대신 오토바이가 못 들어가는 천룡인 아파트는 그대로 걸어 들어가 우대 단가를 받습니다. 돈을 모아 오토바이를 장만하는 것이 큰 목표입니다. 수치는 임시값입니다.</p>'+
+ '<h3 style="margin-top:16px">도자킥으로 시작</h3><p class="small">도보·자전거·킥보드. 리스료와 유상운송 보험이 없어 고정비가 거의 없지만, 가까운 콜만 잡을 수 있고 2배차와 장거리는 못 받습니다. 대신 오토바이가 못 들어가는 출입 규칙이 다른 단지는 그대로 걸어 들어가 우대 단가를 받습니다. 돈을 모아 오토바이를 장만하는 것이 큰 목표입니다. 수치는 임시값입니다.</p>'+
  BIKES.filter(function(b){return b.doja}).map(function(b){return S.prog&&(b.id==='pas'||b.id==='kick')?'<button class="opt" disabled style="opacity:.5"><b>🔒 '+b.name+'</b><span>구매 '+won(PRG[b.id])+' · 돈을 모으면 열려요</span></button>':'<button class="opt" data-bike="'+b.id+'"><b>'+b.name+'</b><span>'+b.d+'</span></button>'}).join('')+
  '<h3 style="margin-top:16px">자동차로 시작</h3><p class="small">유상운송 보험 가입비 '+won(KB.CAR_JOIN)+'을 내야 열립니다. 보험 없이 타는 길은 없습니다. 비·눈에 젖지 않지만 가게마다 주차를 하고, 퇴근 시간엔 막힙니다. 수치는 임시값입니다.</p>'+
  BIKES.filter(function(b){return b.car}).map(function(b){return carOpen()?'<button class="opt" data-bike="'+b.id+'"><b>'+b.name+'</b><span>'+b.d+'</span></button>':'<button class="opt" disabled style="opacity:.5"><b>🔒 '+b.name+'</b><span>보험 가입비 '+won(KB.CAR_JOIN)+' · 돈을 모으면 열려요</span></button>'}).join(''),'doc',{full:1});
@@ -4175,7 +4537,7 @@ function idle(){
  S.phase='idle';cur=null;mapIdle();
  if(msIdleHook()){hud();return}
  if(S.surge&&S.clock>=S.surge&&S.clock<S.surge+(S.surgeLen||40)&&!S.surgeSaid){S.surgeSaid=true;toast('단가 폭등. 지금 건당 8,000원까지 올라갑니다')}
- $('card').innerHTML=lastRc+(S.away&&S.tp>0?'<button class="opt" id="tpBtn" style="width:100%;margin-bottom:8px"><b>순간이동으로 내 동네 복귀</b><span>유배지에서 빈차로 나오지 않습니다 · 남은 '+S.tp+'장</span></button>':'')+'<div class="wait">주변 주문을 찾는 중…'+'<br><span class="small">'+heatTxt()+'</span>'+zoneTxt()+louHzTxt()+'<br><span class="small">'+gradeLines(true)+'</span>'+msCrowdTxt()+punTxt()+(S.rival?'<br><span class="small">콜배 · '+S.rival.n+' '+rivalNow()+'건 vs 나 '+S.today.cnt+'건</span>':'')+(quality()>0?'<br><span class="small" style="color:var(--go)">콜 수질 좋음 · 잘 타는 라이더로 인식되어 콜이 빨리 들어옵니다</span>':quality()<0?'<br><span class="small" style="color:var(--stop)">콜 수질 나쁨 · 목표 시간을 자주 넘겨 콜이 늦게 들어옵니다</span>':'')+(S.noRej===true?'<br><span class="small">노거절 프로모션 진행 중</span>':'')+(isPlus()?'<br><span class="small" style="color:'+(brRate()>KB.PLUS_DAY_REJ?'var(--stop)':'var(--mute)')+'">플러스 · 거절·배취 '+(S.br.rej+S.br.can)+'/'+S.br.off+'건 ('+Math.round(brRate()*100)+'%, 한도 '+Math.round(KB.PLUS_DAY_REJ*100)+'%)'+(S.prio<0?' · 우선순위 내려감':'')+'</span>':S.clock<21*60?'<br><span class="small">일반 · 저녁 피크에는 플러스 기사에게 먼저 배차됩니다</span>':'')+(S.grit?'<br><span class="small" style="color:var(--go)">버티는 중 · 좋은 일 확률 2배 · 마감까지 가면 +'+won(GRIT_BONUS)+'</span>':'')+'</div>'+vocabBtn()+'<div class="btns" style="grid-template-columns:1fr 1fr"><button class="ghost" id="rest">30분 휴식</button><button class="ghost" id="quit">오프라인 전환 (시마이)</button></div>';
+ $('card').innerHTML=lastRc+(S.away&&S.tp>0?'<button class="opt" id="tpBtn" style="width:100%;margin-bottom:8px"><b>순간이동으로 내 동네 복귀</b><span>유배지에서 빈차로 나오지 않습니다 · 남은 '+S.tp+'장</span></button>':'')+'<div class="wait">주변 주문을 찾는 중…'+'<br><span class="small">'+heatTxt()+'</span>'+zoneTxt()+festTxt()+louHzTxt()+'<br><span class="small">'+gradeLines(true)+'</span>'+msCrowdTxt()+punTxt()+(S.rival?'<br><span class="small">콜배 · '+S.rival.n+' '+rivalNow()+'건 vs 나 '+S.today.cnt+'건</span>':'')+(quality()>0?'<br><span class="small" style="color:var(--go)">콜 수질 좋음 · 잘 타는 라이더로 인식되어 콜이 빨리 들어옵니다</span>':quality()<0?'<br><span class="small" style="color:var(--stop)">콜 수질 나쁨 · 목표 시간을 자주 넘겨 콜이 늦게 들어옵니다</span>':'')+(S.noRej===true?'<br><span class="small">노거절 프로모션 진행 중</span>':'')+(isPlus()?'<br><span class="small" style="color:'+(brRate()>KB.PLUS_DAY_REJ?'var(--stop)':'var(--mute)')+'">플러스 · 거절·배취 '+(S.br.rej+S.br.can)+'/'+S.br.off+'건 ('+Math.round(brRate()*100)+'%, 한도 '+Math.round(KB.PLUS_DAY_REJ*100)+'%)'+(S.prio<0?' · 우선순위 내려감':'')+'</span>':S.clock<21*60?'<br><span class="small">일반 · 저녁 피크에는 플러스 기사에게 먼저 배차됩니다</span>':'')+(S.grit?'<br><span class="small" style="color:var(--go)">버티는 중 · 좋은 일 확률 2배 · 마감까지 가면 +'+won(GRIT_BONUS)+'</span>':'')+'</div>'+vocabBtn()+'<div class="btns" style="grid-template-columns:1fr 1fr"><button class="ghost" id="rest">30분 휴식</button><button class="ghost" id="quit">오프라인 전환 (시마이)</button></div>';
  hud();
  var back=!doja()&&S.lastBack&&S.market!=='콜사'&&Math.random()<KB.BACK_P,np=back?pfOf('dal'):pickPf(), w=back?0:R(1,4)*zoneW()*(S.market==='콜사'?2.4:S.market==='폭주'?.5:1)*(S.wx==='비'?.7:1)*(quality()>0?.6:quality()<0?1.4:1)*(isPlus()?(S.prio<0?1.5:S.prio>0?KB.SET_FAST:.8):(S.clock<21*60?1.5:1))*(doja()&&S.bike.slow?S.bike.slow:1)*gradeMul(np.id)*(accRate(np.id)<KB.ACC_WARN?KB.ACC_SLOW:1)*(msLast()>=0?1+(KB.MS_CROWD-1)*(KB.CROWD_BY[gradeIdx('dal')]||1):1)*(appsOnN()>=2?KB.MULTI_WAIT:1)*(isCar()&&(S.wx!=='맑음'||S.clock>=23*60)?KB.CAR_RAIN_WAIT:1)*(louHzHere()?KB.HONEY_WAIT:1);/* 라운지 꿀통 구역 보정 */ /* 자동차: 비·눈·새벽엔 콜이 빨리 옴 */
  S.lastBack=false;NPF=np;offBack=back;
@@ -4205,9 +4567,10 @@ var hm=hmDay()?S.intro.hm:null,n1=f.n+1,bHot=false,bSurge=false;
   if(!f.giftDue&&!hm.giftDone&&n1>=hm.gift){hm.giftDone=1;f.giftDue=true}}
  var m3=f.rec.slice(-3),up=m3.length===3&&m3.every(function(x){return x==='bad'})&&!c.intro,dn3=m3.length===3&&m3.every(function(x){return x==='good'})&&!c.intro;
  if(up&&!doja())c.dist=Math.min(c.dist,R(1.4,2.5));
- var speed=S.own?RIDE().speed:S.bike.speed, wait=so.ck?cookWait(so):R(1,4), mult=1, far=!doja()&&pf.id!=='dn'&&!up&&!c.intro&&!sur&&!hm&&Math.random()<(S.noRej===true?.2:.12)*(zk==='far'?1.5:1), fee;
+ lmGen(c,{pf:pf,iw:iw,sur:sur,hm:hm,up:up,so:so});/* v0.69.8 명소 콜 */
+ var speed=S.own?RIDE().speed:S.bike.speed, wait=so.ck?cookWait(so):R(1,4), mult=1, far=!doja()&&pf.id!=='dn'&&!up&&!c.intro&&!sur&&!hm&&Math.random()<(S.noRej===true?.2:.12)*(zk==='far'?1.5:1)||!!c.lmNb, fee;
  if(S.away&&!S.retTried){S.retTried=true;if(Math.random()<.25){far=false;di=S.home;c.dd=D[di];c.di=di;c.sd=S.awayName||c.sd;c.pick=R(.3,.9);c.dist=R(4.5,7);c.ret=true;c.tags.push(['복귀콜','plus']);var d2=newDest(S.clock,c.dd);c.dest=d2.s;c.dtype=d2.t;c.dname=d2.nm}}
- if(far){c.dist+=R(2.5,5);if(Math.random()<.3){fee=8000+c.dist*1500;c.rich=true;c.tags.push(['장타 고단가 · 꿀콜','plus'])}else{c.tags.push(['똥장타','bad']);fee=2500+c.dist*380}c.far=true;c.away=true;c.dd=pick(REG().nb);if(S.exile[c.dd])c.tags.push(['내 메모: 유배지','bad'])}else if(pf.id==='dn')fee=4000+Math.max(0,c.dist-3)*600;else fee=(2500+c.dist*650)*pf.fee*(doja()?.8:1);
+ if(far){c.dist+=R(2.5,5);if(Math.random()<.3){fee=8000+c.dist*1500;c.rich=true;c.tags.push(['장타 고단가 · 꿀콜','plus'])}else{c.tags.push(['똥장타','bad']);fee=2500+c.dist*380}c.far=true;c.away=true;c.dd=c.lmNb||pick(REG().nb);if(S.exile[c.dd])c.tags.push(['내 메모: 유배지','bad'])}else if(pf.id==='dn')fee=4000+Math.max(0,c.dist-3)*600;else fee=(2500+c.dist*650)*pf.fee*(doja()?.8:1);
  if(c.ret)fee=9000+c.dist*1500;
  if(S.surge&&S.clock>=S.surge&&S.clock<S.surge+(S.surgeLen||40)&&!c.ret&&!c.rich){fee=Math.max(fee,R(6000,8000));c.tags.push(['단가 폭등','plus'])}
  if((S.wx==='비'&&S.gihal)||S.lucky){fee+=1000;c.tags.push(['기상할증 +1,000','plus'])}
@@ -4273,19 +4636,21 @@ var hm=hmDay()?S.intro.hm:null,n1=f.n+1,bHot=false,bSurge=false;
  if(c.over){var om=doja()?KB.OVER.SLOW:KB.OVER.MIN;c.mins+=om;c.overMin=om}
  if(S.sign&&S.sign[c.store]&&!c.ev){c.mins=Math.max(1,c.mins-2);c.tags.push(['내 메모: 간판 다름 · 바로 감 -2분','plus'])}
  c.s=[R(12,88),R(8,44)];c.d=[R(12,88),R(8,44)];
- function okWx(e){return !(hm&&e.t==='배달거지')&&(!e.wx||e.wx===S.wx)&&(!e.dt||e.dt.indexOf(c.dtype)>=0)&&rideOk(e)&&(!e.cond||e.cond(c))}
- c.chun=c.dtype==='apt'&&(APT.indexOf(c.dname)+S.seed)%3===0;if(c.chun&&doja()){c.chun=false;fee=0;c.fee+=700;c.tags.push(['천룡인 아파트 · 도자킥 우대 +700','plus'])}if(c.chun&&S.chunMemo[c.dname])c.tags.push(['내 메모: 천룡인 아파트','bad']);if(S.beg&&S.beg[c.dname||c.dest])c.tags.push(['내 메모: 허위 환불 있었던 곳','bad']);
+ function okWx(e){return !(hm&&e.t==='배달거지')&&(!e.wx||e.wx===S.wx)&&(!e.dt||e.dt.indexOf(c.dtype)>=0)&&rideOk(e)&&(!e.cond||e.cond(c))&&(!e.lk||(c.lm&&LMI[c.lm]&&e.lk.indexOf(LMI[c.lm].k)>=0))&&(!e.spk||(c.sp&&e.spk.indexOf(c.sp)>=0))&&!(e.noOut&&c.dtype==='out')&&!(e.cw&&(c.lv||0)>=KB.CROWD_LV.WALK_LV)}/* v0.69.8: 명소(lk)·특별 배달지(spk) 전용 사건 거르기, 야외(out)에 어울리지 않는 건물 사건 거르기(noOut), 인파 4단계 이상에서는 시비 사건 없음 */
+ spPick(c);/* v0.69.8 특별한 배달지 */c.chun=c.dtype==='apt'&&((APT.indexOf(c.dname)+S.seed)%3===0||c.sp==='lux');if(c.chun&&doja()){c.chun=false;fee=0;c.fee+=700;c.tags.push(['출입 규칙이 다른 단지 · 도자킥 우대 +700','plus'])}if(c.chun&&S.chunMemo[c.dname])c.tags.push(['내 메모: 출입 규칙이 다른 단지','bad']);if(S.beg&&S.beg[c.dname||c.dest])c.tags.push(['내 메모: 허위 환불 있었던 곳','bad']);
  /* v0.66 자동차: 가게·전달지마다 주차 시간, 좁은 길은 걸음, 고급 단지는 진입 등록. 목표 시간(aim)에도 같이 더해 억울하게 늦지 않게 */
  if(isCar()){var ps=ri(KB.CAR_PARK[0],KB.CAR_PARK[1]),pd=ri(KB.CAR_PARK[0],KB.CAR_PARK[1])+((c.dtype==='apt'||c.dtype==='op'||c.dtype==='shop')?KB.CAR_PARK_BIG:0)+(c.chun?KB.CAR_GATE:0),cwk=(c.dtype==='villa'||c.dtype==='gosi'||c.noElev)?KB.CAR_WALK:0;
   c.cpk=[ps,pd];c.cwalk=cwk;c.mins+=ps+pd+cwk;c.aim+=ps+pd+cwk;c.tags.push([kt('주차 +'+(ps+pd)+'분','주차 전쟁 +'+(ps+pd)+'분',c),'bad']);
-  if(c.chun)c.tags.push([kt('고급 단지 · 지하주차장 진입 등록 +'+KB.CAR_GATE+'분','고급 단지 · 지하주차장 등록하다 +'+KB.CAR_GATE+'분',c),'bad']);
+  if(c.chun)c.tags.push([kt('출입 규칙이 다른 단지 · 지하주차장 진입 등록 +'+KB.CAR_GATE+'분','출입 규칙 단지 · 지하주차장 등록하다 +'+KB.CAR_GATE+'분',c),'bad']);
   if(cwk)c.tags.push([kt('골목이 좁아 큰길에 세우고 걸어감 +'+cwk+'분','골목에 차가 안 들어가서 걸어간다 +'+cwk+'분',c),'bad']);
   K3.parkMin=(K3.parkMin||0)+ps+pd;K3.parkN=(K3.parkN||0)+1}
+ lmFinish(c);/* v0.69.8 명소 걷기·인파·축제 */
  var zE=zoneEv(zk),pe=null;
  if(c.intro)c.ev=persFirst(c,px);
  else if(bHot)c.ev=hotEv(c);
  else if(c.pk&&(pe=persPick(c)))c.ev=pe;
  else if(c.lie)c.ev=c.lie==='wan'?EV.liewan:EV.liedae;
+ else if((c.lm||c.sp)&&(pe=lmEvPick(c,okWx)))c.ev=pe;/* v0.69.8 명소·특별 배달지 전용 사건 */
  else if(c.chun&&!c.away&&!isCar()&&Math.random()<.88*evK(EV.chun)*zE)c.ev=EV.chun;/* 전에는 80% 고정이라 20일에 18번 나왔음 */
  else if(c.partner&&S.reviews.length<12&&Math.random()<(S.met[c.store]?.3:.9)*evK(EV.partner)*zE)c.ev=EV.partner;
  else if(!S.seized&&doja()!=='walk'&&!isCar()&&Math.random()<(S.wx==='맑음'?.006:.035)*risk())c.ev=EV.slip;
@@ -4299,6 +4664,7 @@ var hm=hmDay()?S.intro.hm:null,n1=f.n+1,bHot=false,bSurge=false;
  if(hm){if(c.ev===EV.slip||(c.ev&&(c.ev.t==='배달거지'||c.ev.big)))c.ev=null;/* 첫날은 큰 손해 사건 없음 */
   if(!c.ev&&f.ne>=2){var ge=pickEv(EV.good.filter(okWx));if(ge)c.ev=ge}f.ne=c.ev?0:(f.ne||0)+1}
  if(c.ev&&doja())c.ev=eventVar(c.ev);else if(c.ev&&isCar())c.ev=carVar(c.ev);
+ gatePost(c);/* v0.69.8 출입 규칙 단지: 정문 걷기(사건이 이미 세면 안 더함)·할증 */
  f.n++;f.zn++;f.rs.push(c.store);if(f.rs.length>5)f.rs.shift();f.sb.push(c.sub||'');if(f.sb.length>3)f.sb.shift();if(zk==='party'&&!f.pst)f.pst=c.store;
  if(window.CJ_HOOK)window.CJ_HOOK(c);
  return c;
@@ -4312,12 +4678,12 @@ function dualMake(c){if(offBack||isPlus()||S.noRej===true||hmDay()||!appOn('dal'
  dualPut(z0);/* 두 번째 후보는 미리보기: genCall 이 바꾼 흐름·오늘 기록·묵은지 같은 부작용은 일단 되돌린다 */
  if(!dualPlain(o))return null;o.dualFx=z1;return c.pf.id==='dal'?{a:c,b:o}:{a:o,b:c}}
 /* genCall 이 건드리는 것: 콜 흐름(S.flow), 오늘 기록(S.today.k), K3 숫자, 벌선 보람, 복귀 시도, 단가 폭등, 최근 목적지 */
-function dualSnap(){var t=S.today;return {fl:JSON.stringify(flowInit()),k:t&&t.k?JSON.stringify(t.k):'',k3:JSON.stringify(K3),pun:[S.punHit,S.punW],rt:S.retTried,sg:[S.surge,S.surgeLen,S.surgeSaid],rd:recentDest.slice()}}
+function dualSnap(){var t=S.today;return {fl:JSON.stringify(flowInit()),k:t&&t.k?JSON.stringify(t.k):'',k3:JSON.stringify(K3),pun:[S.punHit,S.punW],rt:S.retTried,sg:[S.surge,S.surgeLen,S.surgeSaid],rd:recentDest.slice(),ls:t?[t.lm,t.sp,t.lmIds?t.lmIds.slice():null]:null}}
 function dualPut(z){var f=flowInit(),k;for(k in f)delete f[k];Object.assign(f,JSON.parse(z.fl));
  for(k in K3)delete K3[k];Object.assign(K3,JSON.parse(z.k3));
  if(S.today){if(z.k)S.today.k=JSON.parse(z.k);else delete S.today.k}
  S.punHit=z.pun[0];S.punW=z.pun[1];S.retTried=z.rt;S.surge=z.sg[0];S.surgeLen=z.sg[1];S.surgeSaid=z.sg[2];
- recentDest.length=0;z.rd.forEach(function(x){recentDest.push(x)})}
+ recentDest.length=0;z.rd.forEach(function(x){recentDest.push(x)});if(S.today&&z.ls){S.today.lm=z.ls[0];S.today.sp=z.ls[1];if(z.ls[2])S.today.lmIds=z.ls[2];else delete S.today.lmIds}}
 function missLine(c){var a=c.pf.id,L=accLogOf(a).slice(),r0=rateOf(L),gi=gradeIdx(a),kp=a!=='dn'&&gi>=KB.GRADE_KEEP_IDX?KB.GRADE_KEEP_BY[gi]:0,r1,red;L.push(0);while(L.length>KB.ACC_WIN)L.shift();r1=rateOf(L);red=kp&&r1<kp;
  return '<div class="small missln">'+c.pf.n+' '+(a==='dn'?'등급 없음':'등급 '+GRADES[gi][0])+' · '+kt('이 콜 거절하면 수락률 ','거르면 수락률 ',c)+'<b style="color:'+(red?'var(--stop)':'inherit')+'">'+Math.round(r0*100)+'% → '+Math.round(r1*100)+'%</b>'+(kp?' <span style="color:'+(red?'var(--stop)':'inherit')+'">(유지 '+Math.round(kp*100)+'%)</span>':'')+(L.length<KB.ACC_MIN?' <span>· '+KB.ACC_MIN+'콜부터 셉니다</span>':'')+'</div>'}
 function dualSide(c,i){return '<div class="dside"><span class="pf" style="--c:'+c.pf.c+'">'+c.pf.n+'</span><div class="fee">'+won(c.fee)+'</div><div class="dtags">'+c.tags.slice(0,3).map(function(t){return '<span class="tag '+t[1]+'">'+t[0]+'</span>'}).join('')+'</div><div class="small"><b>'+(c.emoji?c.emoji+' ':'')+sn(c)+'</b><br>→ '+c.dd+'</div><div class="small">픽업 '+c.pick+'km · 배달 '+c.dist+'km · 목표 '+c.aim+'분</div>'+missLine(c)+'<button class="ok" data-dual="'+i+'">'+c.pf.n+' 잡기</button></div>'}
@@ -4333,7 +4699,7 @@ function offer(){
  mapCall(c);c.at=performance.now();
  $('card').innerHTML='<div class="call quest" style="--sec:'+offSec()+'s"><svg class="ring" aria-hidden="true"><rect x="3" y="3" rx="16" ry="16" pathLength="100"/></svg><div class="top"><span class="pf" style="--c:'+c.pf.c+'">'+c.pf.n+'</span>'+
  c.tags.map(function(t){return '<span class="tag '+t[1]+'">'+t[0]+'</span>'}).join('')+'</div>'+
- '<div class="fee">'+won(c.fee)+'</div>'+(c.pf.id==='quick'&&!S.qNote&&(S.qNote=1)?'<div class="small" style="margin:2px 0 4px">'+tx(['로켓잇츠는 미션이 없어졌습니다. 대신 바쁜 시간에 부스터가 붙습니다.','로켓잇츠는 미션이 없어졌다. 대신 바쁜 시간엔 부스터라는 걸 붙여 준다.'],c)+'</div>':'')+(doja()==='pas'&&!S.pasNote&&(S.pasNote=1)?'<div class="small" style="margin:2px 0 4px">'+kt('전기자전거는 로켓잇츠에서 콜이 잘 안 붙는다는 말이 있습니다. 대신 보험은 시간제 1,500원이라 오토 유상운송 보험보다 훨씬 가볍습니다.','전자는 로켓잇츠에서 콜이 잘 안 붙는다는 말이 있다. 대신 보험은 시간제 1,500원, 오토 유상운송에 비하면 껌값이다.',c)+'</div>':'')+(c.fb?'<div class="small">앞단 '+won(c.fb[0])+' · 뒷단 '+won(c.fb[1])+(c.fb[2]?' · 셋째 '+won(c.fb[2]):'')+(S.wx!=='맑음'?' · 날씨로 단가 변동':'')+'</div>':'')+missLine(c)+'<div class="path"><div><b>픽업</b>'+c.sd+' · '+(c.emoji?c.emoji+' ':'')+sn(c)+'</div>'+(c.star?'<div><b>가게</b><span style="color:var(--amber)">★'+c.star+'</span> ('+c.rvn.toLocaleString('ko-KR')+') <span class="small">· '+c.sub+' · 결제 '+won(c.price)+'</span></div>':'')+'<div><b>전달</b>'+c.dd+' · '+c.dest+'</div><div><b>주문</b>'+c.menu+'</div><div><b>조리</b>'+c.cook+(c.ck?' <span class="small">· 보통 '+c.ck[0]+'~'+c.ck[1]+'분</span>':'')+'</div><div><b>기사평</b><span style="color:'+(c.acc<70?'var(--stop)':'var(--go)')+'">조리 상태 정확 '+c.acc+'%</span> <span class="small">· 기사 '+c.rv+'명</span></div></div>'+
+ '<div class="fee">'+won(c.fee)+'</div>'+(c.pf.id==='quick'&&!S.qNote&&(S.qNote=1)?'<div class="small" style="margin:2px 0 4px">'+tx(['로켓잇츠는 미션이 없어졌습니다. 대신 바쁜 시간에 부스터가 붙습니다.','로켓잇츠는 미션이 없어졌다. 대신 바쁜 시간엔 부스터라는 걸 붙여 준다.'],c)+'</div>':'')+(doja()==='pas'&&!S.pasNote&&(S.pasNote=1)?'<div class="small" style="margin:2px 0 4px">'+kt('전기자전거는 로켓잇츠에서 콜이 잘 안 붙는다는 말이 있습니다. 대신 보험은 시간제 1,500원이라 오토 유상운송 보험보다 훨씬 가볍습니다.','전자는 로켓잇츠에서 콜이 잘 안 붙는다는 말이 있다. 대신 보험은 시간제 1,500원, 오토 유상운송에 비하면 껌값이다.',c)+'</div>':'')+(c.fb?'<div class="small">앞단 '+won(c.fb[0])+' · 뒷단 '+won(c.fb[1])+(c.fb[2]?' · 셋째 '+won(c.fb[2]):'')+(S.wx!=='맑음'?' · 날씨로 단가 변동':'')+'</div>':'')+missLine(c)+'<div class="path"><div><b>픽업</b>'+c.sd+' · '+(c.emoji?c.emoji+' ':'')+sn(c)+'</div>'+(c.star?'<div><b>가게</b><span style="color:var(--amber)">★'+c.star+'</span> ('+c.rvn.toLocaleString('ko-KR')+') <span class="small">· '+c.sub+' · 결제 '+won(c.price)+'</span></div>':'')+'<div><b>전달</b>'+c.dd+' · '+c.dest+'</div><div><b>주문</b>'+c.menu+'</div>'+(c.enMemo?'<div><b>요청</b>'+c.enMemo+'</div>':'')+'<div><b>조리</b>'+c.cook+(c.ck?' <span class="small">· 보통 '+c.ck[0]+'~'+c.ck[1]+'분</span>':'')+'</div><div><b>기사평</b><span style="color:'+(c.acc<70?'var(--stop)':'var(--go)')+'">조리 상태 정확 '+c.acc+'%</span> <span class="small">· 기사 '+c.rv+'명</span></div></div>'+
  '<div class="small">픽업까지 '+c.pick+'km(무급) · 배달 '+(c.pf.id==='quick'?'직선 ':c.pf.id==='dn'?'구역 ':'')+c.dist+'km · 목표 '+c.aim+'분'+(S.seized?' · 자전거 이동':'')+(tired()?' · 피로로 느려짐':'')+'</div>'+
  '<div class="tbar count"><i style="animation-duration:'+offSec()+'s"></i></div><div class="btns"><button class="no" id="rej">'+(c.forced?'강배 거절':'거절')+'</button><button class="ok" id="acc">주문 수락</button></div></div>';
  hud();
@@ -5485,8 +5851,12 @@ FORKS.push({id:'stairs',wo:1,apt:true,miss:'엘리베이터 앞에서 멍하니 
   ['횡단보도 신호를 기다린다','확실 · +1분',function(c){c.mins+=1;return ['초록불을 기다려 건넜습니다 · +1분',0]}],
   ['육교로 올라간다','확실 · 계단',function(c){c.mins+=1;c.ovUp=1;/* 3D 도보면 계단 오르는 연출 */return ['육교 계단을 올라 건넜습니다 · +1분. 차 걱정은 없습니다',0]}],
   ['빨간불에 서둘러 건넌다','위반 · 위험',function(c){if(Math.random()<.15){cw('무단횡단 범칙금'),S.cash-=20000;c.mins+=2;return ['건너다 경찰에게 걸렸습니다 · +2분, 범칙금 20,000원',-1]}if(Math.random()<.08){var fm=fallMin(8),fc=fallCost(30000);c.mins+=fm;cw('넘어짐 치료비'),S.cash-=fc;return ['달려오는 차에 놀라 넘어졌습니다 · +'+fm+'분, 치료비 '+won(fc),-1]}c.mins-=1;return ['이번에는 아무 일도 없었습니다 · -1분',0]}]]});
-function pickFork(c,leg){var wk=doja()==='walk',L=FORKS.filter(function(f){return f.id!==c.fkUsed&&!(c.d3&&f.id==='yellow')&&(!f.wo||wk)&&(leg===1?(f.apt?c.dtype==='apt':true):!f.apt)});
+function pickFork(c,leg){var wk=doja()==='walk',ff=forkForced(c,leg);if(ff){c.fkUsed=ff.id;return ff}/* v0.69.8 통제선 앞·킥보드 금지는 반드시 띄움 */
+ var L=FORKS.filter(function(f){return f.id!==c.fkUsed&&!(c.d3&&f.id==='yellow')&&(!f.wo||wk)&&(leg===1?(f.apt?c.dtype==='apt':true):!f.apt)});
  if(leg===1&&c.dtype==='apt'&&c.fkUsed!=='gate'&&Math.random()<.5)L=FORKS.filter(function(f){return f.apt&&(!f.wo||wk)});
+ if(c.chun)L=L.filter(function(f){return f.id!=='gate'});/* 출입 규칙 단지는 정문 걷는 분을 따로 세므로 '정문/후문' 갈림길과 겹치지 않게 뺌 */
+ if(!L.length)L=FORKS.filter(function(f){return f.id!==c.fkUsed&&!f.apt&&(!f.wo||wk)&&!(c.d3&&f.id==='yellow')});
+ if(leg===1&&PL&&lmInOk(c)&&c.fkUsed!=='lmIn'&&Math.random()<KB.LM.IN_P){c.fkUsed='lmIn';return lmInFork(c)}/* 명소 입구 앞 */
  var f=pick(L);c.fkUsed=f.id;return forkVar(f)}
 function showFork(c,leg,cb){
  var f=pickFork(c,leg),dn=leg===0?c.sd:c.dd,know=(S.dong[dn]||0)>=5,O=f.o.slice();if(f.kn&&know)O.push(f.kn);
@@ -5559,7 +5929,7 @@ function hzHit(c,name,a,b){var d=dm(),m=Math.max(1,Math.round(ri(a,b)*d));c.hits
 function swCheck(c){if(Math.random()>=.04)return;/* 임시값 */
  cw('인도 주행 범칙금'),S.cash-=FINE;addPts(10,'인도 주행');S.stat.fine=(S.stat.fine||0)+1;S.stat.walkRide=(S.stat.walkRide||0)+1;c.fineSw=true;c.fineSwAmt=(c.fineSwAmt||0)+FINE;if(D3)D3.swBan=8;
  sfx('bad');shake();pop('인도 주행 단속 · -'+won(FINE),'b');hud()}
-function pedHit(c,foe,sw){c.pedTot=(c.pedTot||0)+1;c.pedN=(c.pedN||0)+1;c.mins+=2;/* 사과·실랑이 시간은 항상 */
+function pedHit(c,foe,sw){if((c.lv||0)>=KB.CROWD_LV.WALK_LV)return;/* 내려서 걷는 구역: 행인 들이받기 판정 없음 */c.pedTot=(c.pedTot||0)+1;c.pedN=(c.pedN||0)+1;c.mins+=2;/* 사과·실랑이 시간은 항상 */
  S.stat.pedHit=(S.stat.pedHit||0)+1;sfx('bad');shake();pop('행인과 부딪힘 · +2분','b');
  if(!PEND){/* 같은 배달에서 세 번째부터는 주민 신고 누적 → 경찰 단속 */
   if(c.pedN>=3&&doja()!=='walk'){c.pedN=0;PEND=pedPolice()}else PEND=pedHitEv(foe||'cust');PENDT=performance.now()+1300/* 행인이 휘청·엉덩방아·화내는 걸 잠깐 보여 줌 */}}
@@ -5582,7 +5952,8 @@ function pedPolice(){var base=null,k;EV.pool.forEach(function(e){if(e.t==='경�
 function d3info(c,k){var seed=0,i,ct='',m;try{if(k==='shop'){seed=parseInt(hash8(c.store||''),16)||0;for(i=0;i<STORES.length;i++)if(STORES[i][0]===c.store){ct=STORES[i][4]||'';break}
   return {nm:c.store,br:(sn(c)!==c.store?c.sd+'점':''),full:sn(c),sub:c.sub,cat:ct,fr:c.fr,emoji:c.emoji,shared:!!((c.ev&&c.ev.t==='간판이 다른 가게')||(S.sign&&S.sign[c.store])),seed:seed}}
   seed=parseInt(hash8(c.dname||c.dest||''),16)||0;m=/(\d{3})동/.exec(c.dest||'');var h=/([A-Za-z]?\d+)호/.exec(c.dest||'');
-  return {t:c.dtype||'villa',nm:c.dname,dest:c.dest,dong:m?m[1]:'',ho:h?h[1]:'',fl:c.fl||0,noElev:!!c.noElev,chun:!!c.chun,addr:roadName('이면도로',c.dd,seed%7)+' '+(1+seed%60)+'번지',area:dongKind(c.dd),seed:seed}}
+  if(c.lm&&LMI[c.lm])return {t:'out',lk:LMI[c.lm].k,nm:c.dname,dest:c.dest,ex:c.lmEx,clue:(c.clue?(c.clue.h!==undefined?{h:c.clue.h}:{c:c.clue.c}):null),area:dongKind(c.dd),seed:seed,sp:'',spv:0};
+  return {t:c.dtype||'villa',nm:c.dname,dest:c.dest,dong:m?m[1]:'',ho:h?h[1]:'',fl:c.fl||0,noElev:!!c.noElev,chun:!!c.chun,addr:roadName('이면도로',c.dd,seed%7)+' '+(1+seed%60)+'번지',area:dongKind(c.dd),seed:seed,sp:c.sp||'',spv:c.spv||0}}
  catch(e){return k==='shop'?{nm:c.store,full:c.store}:{t:c.dtype||'villa',nm:c.dname,dest:c.dest}}}
 function d3hooks(c){PEND=null;PENDT=0;
  D3.onHaz=function(type,res,ex){
@@ -5616,16 +5987,17 @@ function d3hooks(c){PEND=null;PENDT=0;
  D3.onRedHit=function(){c.hits++;c.mins+=ri(2,4);sfx('bad');shake();pop('가로지르는 차와 부딪힘 · +'+ri(2,4)+'분','b');if(Math.random()<.35*risk()){var fm=fallMin(8),fc=fallCost(20000);c.mins+=fm;cw('넘어짐 수리비'),S.cash-=fc;pop('넘어졌습니다 · +'+fm+'분, 수리비 '+won(fc),'b');crBanner('사고 · 수리비 '+won(fc)+' · '+fm+'분 늦음');hud()}}}
 var STEPS=['매장으로 이동','매장 도착 · 조리 대기','픽업 완료','고객에게 이동','배달 완료'],STEPSC=['매장으로 이동','주차 · 매장 도착 · 조리 대기','픽업 완료 · 트렁크에 싣기','고객에게 이동','주차 · 배달 완료'];/* 자동차는 도착마다 주차 */
 function accept(){
- stop();sfx('good');memAccept(cur);S.offered++;S.accepted++;S.br.off++;S.rejStreak=0;S.phase='run';$('noteBox').innerHTML='';cur.fast=performance.now()-cur.at<4000;lastRc='';S.punW=0;if(cur.muk)toast('묵은지였던 이유: '+(cur.muk==='exile'?'유배지 · 빈차로 나와야 하는 먼 곳':cur.muk==='noelev'?'노엘베 '+cur.fl+'층 · 계단으로 올라가야 함':'과적 · 짐이 무거움'));var c=cur,el=0,last=performance.now(),hold=false,evDone=!c.ev,picked=false,asked=false,fk=[Math.random()<.55?.16:9,.6],fkI=0,drv=d3ok()&&d3init(),RT=c.route=[planRoute(c.pick,0,c.sd),planRoute(c.real,1,c.dd)],E0=RT[0].secs*1000,E1=E0+2400,E2=E1+800,E3=E2+RT[1].secs*1000,ar0=false,ar1=false,tcSeen=0,lastIdx=-1,mainEv=c.ev,sigVis=false,sigLeft=null,nv=['','','','',false],gate=false,gateT=0,endT=0,lastR=performance.now();c.hits=0;if(drv){D3.isSoup=function(){return !!c.soup};D3.onHit=function(n){var d=dm();c.hits++;if(c.hits<=3)c.mins+=d>1.25?2:1;sfx('bad');shake();pop(n+' 충돌 · +'+(d>1.25&&c.hits<=3?2:1)+'분','b');if(d>1.2&&Math.random()<.12*(d-1)*risk()){var fm=fallMin(Math.round(8*d)),fc=fallCost(fcost(20000,d));c.mins+=fm;cw('넘어짐 수리비'),S.cash-=fc;pop('빨리 달리다 넘어졌습니다 · +'+fm+'분, 수리비 '+won(fc),'b');crBanner('사고 · 수리비 '+won(fc)+' · '+fm+'분 늦음');hud()}};D3.onPedHit=function(foe,sw){pedHit(c,foe,sw)};D3.onSwCheck=function(){swCheck(c)};D3.onCam=function(fast){if(fast){var fa=D3.camOver>20?60000:FINE;c.fineAmt=fa;cw('과속 범칙금'),S.cash-=fa;addPts(15,'과속');S.stat.fine=(S.stat.fine||0)+1;c.fine=true;sfx('bad');shake();pop('후면단속 과속 · -'+won(fa),'b');hud()}else{sfx('good');pop('단속 구간 통과','c')}};D3.onPed=function(){c.pedEv=true;cw('보행자 보호 위반 범칙금'),S.cash-=50000;addPts(10,'보행자 보호 위반');S.stat.fine=(S.stat.fine||0)+1;c.fine2=true;sfx('bad');shake();pop('우회전 보행자 단속 · -50,000원','b');hud()};D3.onMiss=function(){c.mins+=1;sfx('bad');shake();pop('회전을 놓쳤습니다 · +1분','b')};D3.onJerk=function(){if(c.soup&&RUN&&RUN.idx===3){c.soupJ=(c.soupJ||0)+1;if(c.soupJ===1||c.soupJ===3)pop('국물이 출렁입니다','b')}};d3hooks(c);D3.area(c.sd);D3.show();$('d3route').textContent=sn(c)+' → '+c.dd;$('d3hint').textContent=S.stat.drv?'':(D3.veh==='walk'?(ctlJoy()?'조이스틱을 옆으로 밀어 인도 안에서 비켜 걷기 · 앞으로 밀면 뛰기':'왼쪽·오른쪽 버튼으로 인도 안에서 비켜 걷기'):ctlJoy()?'조이스틱: 앞으로 밀면 가속 · 뒤로 당기면 멈춤 · 옆으로 밀면 차로 변경':'왼쪽 · 오른쪽 버튼(또는 화면 양쪽)으로 차로 변경');if(S.own&&/^하야부시/.test(RIDE().name)&&!S.stat.haya){S.stat.haya=1;D3.firstRide()}S.stat.drv=1}c.no=String.fromCharCode(65+ri(0,5))+'-'+ri(1000,9999);S.stat.accN=(S.stat.accN||0)+1;
+ stop();sfx('good');memAccept(cur);S.offered++;S.accepted++;S.br.off++;S.rejStreak=0;S.phase='run';$('noteBox').innerHTML='';cur.fast=performance.now()-cur.at<4000;lastRc='';S.punW=0;if(cur.muk)toast('묵은지였던 이유: '+(cur.muk==='exile'?'유배지 · 빈차로 나와야 하는 먼 곳':cur.muk==='noelev'?'노엘베 '+cur.fl+'층 · 계단으로 올라가야 함':'과적 · 짐이 무거움'));var c=cur,el=0,last=performance.now(),hold=false,evDone=!c.ev,picked=false,asked=false,fk=[Math.random()<.55?.16:9,.6],fkI=0,drv=d3ok()&&d3init(),RT=c.route=[planRoute(c.pick,0,c.sd),planRoute(c.real,1,c.dd)],E0=RT[0].secs*1000,E1=E0+2400,E2=E1+800,E3=E2+RT[1].secs*1000,ar0=false,ar1=false,tcSeen=0,lastIdx=-1,mainEv=c.ev,sigVis=false,sigLeft=null,nv=['','','','',false],gate=false,gateT=0,endT=0,lastR=performance.now();lmPass(RT,c);if(forkWanted(c,0))fk[0]=.16;/* v0.69.8 지나가기·반드시 띄울 갈림길 */c.hits=0;if(drv){D3.isSoup=function(){return !!c.soup};D3.onHit=function(n){var d=dm();c.hits++;if(c.hits<=3)c.mins+=d>1.25?2:1;sfx('bad');shake();pop(n+' 충돌 · +'+(d>1.25&&c.hits<=3?2:1)+'분','b');if(d>1.2&&Math.random()<.12*(d-1)*risk()){var fm=fallMin(Math.round(8*d)),fc=fallCost(fcost(20000,d));c.mins+=fm;cw('넘어짐 수리비'),S.cash-=fc;pop('빨리 달리다 넘어졌습니다 · +'+fm+'분, 수리비 '+won(fc),'b');crBanner('사고 · 수리비 '+won(fc)+' · '+fm+'분 늦음');hud()}};D3.onPedHit=function(foe,sw){pedHit(c,foe,sw)};D3.onSwCheck=function(){swCheck(c)};D3.onCam=function(fast){if(fast){var fa=D3.camOver>20?60000:FINE;c.fineAmt=fa;cw('과속 범칙금'),S.cash-=fa;addPts(15,'과속');S.stat.fine=(S.stat.fine||0)+1;c.fine=true;sfx('bad');shake();pop('후면단속 과속 · -'+won(fa),'b');hud()}else{sfx('good');pop('단속 구간 통과','c')}};D3.onPed=function(){c.pedEv=true;cw('보행자 보호 위반 범칙금'),S.cash-=50000;addPts(10,'보행자 보호 위반');S.stat.fine=(S.stat.fine||0)+1;c.fine2=true;sfx('bad');shake();pop('우회전 보행자 단속 · -50,000원','b');hud()};D3.onMiss=function(){c.mins+=1;sfx('bad');shake();pop('회전을 놓쳤습니다 · +1분','b')};D3.onJerk=function(){if(c.soup&&RUN&&RUN.idx===3){c.soupJ=(c.soupJ||0)+1;if(c.soupJ===1||c.soupJ===3)pop('국물이 출렁입니다','b')}};d3hooks(c);D3.area(c.sd);D3.show();$('d3route').textContent=sn(c)+' → '+c.dd;$('d3hint').textContent=S.stat.drv?'':(D3.veh==='walk'?(ctlJoy()?'조이스틱을 옆으로 밀어 인도 안에서 비켜 걷기 · 앞으로 밀면 뛰기':'왼쪽·오른쪽 버튼으로 인도 안에서 비켜 걷기'):ctlJoy()?'조이스틱: 앞으로 밀면 가속 · 뒤로 당기면 멈춤 · 옆으로 밀면 차로 변경':'왼쪽 · 오른쪽 버튼(또는 화면 양쪽)으로 차로 변경');if(S.own&&/^하야부시/.test(RIDE().name)&&!S.stat.haya){S.stat.haya=1;D3.firstRide()}S.stat.drv=1}c.no=String.fromCharCode(65+ri(0,5))+'-'+ri(1000,9999);S.stat.accN=(S.stat.accN||0)+1;
  $('card').innerHTML='<div class="call"><div class="top"><span class="pf" style="--c:'+c.pf.c+'">'+c.pf.n+'</span><span class="tag">'+c.sd+' → '+c.dd+'</span></div>'+
  '<ul class="steps" id="steps">'+(isCar()?STEPSC:STEPS).map(function(s){return '<li>'+s+'</li>'}).join('')+'</ul><div class="tbar"><i id="prog" style="width:0"></i></div><div id="stepBox"><button class="ghost" id="cancelRun" style="width:100%;padding:8px">배정 취소 (배취)</button></div></div>';
  hud();
  function evCont(){if(c.cancel){cancelDone(c,c.cancelWhy||'cook',c.cancelMin||6);return}hold=false;last=performance.now()}
  function tOf(e){if(!drv)return Math.min(1,e/2400);return e<E0?.3*e/E0:e<E1?.3+.15*(e-E0)/2400:e<E2?.45+.05*(e-E1)/800:Math.min(1,.5+.5*(e-E2)/(E3-E2))}/* 현실 시간→진행 t: 구간마다 따로(가게까지 secs0, 조리 2.4초, 픽업 .8초, 배달 secs1) */
- function fireEv(e){if(e.type==='turn'){e.fired=true;D3.planTurn(e.dir,e.kind)}else if(e.type==='light')D3.planLight(e.red,e.rider);else if(e.type==='haz')D3.planHaz(e.h);
+ function fireEv(e){if(e.type==='turn'){e.fired=true;D3.planTurn(e.dir,e.kind)}else if(e.type==='light')D3.planLight(e.red,e.rider);else if(e.type==='haz')D3.planHaz(e.h);else if(e.type==='lm'){k3('lmPass');if(D3.lm)D3.lm(LMI[e.lm]||null,!!e.dest,e.dur)}/* 3D 연출은 L3 몫 */
   else if(e.type==='cam'){if(Math.random()<({'대로':.6,'이면도로':.3,'골목':.1,'보호구역':.9})[D3.kind])D3.planCam(!!S.gear.alert)}}
  function sigLbl(l){var h=$('sigBox').children&&$('sigBox').children[0],wk=D3&&D3.veh==='walk';if(h)h.textContent=wk?'보행 신호를 기다리는 중':l?'좌회전 화살표를 기다리는 중':'신호 대기 중';$('sigWait').innerHTML='기다림<small></small>';$('sigRun').innerHTML=wk?'무단횡단<small></small>':l?'그냥 꺾기<small></small>':'무시<small></small>';$('sigSkip').hidden=!!wk||isCar()}
  function navUpd(idx,R,lf){var box=$('navBox'),on=(idx===0||idx===3)&&!hold&&!D3.arriving(),tn=D3.turn,nx=null,n2=null,i,m,rem,nm,a,b2,t2,r2,dn;
+  R.navLost=!!(c.sp&&(c.sp==='dark'||c.sp==='mount')&&idx===3&&lf>=1-KB.SP.NAV_LOST);/* 특별 배달지: 마지막 구간 내비 끊김(작은 지도 '신호 약함') */
   if(!on){if(!box.hidden)box.hidden=true;mmHide();return}
   for(i=0;i<R.turns.length;i++)if(!R.turns[i].fired){if(!nx)nx=R.turns[i];else{n2=R.turns[i];break}}
   rem=Math.max(0,R.km*(1-lf));dn=idx===3?c.dd:c.sd;nm=roadName(D3.kind,dn,R.seg);
@@ -5706,7 +6078,7 @@ function complete(c){
  if(c.ret)note+=' · 복귀콜 잭팟. 빈차로 안 나와도 됩니다';
  lastRc='<div class="rc"><span class="small">배달 완료 · '+c.dd+'</span><b>+'+won(get-fuel)+'</b><div><span>배달료'+(c.cut?' (지사 수수료 '+won(c.cut)+' 뺀 금액)':'')+'</span><span>'+won(c.fee)+'</span></div><div><span>원천세 3.3%</span><span>-'+won(tax)+'</span></div>'+(c.tip?'<div><span>팁·보상금</span><span>'+won(c.tip)+'</span></div>':'')+(bonus?'<div><span>연속 완료 보너스</span><span>'+won(bonus)+'</span></div>':'')+(fuel?'<div><span>유류비</span><span>-'+won(fuel)+'</span></div>':'')+'<div><span>거리</span><span>'+(c.pf.id==='quick'?'직선 ':'앱 표시 ')+c.dist+'km · 실주행 '+c.real+'km</span></div>'+(c.drv&&(c.clean||c.hits)?'<div><span>주행</span><span style="color:'+(c.clean?'var(--go)':'var(--stop)')+'">'+(c.clean?'무사고 · 1분 단축':'충돌 '+c.hits+'회 · +'+Math.min(3,c.hits)+'분')+'</span></div>':'')+(c.speedSv?'<div><span>속도</span><span style="color:var(--go)">달린 만큼 '+c.speedSv+'분 일찍 닿았습니다'+(c.topT>=3?' · 기름을 더 먹었습니다':'')+'</span></div>':'')+(c.pedTot?'<div><span>들이받은 행인</span><span style="color:var(--stop)">'+c.pedTot+'명 · 사과·실랑이 +'+(2*c.pedTot)+'분</span></div>':'')+(c.fineSw?'<div><span>인도 주행·행인 신고 범칙금</span><span style="color:var(--stop)">-'+won(c.fineSwAmt||FINE)+'</span></div>':'')+(c.fine?'<div><span>후면단속 과속</span><span style="color:var(--stop)">-'+won(c.fineAmt||FINE)+'</span></div>':'')+(c.fine2?'<div><span>우회전 보행자 보호 위반</span><span style="color:var(--stop)">-50,000원</span></div>':'')+(c.fine3?'<div><span>신호위반 단속</span><span style="color:var(--stop)">-'+won(c.fineRed||FINE)+'</span></div>':'')+(c.bump?'<div><span>배달통 흔들림</span><span style="color:var(--stop)">'+c.bump+'회 · 음식 상태 나빠짐 기록</span></div>':'')+(c.fkN?'<div><span>갈림길 판단 '+c.fkN+'회</span><span style="color:'+(c.fk<0?'var(--go)':c.fk>0?'var(--stop)':'inherit')+'">'+(c.fk<0?c.fk+'분 단축':c.fk>0?'+'+c.fk+'분 손해':'시간 그대로')+'</span></div>':'')+'<div><span>시간</span><span style="color:'+(c.mins<=c.aim?'var(--go)':'var(--stop)')+'">목표 '+c.aim+'분 · 실제 '+c.mins+'분</span></div>'+(c.soupLeak?'<div><span>포장</span><span style="color:var(--stop)">국물이 샜습니다 · 별점이 조금 깎임</span></div>':'')+'</div>';
  toast('+'+won(get)+note);sfx(bonus?'combo':'coin');coins(Math.min(12,4+Math.round(get/1000)));pop('+'+won(get-fuel));if(S.combo>=2)pop(S.combo+'연속 완료','c');bump('hCash');
- if(!noisy&&Math.random()<(S.grit?.15:.05)+(S.wx!=='맑음'?.04:0)){var un=[],wxn=[];for(var i=0;i<NOTES.length;i++)if(S.notes.indexOf(i)<0&&(!NOTES[i][4]||NOTES[i][4].indexOf(c.dtype)>=0)){if(!NOTES[i][2])un.push(i);else if(NOTES[i][2]===S.wx)wxn.push(i)}
+ if(!noisy&&Math.random()<(S.grit?.15:.05)+(S.wx!=='맑음'?.04:0)){var un=[],wxn=[];for(var i=0;i<NOTES.length;i++)if(S.notes.indexOf(i)<0&&c.dtype!=='out'&&(!NOTES[i][4]||NOTES[i][4].indexOf(c.dtype)>=0)){if(!NOTES[i][2])un.push(i);else if(NOTES[i][2]===S.wx)wxn.push(i)}
   if(wxn.length&&(Math.random()<.75||!un.length))un=wxn;
   if(un.length){var k=pick(un);S.notes.push(k);S.stat.heart++;pn=k;NOTEHTML='<div class="note"><small>'+noteHead(k)+(NOTES[k][3]==='note'?'':' (기사에게는 들리지 않습니다)')+'</small>'+NOTES[k][1]+'<small style="margin:6px 0 0">보상: 보람 +1 · 쪽지함에 보관됨</small></div>'}}
  renderAll();tm=setTimeout(function(){if(pn!==null)story(/사장님|상인/.test(NOTES[pn][0])?['shop','owner','smile']:['door',NOTES[pn][0].indexOf('꼬마')>=0?'kid':null,NOTES[pn][3]==='note'?'note':'mind'],'<div class="stname">'+c.dd+' · '+c.dest+'</div>'+NOTEHTML+'<button class="big" id="noteOk">마음에 담고 출발</button>');else idle()},450);
@@ -5798,18 +6170,18 @@ var EV={
   {l:['“죄송합니다” 하고 넘긴다','“넵 죄송함다” 영혼 없이 넘기고 튄다'],s:'바로 다음 콜로',f:function(c){c.mins-=1;return '빠르게 빠져나왔습니다. 찜찜함은 남습니다.'}},
   {l:['“말씀 가려서 하세요” 야차 뜰래?','“반말하지 마시죠” 야차 뜰래?'],s:['반말은 못 참겠다','별점 테러 맞을 각오는 했다'],mg:'mole',mgL:4,f:function(c,w){return yacha(c,w,.35,'yell',function(c){c.tip+=2000;return '고객이 말문이 막히더니 “…죄송해요, 제가 오해했네요” 하고 사과합니다. 보상: 팁 2,000원.'},function(c){S.rage=5;S.stat.bad=(S.stat.bad||0)+1;return '말발에서 밀렸습니다. 고객 신고로 평점이 떨어져 다음 5건의 단가가 10% 깎입니다.'})}}]},
  pool:[
- {dt:['x'],chun:true,t:'천룡인 아파트',ends:[['0|win','참고 걸어 들어가면…'],['0|twist','참고 걸어 들어가다 보면…'],['0|mid','그냥 걸으면…'],['0|lose','못 참고 터지면…'],['1|win','말이 통하면…'],['1|mid','말이 반쯤 통하면…'],['1|lose','말이 꼬이면…'],['2|win','야차로 이기면…'],['2|lose','야차로 지면…']],d:'지하주차장도 지상도 오토바이는 못 들어갑니다. 입구에서부터 걸어 들어가야 하는 귀족 아파트입니다.',o:[
-  {l:['걸어서 다녀온다','“네네 귀족님” 걸어서 다녀온다'],s:['한숨부터 나온다','귀족님 앞에서는 참는 게 상책'],mini:'calm',f:function(c,r){S.chunMemo[c.dname]=1;
+ {dt:['x'],chun:true,t:'출입 규칙이 다른 단지',ends:[['0|win','참고 걸어 들어가면…'],['0|twist','참고 걸어 들어가다 보면…'],['0|mid','그냥 걸으면…'],['0|lose','못 참고 터지면…'],['1|win','말이 통하면…'],['1|mid','말이 반쯤 통하면…'],['1|lose','말이 꼬이면…']],d:'지하주차장도 지상도 오토바이는 못 들어갑니다. 입구에서부터 걸어 들어가야 하는, 출입 규칙이 다른 단지입니다. 정문 경비실에서 방문 등록을 안내합니다.',o:[
+  {l:['걸어서 다녀온다','“규칙이니까요” 걸어서 다녀온다'],s:['한숨부터 나온다','규칙이니 참는 게 상책'],mini:'calm',f:function(c,r){S.chunMemo[c.dname]=1;
    if(r==='win'){if(!c.lk)innAdd();
-    if(Math.random()<.12){c.dxB='twist';S.chunDoor[c.dname]=1;c.mins+=8;return '입구에서 숨을 삼키고 걸어 들어가는데 경비 아저씨가 슬쩍 손짓합니다. “기사님, 저기 쪽문으로 돌면 한참 가까워요. 아무한테도 말하지 마요.” 보상: 쪽문 위치를 알게 됐습니다. 이 아파트는 이제부터 2분씩 덜 걸립니다. 이번 왕복: 8분.'}
-    c.mins+=10;c.tip+=1500;return pick(['한숨을 꾹 누르고 걸어 들어갔습니다. 왕복 10분. 보상: 도보 배달 추가 1,500원이 인정됐습니다.','귀족님 소리가 목까지 올라왔지만 삼켰습니다. 왕복 10분. 보상: 도보 배달 추가 1,500원이 인정됐습니다.'])}
+    if(Math.random()<.12){c.dxB='twist';S.chunDoor[c.dname]=1;c.mins+=8;return '입구에서 숨을 삼키고 걸어 들어가는데 경비 아저씨가 방문 등록을 마치고 안내합니다. “기사님, 배달은 저기 쪽문으로 돌아가시면 한참 가깝습니다. 등록하신 기사님께만 안내해 드려요.” 보상: 쪽문 위치를 알게 됐습니다. 이 아파트는 이제부터 2분씩 덜 걸립니다. 이번 왕복: 8분.'}
+    c.mins+=10;c.tip+=1500;return pick(['한숨을 꾹 누르고 걸어 들어갔습니다. 왕복 10분. 보상: 도보 배달 추가 1,500원이 인정됐습니다.','“굳이 이렇게까지…” 소리가 목까지 올라왔지만 삼켰습니다. 왕복 10분. 보상: 도보 배달 추가 1,500원이 인정됐습니다.'])}
    if(r==='mid'){c.mins+=12;if(Math.random()<.5){c.tip+=1500;return '왕복 12분. 보상: 도보 배달 추가 1,500원이 인정됐습니다.'}return '왕복 12분을 걸었습니다.'}
-   c.mins+=15;return pick(['걸으면서 투덜거리다 경비원과 눈이 마주쳤습니다. “조용히 다니세요.” 손해: 15분.','화를 못 이기고 입구 화단을 발로 찼다가 경비원에게 한참 훈계를 들었습니다. 손해: 15분.'])}},
+   c.mins+=15;return pick(['걸으면서 투덜거리다 경비원과 눈이 마주쳤습니다. “단지 안에서는 조용히 이동해 주세요.” 손해: 15분.','화를 못 이기고 입구 화단을 발로 찼다가 경비원에게 한참 규칙 안내를 들었습니다. 손해: 15분.'])}},
   {l:['고객에게 전화해 정문 수령을 부탁한다','“정문까지만 좀 나와 주시죠” 전화한다'],s:['통하면 한결 편한데','말은 곱게 하자'],mini:'talk',talkSet:TALK_CHUN,f:function(c,r){S.chunMemo[c.dname]=1;
    if(r==='win'){c.mins+=2;return pick(['고객이 “…알겠어요, 정문으로 나갈게요” 하고 정문까지 나왔습니다. 손해: 2분.','“그럼 로비에서 받을게요.” 고객이 정문 앞까지 내려왔습니다. 손해: 2분.'])}
    if(r==='mid'){c.mins+=8;return '“음… 조금만 기다려요.” 고객이 한참 뒤에야 로비로 내려왔습니다. 손해: 8분.'}
    c.mins+=15;return pick(['"그냥 올라오세요." 통화가 길어지고 결국 걸어 올라갔습니다. 손해: 15분.','“귀찮게 정말…” 전화가 끊겼습니다. 결국 걸어 들어갔습니다. 손해: 15분.'])}},
-  {l:['“들여보내 주시죠” 경비원과 야차 뜰래?','“귀족이면 다냐” 정문 앞에서 야차 뜰래?'],s:['정문만 통과하면 되는데','실랑이가 길어질지도'],mg:'volley',mgL:5,f:function(c,w){S.chunMemo[c.dname]=1;return yacha(c,w,.25,'fight',function(c){c.mins+=2;return '경비원이 헛기침을 하더니 “…들어가세요” 하고 차단기를 올립니다. 정문을 그대로 통과했습니다. 손해: 2분.'},function(c){c.mins+=10;return '경비원이 무전기를 들자 사람들이 모여듭니다. 정문 밖에서 한참 실랑이하다 결국 걸어 들어갔습니다. 손해: 10분.'})}}]},
+  ]},
  {t:'"밖에 나가서 기다리세요"',d:'사장님 혼자 하는 가게라 손이 느립니다. 조리 대기 15분째, 밖은 춥습니다.',at:.36,o:[
   {l:'플랫폼에 조리 지연 신고',s:'신고하면 달래 주겠지',f:function(c){c.tip+=1500;return '조리 지연이 인정되어 대기 보상 1,500원이 들어왔습니다.'}},
   {l:'주방에 내 주문 순서를 확인한다',s:'시간 단축 시도',f:function(c){c.mins-=5;return '내 주문이 먼저 나왔습니다. 5분 절약.'}},
@@ -5838,7 +6210,7 @@ var EV={
   {l:'음식을 건넨다',s:'',f:function(c){S.stat.heart++;S.warm=true;return '아이 엄마가 말없이 핫팩을 쥐여 줍니다. 문 너머의 속마음: “눈 오는데 아이랑 집에서 따뜻하게 먹을 수 있어서 감사해요.” 보상: 핫팩(오늘은 추위로 느려지지 않음), 보람 +1.'}}]},
  {good:true,wx:'비',dt:['villa','apt','op'],t:'비에 젖지 않게',d:'“비 오는 날이라 죄송해요. 수건 걸어 뒀으니 쓰고 가세요.” 문고리에 마른 수건과 쪽지가 걸려 있습니다.',o:[
   {l:'헬멧의 물기를 닦고 간다',s:'',f:function(c){c.tip+=500;S.stat.heart++;S.warm=true;return '수건 밑에 500원짜리 동전과 사탕이 있습니다. 보상: +500원, 오늘은 비로 느려지지 않음, 보람 +1.'}}]},
- {t:'"음식 못 받았는데요"',foe:'cust',d:'배달을 마치고 10분 뒤 플랫폼에서 연락이 옵니다. 고객이 음식을 받지 못했다며 환불을 요구했습니다. 분명히 문 앞에 두고 왔습니다.',at:.9,o:[
+ {noOut:1,t:'"음식 못 받았는데요"',foe:'cust',d:'배달을 마치고 10분 뒤 플랫폼에서 연락이 옵니다. 고객이 음식을 받지 못했다며 환불을 요구했습니다. 분명히 문 앞에 두고 왔습니다.',at:.9,o:[
   {l:'배달 완료 사진을 제출한다',s:'증거로 방어',f:function(c){if(S.gear.cam||S.gear.hcam||Math.random()<.8)return '사진에 호수와 음식이 또렷하게 찍혀 있습니다. 플랫폼이 기사 귀책이 아니라고 판단했습니다. 보상: 배달료 그대로, 평점 불이익 없음.'+(S.gear.cam?' 블랙박스 영상까지 있어 다툴 여지가 없었습니다.':'');return '사진이 흔들려 호수가 안 보입니다. 플랫폼은 고객 말을 들어 줬습니다. 손해: '+pen(c)+'.'}},
   {l:['귀찮아서 그냥 넘어간다','또 시작이네… 귀찮아서 넘어간다'],s:'대응 안 함',f:function(c){return '환불 처리됐습니다. 손해: '+pen(c)+'. 같은 고객이 또 그럴 수 있습니다.'}},
   {l:['“문 앞에 뒀습니다” 야차 뜰래?','“문 앞에 분명히 뒀어요” 야차 뜰래?'],s:['억울해서 못 넘어가겠다','또 내가 물어내는 건 싫다'],mg:'mole',mgL:4,f:function(c,w){return yacha(c,w,.3,'yell',function(c){return '고객이 사진을 다시 보더니 “…제가 옆집 걸 착각했나 봐요” 하고 말을 흐립니다. 환불 요청이 취소됐습니다. 보상: 차감 없음, 평점 불이익 없음.'},function(c){return '말싸움에서 밀렸습니다. 플랫폼은 고객 말을 들어 줬습니다. 손해: '+pen(c)+'.'})}}]},
@@ -5950,6 +6322,81 @@ var EV={
  ]};
 EV.good=EV.pool.filter(function(e){return e.good});
 EV.chun=EV.pool.filter(function(e){return e.chun})[0];
+/* v0.69.8 명소·특별한 배달지 사건 7개 (docs/LANDMARKS.md (c)(d)). lk=명소 종류로 걸러냄 · spk=특별 배달지로 걸러냄. 말투는 [순한맛, 매운맛] 두 벌.
+   명소 사건은 인파 단계와 상관없이 '시비'(cw)가 아니라서 4단계 이상에서도 나올 수 있고, 사람 사이로 빠져나가는 선택지는 일부러 두지 않았다. 일부러 다투는(야차) 선택지도 없다 */
+(function(){
+ function callOk(){return Math.random()<KB.CALL_OK_P+talk()}
+ function josa(n){return /옷$/.test(n)?'이':'가'}
+ var PLW={river:'배달존 표지 앞',beach:'입구 계단 앞',stn:'출구 앞',park:'잔디밭 가장자리',lake:'호숫가 길목'};
+ /* ---- 명소 사건 3개 ---- */
+ EV.pool.push(
+ {dt:['out'],lk:['river','beach','stn','park','lake'],t:'손님이 안 보입니다',at:.95,sc:['road',null,''],
+  d:function(c){var cn=(c.clue&&c.clue.n)||'파란 모자',pl=PLW[(LMI[c.lm]||{}).k]||'약속 장소';
+   return kt('도착했다고 알림을 보냈습니다. '+pl+'에 '+cn+josa(cn)+' 셋입니다. 어느 분이 손님일까요?',pl+'에 섰는데 '+cn+josa(cn)+' 왜 셋이냐고… 알림은 보냈는데 아무도 손을 안 든다.',c)},o:[
+  {l:['손님께 전화를 건다','“저 지금 도착했는데 어디세요?” 전화부터 건다'],s:['받으면 바로 찾는데','받아라 제발'],f:function(c){
+   if(callOk()){c.mins+=1;return kt('전화를 받자마자 멀리서 손을 흔드는 분이 보였습니다. 손해: 1분.','받자마자 손 번쩍. 진작 전화할걸. 손해: 1분.',c)}
+   c.mins+=3;return kt('신호음만 길게 갔습니다. 한참 뒤 “지금 나가요” 문자가 와서 겨우 만났습니다. 손해: 3분.','안 받는다… 한참 뒤에야 “지금 나가요”. 겨우 만났다. 손해: 3분.',c)}},
+  {l:['사진 찍어 보내고 표지 앞에서 기다린다','주변 사진 찍어 보내 놓고 가만히 서서 기다린다'],s:'확실 · +2분',f:function(c){c.mins+=2;return kt('주변 사진을 보냈더니 손님이 사진 속 간판을 보고 찾아왔습니다. 손해: 2분.','사진 한 장 보냈더니 손님이 알아서 찾아왔다. 이게 제일 편하다. 손해: 2분.',c)}},
+  {l:['인파를 돌며 직접 찾는다','사람 사이를 뱅뱅 돌며 직접 찾는다'],s:['0~5분 · 운에 달림','복불복 0~5분'],f:function(c){var m=ri(0,5);c.mins+=m;
+   return m<=1?kt('몇 걸음 만에 손님과 눈이 마주쳤습니다. 손해: '+m+'분.','두 바퀴 만에 발견. 오늘 눈이 좋다. 손해: '+m+'분.',c):kt('인파를 한참 돌다가 손을 흔드는 손님을 만났습니다. 손해: '+m+'분.','사람 사이를 한참 뱅뱅. 겨우 만났다. 손해: '+m+'분.',c)}}]},
+ {dt:['out'],lk:['stn','street'],t:'공연이 끝나 사람이 쏟아져 나옵니다',at:.7,sc:['road',null,''],cond:function(c){return S.clock>=1260},
+  d:function(c){return kt('근처 공연장이 막 끝났는지 출구와 골목에서 사람이 한꺼번에 쏟아져 나옵니다. 배달지 앞 길이 걸어가는 사람들로 가득 찼습니다.','공연 끝! 출구에서 사람이 폭포처럼 쏟아진다. 앞 길이 통째로 막혔다.',c)},o:[
+  {l:['빠질 때까지 기다린다','한 템포 쉬면서 빠질 때까지 서 있는다'],s:'확실 · +3분',f:function(c){c.mins+=3;return kt('인파가 빠질 때까지 길가에서 기다렸습니다. 손해: 3분.','사람이 빠질 때까지 길가에서 폰만 봤다. 손해: 3분.',c)}},
+  {l:['반대편 출구로 돌아간다','큰길 돌아서 반대편 출구로 간다'],s:'확실 · +1분',f:function(c){c.mins+=1;return kt('반대편 출구 쪽은 한결 한산했습니다. 손해: 1분.','반대편은 텅텅. 진작 돌걸 그랬다. 손해: 1분.',c)}},
+  {l:['손님께 큰길로 나와 달라고 부탁한다','“큰길까지만 나와 주세요” 전화한다'],s:['받아 주면 빠른데','통하면 한결 편한데'],f:function(c){
+   if(callOk()){c.mins+=1;return kt('손님이 큰길 모퉁이까지 나와 주었습니다. 손해: 1분.','손님이 큰길까지 나와 줬다. 고맙다. 손해: 1분.',c)}
+   c.mins+=3;return kt('통화가 잘 안 돼서 결국 인파가 빠질 때까지 기다렸습니다. 손해: 3분.','전화가 안 닿는다. 결국 기다렸다. 손해: 3분.',c)}}]},
+ {dt:['out'],lk:['river'],t:'배달존에 기사들이 줄을 섰습니다',at:.8,sc:['road',null,''],cond:function(c){return !!festToday()||(wkEnd()&&S.clock>=1140&&S.clock<1260)},
+  d:function(c){return kt('배달존 입구부터 다른 기사님들이 줄을 서 있습니다. 한 분씩 손님을 만나고 나오는 중입니다.','배달존 앞에 기사들이 줄을 쭉 섰다. 한 명 나오면 한 명 들어가는 식이다.',c)},o:[
+  {l:['줄 서서 기다린다','순서 지켜서 줄 선다'],s:'확실 · +3분',f:function(c){c.mins+=3;return kt('차례를 기다려 손님을 만났습니다. 손해: 3분.','줄 서서 기다렸다. 어쩌겠나. 손해: 3분.',c)}},
+  {l:['손님께 전화해 배달존 끝에서 받는다','“줄이 길어서 끝에서 받아 주세요” 전화한다'],s:['받아 주면 빠른데','통하면 한결 편한데'],f:function(c){
+   if(callOk()){c.mins+=1;return kt('손님이 배달존 끝으로 걸어 나와 주었습니다. 손해: 1분.','손님이 끝까지 걸어 나와 줬다. 손해: 1분.',c)}
+   c.mins+=3;return kt('통화가 안 돼서 결국 줄을 섰습니다. 손해: 3분.','전화가 안 된다. 결국 줄 섰다. 손해: 3분.',c)}}]}
+ );
+ /* ---- 특별한 배달지 사건 4개 (반전·따뜻한 결말) ---- */
+ function darkEnd(c){var r=ri(0,2);
+  if(r===0){S.sinceRest=Math.max(0,(S.sinceRest||0)-5);return kt('불 켜진 창문이 열리더니 야간 경비원 어르신이 귤을 내밉니다. “고생 많아요.” 피로가 조금 풀렸습니다.','창문이 열리더니 경비원 어르신이 귤을 내민다. “놀랐지?” 귤 두 개 받음. 무서운 건 나였다. 피로 -5분.',c)}
+  if(r===1){c.tip+=KB.PRE_TIP;return kt('밤샘 작업 중인 그림 작가가 문을 열고 웃습니다. “많이 무서웠죠?” 따뜻한 말과 함께 팁 '+won(KB.PRE_TIP)+'.','밤샘 그림 작가가 문을 열더니 깔깔 웃는다. “무서웠죠?” 사과의 팁 '+won(KB.PRE_TIP)+'. 간 떨어질 뻔한 건 나다.',c)}
+  c.mins=Math.max(0,c.mins-1);return kt('고양이 밥을 주던 학생이 손전등을 비춰 줍니다. “저 집이에요, 저 집!” 덕분에 1분을 아꼈습니다.','고양이 밥 주던 학생이 손전등 켜고 달려온다. “저 집이에요!” 구세주다. -1분.',c)}
+ EV.pool.push(
+ {dt:['villa','inst','shop'],spk:['dark'],t:'여기가 맞나요?',at:.9,sc:['door',null,''],
+  d:function(c){return kt('가로등이 꺼진 골목 끝입니다. 문 앞이 생각보다 어둡고, 창문 하나에만 불이 켜져 있습니다.','문 앞이 생각보다 어둡다. 가로등은 나갔고 창문 하나만 켜져 있다. 아 여기 진짜 맞냐…',c)},o:[
+  {l:['손님께 전화를 건다','“저 앞에 왔는데 여기 맞죠?” 전화한다'],s:['받으면 바로 확인','제발 받아라'],f:function(c){
+   if(callOk()){c.mins+=1;return kt('“네, 거기 맞아요!” 확인이 끝났습니다. 손해: 1분. ',' “네 맞아요!” 확인 끝. 손해: 1분. ',c)+darkEnd(c)}
+   c.mins+=3;return kt('연결이 늦어져 한참 서 있었습니다. 손해: 3분. ','전화가 한참 안 닿는다. 손해: 3분. ',c)+darkEnd(c)}},
+  {l:['휴대폰 불빛으로 문패를 확인한다','폰 손전등으로 문패부터 확인한다'],s:'확실 · +1분',f:function(c){c.mins+=1;return kt('휴대폰 불빛으로 문패를 비춰 주소를 확인했습니다. 손해: 1분. ','폰 불빛으로 문패 확인. 주소 맞다. 손해: 1분. ',c)+darkEnd(c)}},
+  {l:['그냥 문 앞에 두고 간다','어두우니 대충 문 앞에 두고 튄다'],s:['오배달 위험','빨리 끝내고 싶다'],f:function(c){
+   if(Math.random()<KB.SP.DARK_MISS_P){c.mins+=8;return kt('다른 집이었습니다. 연락을 받고 정정 배달을 다녀왔습니다. 손해: 8분.','옆집이었다. 정정 배달 다녀왔다. 확인 한 번이 8분이다. 손해: 8분.',c)}
+   c.mins=Math.max(0,c.mins-1);return kt('다행히 맞는 집이었습니다. 1분을 아꼈습니다. 하지만 운이 좋았을 뿐입니다.','다행히 맞는 집이었다. 이건 운이다. 다음엔 확인하자. -1분.',c)}}]},
+ {dt:['villa'],spk:['mount'],t:'신호가 약합니다',at:.88,sc:['road',null,''],
+  d:function(c){return kt('산길로 들어서자 지도 신호가 약해졌습니다. 갈림길이 두 갈래인데 어디가 맞는지 알 수 없습니다.','산길 들어오자마자 신호가 반 토막. 갈림길인데 어디로 가야 하는지 모르겠다.',c)},o:[
+  {l:['마지막으로 본 길대로 간다','마지막으로 본 지도 기억대로 밀고 간다'],s:['0~4분 · 운에 달림','복불복'],f:function(c){var m=ri(0,4);c.mins+=m;
+   return kt('기억을 더듬어 갔더니 길이 맞았습니다. 손해: '+m+'분. '+mountEnd(c),'기억대로 갔더니 맞았다. 손해: '+m+'분. '+mountEnd(c),c)}},
+  {l:['손님께 전화해 길을 묻는다','“산길에서 길을 잃었어요” 전화한다'],s:['산이라 잘 안 터질 수 있음','터지면 다행'],f:function(c){
+   if(Math.random()<Math.max(0,1-(1-KB.CALL_OK_P-talk())*1.5)){c.mins+=1;return kt('전화가 연결돼 길을 들었습니다. 손해: 1분. '+mountEnd(c),'다행히 한 줄 터졌다. 길 들었다. 손해: 1분. '+mountEnd(c),c)}
+   c.mins+=3;return kt('전화가 끊겨 다시 걸었습니다. 손해: 3분. '+mountEnd(c),'산이라 전화가 끊긴다. 다시 걸었다. 손해: 3분. '+mountEnd(c),c)}},
+  {l:['왔던 갈림길로 돌아가 다시 본다','왔던 갈림길까지 돌아가서 다시 확인한다'],s:'확실 · +2분',f:function(c){c.mins+=2;return kt('갈림길까지 돌아가 표지를 다시 확인했습니다. 손해: 2분. '+mountEnd(c),'갈림길로 돌아가 다시 봤다. 이게 맞았다. 손해: 2분. '+mountEnd(c),c)}}]},
+ {dt:['villa'],spk:['hill'],t:'계단 위 주소',at:.92,sc:['door','gran','smile'],who:'동네 어르신',
+  d:function(c){return kt('좁은 계단이 위로 끝없이 이어지고, 집들은 층층이 붙어 있습니다. 주소 표지판이 계단마다 달라 어느 쪽인지 찾기가 어렵습니다.','계단이 위로 쭉 이어지고 집마다 번지수가 제각각이다. 숨이 차기 전에 주소부터 찾아야 한다.',c)},o:[
+  {l:['계단 아래 어르신께 여쭙는다','계단 아래 앉아 계신 어르신께 길을 여쭙는다'],s:'확실 · +1분',f:function(c){c.mins+=1;
+   var yo=Math.random()<.35;if(yo)S.sinceRest=Math.max(0,(S.sinceRest||0)-5);
+   return kt('“그 집이면 저쪽 계단 끝에서 두 번째예요. 올라가는 길에 조심해요.” 어르신이 친절하게 알려 주셨습니다.'+(yo?' 요구르트까지 쥐여 주셨습니다. 피로 -5분.':'')+' 손해: 1분.','“그 집이면 저 계단 끝에서 두 번째여.” 어르신이 앞장서 가르쳐 주신다.'+(yo?' 요구르트까지 받았다. 피로 -5분.':'')+' 손해: 1분.',c)}},
+  {l:['지도를 크게 키워 찾는다','지도를 최대로 키워 번지수를 맞춰 본다'],s:'+2분',f:function(c){c.mins+=2;return kt('지도를 키워 번지수를 하나씩 맞춰 가며 찾았습니다. 손해: 2분.','지도 확대해서 번지수를 하나씩 맞춰 찾았다. 손해: 2분.',c)}},
+  {l:['계단을 다 올라가 본다','일단 끝까지 올라가 본다'],s:['0~4분 · 운에 달림','복불복'],f:function(c){var m=ri(0,4);c.mins+=m;c.tip+=Math.random()<.4?KB.PRE_TIP:0;
+   return kt('계단 끝에서 손님이 손을 흔들고 있었습니다. “올라오느라 힘들었죠, 고마워요.” 손해: '+m+'분.','계단 끝에서 손님이 손을 흔든다. “올라오느라 고생했어요!” 숨이 차도 뿌듯하다. 손해: '+m+'분.',c)}}]},
+ {dt:['apt'],spk:['lux'],t:'보안 데스크',at:.9,sc:['gate','guard',''],who:'경비원',
+  d:function(c){return kt('단지 정문 데스크에 안내문이 붙어 있습니다. “방문 차량·배달은 정문에서 등록해 주세요.” 요청사항: “수저 빼 주세요 · 노크 두 번 · 1층에 두지 마세요”','정문 데스크 안내문: “방문 차량·배달은 정문에서 등록해 주세요.” 요청사항: “수저 빼 주세요 · 노크 두 번 · 1층에 두지 마세요” 규칙이 많은 곳이다.',c)},o:[
+  {l:function(c){return isCar()?['차창을 내리고 이름을 적는다','차에서 내려 이름부터 적는다']:['헬멧 벗고 이름 적는다','헬멧 벗고 이름이랑 연락처 적는다']},s:'확실 · +'+KB.GATE.ID+'분',f:function(c){c.mins+=KB.GATE.ID;luxTip(c);
+   return kt('경비원이 정중하게 등록을 도와주었습니다. “안내가 길어 죄송합니다. 올라가세요.” 손해: '+KB.GATE.ID+'분.','경비원이 정중하게 등록을 마쳐 준다. “번거로우시죠. 올라가세요.” 규칙은 규칙이다. 손해: '+KB.GATE.ID+'분.',c)+luxMsg(c)}},
+  {l:['화물 엘리베이터로 안내받는다','“배달은 화물 엘리베이터로 안내합니다” 따라간다'],s:'확실 · +1분',f:function(c){c.mins+=1;luxTip(c);
+   return kt('경비원이 화물 엘리베이터까지 안내해 주었습니다. 요청사항대로 노크를 두 번 했습니다. 손해: 1분.','경비원이 화물 엘리베이터까지 길을 안내해 준다. 노크 두 번, 요청사항 완료. 손해: 1분.',c)+luxMsg(c)}}]}
+ );
+ function mountEnd(c){var r=Math.random();
+  if(r<.5){S.sinceRest=Math.max(0,(S.sinceRest||0)-5);return kt('길 끝 마당에서 손님이 손을 흔듭니다. “먼 길 오셨죠? 물 한잔 하세요.” 피로 -5분.','마당에서 손님이 손을 흔든다. “먼 길 오셨죠? 물 한잔 하고 가요.” 피로 -5분.',c)}
+  return kt('길 끝 마당에서 손님이 반갑게 맞이합니다. “여기까지 와 줘서 정말 고마워요.”','마당에서 손님이 반갑게 손을 흔든다. “여기까지 와 줘서 고마워요!” 산길 오른 보람이 있다.',c)}
+ function luxTip(c){c.luxT=Math.random()<KB.SP.LUX_TIP_P?ri(KB.SP.LUX_TIP[0]/100,KB.SP.LUX_TIP[1]/100)*100:0;if(c.luxT)c.tip+=c.luxT}
+ function luxMsg(c){return c.luxT?kt(' 배달을 받은 주민이 고맙다며 팁 '+won(c.luxT)+'을 건넸습니다.',' 받은 주민이 “고생하셨어요” 하며 팁 '+won(c.luxT)+'을 쥐여 준다.',c):''}
+})();
 /* 도보 대응(v0.61): 탈것을 전제한 사건은 nowalk/nodoja 로 거르거나, walk 로 도보 문구·선택지를 따로 둡니다 */
 (function(){function ev(t){return EV.pool.filter(function(x){return x.t===t})[0]}var e;
  if((e=ev('깜빡이 없이 끼어든 차')))e.nodoja=1;if((e=ev('경찰 단속')))e.nodoja=1;if((e=ev('“헬멧 왜 쳐다봐?”')))e.nowalk=1;
@@ -6038,7 +6485,7 @@ EV.liewan={at:.36,t:'구라조완',ends:[['0|win','차분히 말해 보면…'],
 EV.liedae={at:.36,t:'구라조대',d:function(c){return (HOT?'“얼마나 걸려요?” 사장님: <b>“'+pick(OWNERSAY)+'”</b> ':'')+'“'+c.cook+'”이라더니 '+sn(c)+'에는 앞 주문이 줄줄이 밀려 있습니다. 조리 대기 시간을 짧게 올려 기사부터 부른 겁니다. 10분 넘게 걸릴 것 같습니다.'},o:LIEOPT};
 
 /* ---------- 전체 화면 스토리 장면 ---------- */
-var SC={'5층인데 엘리베이터가 없습니다':['hall',null,''],'"야, 왜 이제 와?"':['door','cust','angry'],'천룡인 아파트':['gate','guard',''],'"밖에 나가서 기다리세요"':['shop','owner','busy'],
+var SC={'5층인데 엘리베이터가 없습니다':['hall',null,''],'"야, 왜 이제 와?"':['door','cust','angry'],'출입 규칙이 다른 단지':['gate','guard',''],'"밖에 나가서 기다리세요"':['shop','owner','busy'],
  '봉지가 2개 나왔습니다':['shop','owner','busy'],'301호와 310호':['hall',null,''],'"비 오는데 고생이 많아요"':['door','gran','smile'],'문 앞의 음료수':['door',null,'note'],
  '요청사항: 벨은 누르지 말아 주세요':['door',null,'note'],'눈 쌓인 골목 끝 집':['door','kid','smile'],'비에 젖지 않게':['door',null,'note'],'"늦게까지 고생하시네요"':['shop','owner','smile'],
  '"별 다섯 개 드렸어요"':['phone',null,''],'"음료가 빠졌어요"':['phone',null,'call'],'"기사님, 이것 좀 보세요"':['shop','owner','smile'],'구라조완':['shop','owner','empty'],'구라조대':['shop','owner','empty'],'미끄러졌습니다':['road',null,''],'좌회전 금지, P턴 구간':['road',null,''],'"음식 못 받았는데요"':['phone',null,'call'],'배달거지':['phone',null,'call'],'깜빡이 없이 끼어든 차':['road','car','angry'],'급정거한 택시':['road','car','angry'],'경찰 단속':['road','cop',''],'무단횡단':['road','ped','angry'],'오배달을 알아챘습니다':['hall',null,'']};
@@ -6229,7 +6676,7 @@ var evCb=null;
 function heatCells(){var k=Math.floor((S.heat||0)/20),s='',i;for(i=0;i<5;i++)s+=i<k?'▮':'▯';return s}
 function heatTxt(){return '분노 '+heatCells()}
 function heatFlash(){toast('참을 만큼 참았다.');try{if(document.createElement&&document.body){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:9999;pointer-events:none;box-shadow:inset 0 0 0 8px #ff2a2a,inset 0 0 70px 24px rgba(255,42,42,.65);opacity:1;transition:opacity .9s';document.body.appendChild(d);setTimeout(function(){d.style.opacity='0'},150);setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},1400)}}catch(e){}}
-function heatAdd(n){var o=S.heat||0;S.heat=Math.max(0,Math.min(100,o+n));if(o<100&&S.heat>=100){S.stat.heatFull=(S.stat.heatFull||0)+1;heatFlash()}}/* 임시값 */
+function heatAdd(n){if(n>0&&crowdWalkNow())return;/* 인파 4단계 이상 구역에서는 분노 게이지가 오르지 않음 */var o=S.heat||0;S.heat=Math.max(0,Math.min(100,o+n));if(o<100&&S.heat>=100){S.stat.heatFull=(S.stat.heatFull||0)+1;heatFlash()}}/* 임시값 */
 function yachaLocked(e,op){return !!((op.mg||op.fun)&&!e.hot&&(S.heat||0)<100)}
 function isConflict(e){return e.o.some(function(op){return op.mg||op.fun})}
 function heatFromOp(e,op,b){var add=0;if(b==='twist')b='win';
@@ -6552,7 +6999,7 @@ function showEvent(c,cb){evCb=cb;var e=c.ev,sc=e.sc||SC[e.t]||['door',null,''];s
   return '<button class="opt" data-ev="'+i+'"><b>'+tx(o.l,c)+'</b>'+(mk||mn||o.fun?'<em class="mgtag"'+(mn?' style="background:#7fd4ff"':'')+'>미니게임</em>':'')+'<span>'+tx(o.s,c)+'</span>'+(yc?'<span style="display:block;font-size:11px;opacity:.8">오늘 '+((S.today.yc||0)+1)+'번째 · 피로 +15분'+((S.today.yc||0)>=2?' · 손이 떨림':'')+'</span>':'')+'</button>'}).join(''))}
 
 /* ---------- 마감·리스료 ---------- */
-var DTN={villa:'빌라·주택',apt:'아파트',op:'오피스텔',gosi:'고시원',motel:'숙소',shop:'가게·상가',inst:'병원·학교·사무실'};
+var DTN={villa:'빌라·주택',apt:'아파트',op:'오피스텔',gosi:'고시원',motel:'숙소',shop:'가게·상가',inst:'병원·학교·사무실',out:'역·공원·해변(야외)'};
 function deeds(){
  var t=S.today,d=t.dt||{},ks=Object.keys(d).sort(function(a,b){return d[b]-d[a]}),h='';if(!t.cnt)return '';
  h+='오늘 <b>'+t.cnt+'곳</b>에 끼니를 날랐습니다. '+ks.slice(0,3).map(function(k){return (DTN[k]||k)+' '+d[k]+'곳'}).join(', ')+'.';
@@ -7258,7 +7705,7 @@ introStart(function(){if(S.bike&&S.why)ready();else contract()});
 })();
 
 /* ---------- 테스트 배포 설정: 이 세 줄만 고치면 됩니다 ---------- */
-try{window.CJT={season:season,realWx:realWx,applyReal:applyReal,wxFromCode:wxFromCode,wxText:wxText,getS:function(){return S},K3:K3,
+try{window.CJT={season:season,realWx:realWx,applyReal:applyReal,wxFromCode:wxFromCode,wxText:wxText,getS:function(){return S},K3:K3,lmx:{crowdLv:crowdLv,festRoll:festRoll,festToday:festToday,lmPick:lmPick,LMI:LMI,spPick:spPick,lmDest:lmDest,lmEvPick:lmEvPick,wkEnd:wkEnd,forkForced:forkForced,kickBanOn:kickBanOn,festGateOn:festGateOn,PL:PL},
  /* 검사용(v0.65): 새 상황을 억지로 띄워 화면을 찍어 볼 때 씁니다. 게임 규칙에는 쓰이지 않습니다 */
  find:function(pred,max){for(var i=0;i<(max||3000);i++){stop();offer();if(pred(cur))return true}stop();return false},
  force:function(title,c0){var c,e,i,L;stop();c=cur=genCall();Object.assign(c,c0||{});S.phase='run';
@@ -7267,7 +7714,7 @@ try{window.CJT={season:season,realWx:realWx,applyReal:applyReal,wxFromCode:wxFro
   else{L=dexEvents().filter(function(x){return x.t===title});e=L[0]}
   if(!e)return false;c.ev=e;showEvent(c,function(){});return true}
 ,tireAt:tireAt,wearFix:wearFix,wearing:wearing,fallMin:fallMin,mkCode:mkCode,readCode:readCode,applyCode:applyCode,pedHit:pedHit,pedHitEv:pedHitEv,pedPolice:pedPolice,swCheck:swCheck,getPend:function(){return PEND},louPost:louPost,louS:louS,louSync:louSync,louFame:louFame,louDrafts:louDrafts,louMoney:louMoney,louAll:louAll,louBest:louBest,louScore:louScore,louSamples:louSamples,louHzZone:louZoneForTest,fixDef:fixDef,fixLoaded:fixLoaded,setS:function(x){S=x},d3init:d3init,getD3:function(){return D3},funAsk:funAsk,showEvent:showEvent,getCur:function(){return cur},setCur:function(c){cur=c},runOp:runOp,memSet:memSet,mgPick:mgPick,heatAdd:heatAdd,yachaCost:yachaCost,miniAsk:miniAsk,mgFinish:mgFinish,renderDex:renderDex,pickEv:pickEv,genCall:genCall,nextDay:nextDay,memCall:memCall,EV:EV,dexSlots:dexSlots,dexEvents:dexEvents,getMGQ:function(){return MGQ},setMGQ:function(q){MGQ=q},evRes:evRes,pickFork:pickFork,FORKS:FORKS,forkVar:forkVar,eventVar:eventVar,deepSub:deepSub,vehAct:vehAct,nextGoal:nextGoal,stageN:stageN,fixLoaded:fixLoaded,idle:idle,hud:hud,msGet:msGet,msResolve:msResolve,msLast:msLast,renderAll:renderAll}}catch(e){}
-var CONFIG={version:'0.69.7',feedback:'',build:'2026-12-16'};
+var CONFIG={version:'0.69.8',feedback:'',build:'2026-12-16'};
 function hotLabel(){try{setTgl('hotBtn','말투',HOT?'현장 말투 그대로':'순하게 다듬은 말투',HOT,'매운맛','순한맛')}catch(e){}}hotLabel();
 try{$('inVer').textContent='v'+CONFIG.version.replace(/\.0$/,'')+' · 체험판'}catch(e){}
 try{$('verTxt').textContent='v'+CONFIG.version+' · '+CONFIG.build;if(CONFIG.feedback)$('fbBtn').hidden=false}catch(e){}
