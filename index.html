@@ -246,7 +246,9 @@ input[type=text]:focus{border-color:var(--amber);outline:0}
 .map .nav .ar{font-size:40px;line-height:1;color:#ffc93c;font-weight:700}
 .map .nav b{display:block;font-size:22px;line-height:1.15}.map .nav small{display:block;font-size:12.5px;color:#c9ced8}
 .map .nav .ln{display:flex;gap:4px}.map .nav .ln i{width:17px;height:26px;border-radius:4px;background:#3b404c}.map .nav .ln i.t{background:#ffc93c}.map .nav .ln i.me{outline:2px solid #fff;outline-offset:1px}
-.map .nav.ok{border-color:#31c476}.map .nav.ok .ar,.map .nav.ok .ln i.t{color:#31c476;background-color:transparent}.map .nav.ok .ln i.t{background:#31c476}
+.map .nav.ok{border-color:#31c476}
+.nav.warn{border-color:#f08a24}.nav.warn small{color:#ffb060}/* v0.70 직접 꺾기: 너무 빠를 때 주황 */
+#d3ui.steer .joyz .joyb{border-left:9px solid #31c476;border-right:9px solid #31c476}/* v0.70 핸들 구간: 조이스틱 받침 좌우를 강조 */.map .nav.ok .ar,.map .nav.ok .ln i.t{color:#31c476;background-color:transparent}.map .nav.ok .ln i.t{background:#31c476}
 .map .nav{left:12px;right:12px;transform:none;max-width:none;white-space:normal}
 .map .nav>span:nth-child(2){flex:1;min-width:0}
 .map .nav b,.map .nav small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -511,6 +513,7 @@ button.no{padding:10px 8px;font-size:14px;border-radius:14px}
   <button class="tgl" id="ctlBtn" style="margin-top:10px" type="button" role="switch" aria-checked="false">조작 방식</button>
   <button class="tgl" id="lefBtn" style="margin-top:10px" type="button" role="switch" aria-checked="false">버튼 위치: 오른손잡이</button>
   <button class="tgl" id="autoBtn" style="margin-top:10px" type="button" role="switch" aria-checked="false">자동 운전(조작 최소): 끔</button>
+  <button class="tgl" id="turnBtn" style="margin-top:10px" type="button" role="switch" aria-checked="false">교차로 회전: 직접</button>
   <button class="ghost" id="admBtn" style="width:100%;margin-top:10px">관리자 화면 (별 회계 견본)</button>
   <button class="ghost" id="codeMake" style="width:100%;margin-top:10px">이어하기 코드 만들기</button>
   <button class="ghost" id="codeLoad" style="width:100%;margin-top:10px">코드로 이어하기</button>
@@ -2935,7 +2938,21 @@ var KB={
  FEST:{P:.15,GAP:7,DETOUR:[3,5],MUL:3,SURGE_AT:[1170,1260],
   CLOSE:{ydfire:[[900,1440]],gafire:[[930,1440],[1110,1440],[1020,1440]],ydspring:[[1080,1440]]}, /* [사실] 여의동로 15~24시, 다리 위층 15:30~·아래층 18:30~, 민락수변로 17시~. 봄꽃 시간은 임시값 */
   STOP:2,PLEAD_P:.25,RENT_WALK:4}, /* STOP(통제선 앞에 세우고 걷기)·PLEAD_P(사정이 통할 확률)·RENT_WALK(킥보드 대여 중지로 걷는 분)는 임시값 */
- CROWD_LV:{L1:.25,L2:.55,ALLEY_MAX:2,TRIP_MAX:2,WALK_LV:4,FEST_LV:5}
+ CROWD_LV:{L1:.25,L2:.55,ALLEY_MAX:2,TRIP_MAX:2,WALK_LV:4,FEST_LV:5},
+ /* ---- (11) 교차로 직접 회전 (v0.70, docs/TURNS.md) — 아래 숫자는 모두 임시값 ---- */
+ TURN_V2:true, /* false 면 예전 1/4 원 자동 회전 그대로(되돌리기 스위치, 한 버전만 남김) */
+ TURN_PRE:1,TURN_POST:2,TURN_MAX:12, /* 정지선 뒤 PRE m 에서 핸들 구간 시작 · 건너편 끝 POST m 을 넘으면 지나침 · 구간 최대 MAX 초 */
+ TURN_RMIN:{walk:.4,kick:2.5,cyc:3,pas:3.5,moto:4,car:6}, /* 가장 작은 회전 반지름(m). 큰 바이크는 +1 */
+ TURN_GRIP:{walk:0,kick:24,cyc:26,pas:28,moto:34,car:30}, /* 타이어 접지(옆 가속 한도). 125cc 순항 16 으로 7.5m = 예전 자동 회전과 같은 값 */
+ TURN_WET:.75,TURN_YAW_WALK:2.6,TURN_ASSIST:.35,TURN_FIRST_N:2,TURN_FIRST_ASSIST:.8, /* 비·눈 접지 배수 · 도보 회전 속도(rad/s) · 보정 세기 · 처음 N번은 크게 도와 줌 */
+ TURN_CAM_K:{walk:5,kick:5,cyc:5,pas:5,moto:5,car:3.5},TURN_CAM_ROLL:.25,TURN_LEAN_MAX:.55, /* 카메라가 따라오는 빠르기 · 카메라 기울기 · 몸 기울기 */
+ TURN_CAM_IN:.3,TURN_CAM_OUT:.45,TURN_STRAIGHTEN:3, /* 카메라 섞임 들어가는·나오는 시간(초) · 나온 뒤 방향이 곧게 돌아오는 빠르기 */
+ TURN_OMEGA_MAX:2.1, /* 회전 중 방향이 도는 빠르기 상한(rad/s): 카메라가 너무 빨리 돌지 않게 */
+ TURN_CURB_V:9, /* 이 속도(m/s) 이상으로 연석에 부딪히면 두 바퀴는 넘어짐 */
+ TURN_MISS_MIN:2,TURN_WRONG_MIN:3,TURN_MISS_CAP:4, /* 대표님 결정 12/16: 지나침 +2분 · 잘못 꺾음 +3분 · 한 콜 최대 4분 */
+ TURN_RE_GAP:6,TURN_RE_SAY:1.6, /* 놓친 뒤 새 회전이 나오기까지(초) · '경로를 다시 찾습니다' 표시 시간(초) */
+ TURN_CALLS:445, /* 3D 그리기 호출이 이 수를 넘으면 사거리 그룹의 먼 조각을 일찍 숨김(예산 480) */
+ TURN_LANE_P:.2,TURN_LANE_FINE:30000 /* 지정 차로가 아닌 데서 꺾으면 단속될 확률 · 범칙금(확인 필요) */
 };
 var K3={};/* 검사용 횟수(저장 안 함): 새 상황이 몇 번 나왔는지 */
 function k3(n){K3[n]=(K3[n]||0)+1;louFlag(n)}
@@ -2980,6 +2997,8 @@ function tandemK(){var k=1;if(S.tandem&&!doja()&&!isCar())k=(S.own?RIDE().size:'
 function lefty(){try{return localStorage.getItem('calljabara-lefty')==='1'}catch(e){return false}}
 function ctlJoy(){try{return localStorage.getItem('calljabara-ctl')!=='btn'}catch(e){return true}}/* 기본 조작 = 떠 있는 조이스틱 하나. 설정에서 '버튼'을 고르면 예전 버튼 조작 */
 function autoDrive(){try{return localStorage.getItem('calljabara-auto')==='1'}catch(e){return false}}
+function turnRaw(){try{return localStorage.getItem('calljabara-turn')==='auto'}catch(e){return false}}/* v0.70 교차로 회전: 기본은 직접 꺾기(대표님 결정 12/16). 'auto' 로 저장했거나 자동 운전이면 게임이 꺾어 줌 */
+function turnAuto(){return autoDrive()||turnRaw()}
 function shortMax(v){return Math.max(.30,Math.min(.40,.30+(v-22)/24*.10))}/* 최고속으로 계속 달렸을 때 줄어드는 시간 비율: 최고속 22 → 30%, 46 → 40% */
 function perfBars(p){var v=p.v||26,a=p.ac||10,b=p.br||15;return '<div class="pbars">'+[['최고속',v/46,'약 '+Math.round(v*3)+'km/h'],['가속',a/46,''],['브레이크',b/42,'']].map(function(q){return '<span>'+q[0]+'</span><div class="pb"><i style="width:'+Math.round(Math.max(.06,Math.min(1,q[1]))*100)+'%"></i></div><em>'+q[2]+'</em>'}).join('')+'</div>'}
 function insNow(){if(isCar())return KB.CAR_INS;/* 자동차는 유상운송 보험 고정(무사고 할인 없음) */return doja()?(S.bike.ins||0):Math.round(INS*INSF[S.insLv||0]/100)*100+(S.own?(RIDE().ins||0):0)}
@@ -3467,6 +3486,7 @@ function setNum(id,v,f){var e=$(id);if(!e)return;f=f||won;
  if(!document.body||CALM||typeof requestAnimationFrame!=='function'||typeof e._d!=='number'||e._d===v){e._d=v;e.textContent=f(v);return}
  var a=e._d,t0=performance.now(),D=Math.min(900,300+Math.abs(v-a)/25)/* 임시값: 0.3~0.9초 */;e._to=v;if(e._r&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(e._r);
  (function st(n){var k=Math.min(1,(n-t0)/D),x=k>=1?v:Math.round(a+(v-a)*(1-Math.pow(1-k,3)));e._d=x;e.textContent=f(x);if(k<1)e._r=requestAnimationFrame(st)})(t0)}
+function turnLabel(){setTgl('turnBtn','교차로 회전',autoDrive()?'자동 운전 중에는 늘 자동으로 꺾어요':turnRaw()?'게임이 알아서 꺾어 줘요':'조이스틱·버튼으로 직접 꺾어요',!turnAuto(),'직접','자동')}
 function autoLabel(){setTgl('autoBtn','자동 운전','조작을 최소로 · 가속은 알아서',autoDrive(),'켬','끔')}
 function ctlLabel(){setTgl('ctlBtn','조작 방식',ctlJoy()?'조이스틱 하나 · 앞 가속 · 뒤 브레이크 · 옆 차로 변경':'버튼 · 가속 · 브레이크 · 왼쪽 · 오른쪽',ctlJoy(),'조이스틱','버튼')}
 function lefLabel(){setTgl('lefBtn','버튼 위치',lefty()?'가속·브레이크가 왼쪽':'가속·브레이크가 오른쪽',lefty(),'왼손','오른손')}
@@ -3477,20 +3497,20 @@ function lefLabel(){setTgl('lefBtn','버튼 위치',lefty()?'가속·브레이�
  var mmT=0,mmShown=false;
  function mmHide(){if(mmShown){var b=$('mmBox');if(b)b.hidden=true;mmShown=false}}
  function mmBuild(R){var p=[{f:0,x:0,y:0}],hs=[0],ws=[],h=0,x=0,y=0,fp=0,k=R.km*1000,i,t,f,d,lag=(D3.lagS||4.6)/R.secs;
-  for(i=0;i<R.turns.length;i++){t=R.turns[i];f=Math.min(.98,t.f+lag);if(f<=fp)continue;d=(f-fp)*k;x+=Math.sin(h)*d;y-=Math.cos(h)*d;p.push({f:f,x:x,y:y});ws.push(R.kinds[hs.length-1]==='대로'?5:3);fp=f;h+=t.dir*Math.PI/2;hs.push(h)}
+  for(i=0;i<R.turns.length;i++){t=R.turns[i];f=Math.min(.98,t.f+lag);if(f<=fp)continue;d=(f-fp)*k;x+=Math.sin(h)*d;y-=Math.cos(h)*d;p.push({f:f,x:x,y:y});ws.push(R.kinds[hs.length-1]==='대로'?5:3);fp=f;h+=(t.act!=null?t.act:t.dir)*Math.PI/2;hs.push(h)}
   d=(1-fp)*k;x+=Math.sin(h)*d;y-=Math.cos(h)*d;p.push({f:1,x:x,y:y});ws.push(R.kinds[hs.length-1]==='대로'?5:3);R.mm={p:p,h:hs,w:ws};return R.mm}
  function mmUpd(R,lf,leg){var box=$('mmBox'),cv=$('mmCv'),g,m,p,j,fr,px,py,hd,rem,sc,i,e,q,z;
   if(!box||!cv||!mmOn()){mmHide();return}
   if(!mmShown){box.hidden=false;mmShown=true;mmT=0}
   rem=Math.max(0,R.km*(1-Math.max(0,Math.min(1,lf))));$('mmD').textContent=R.navLost?'신호 약함':remTxt(rem);/* 글자는 매 프레임(상단 카드와 같은 값) · 그림은 150ms 마다 */
   var nw=performance.now();if(nw-mmT<150)return;mmT=nw;
-  m=R.mm||mmBuild(R);p=m.p;lf=Math.max(0,Math.min(1,lf));for(j=0;j<p.length-2&&lf>p[j+1].f;j++);
-  fr=p[j+1].f>p[j].f?(lf-p[j].f)/(p[j+1].f-p[j].f):0;fr=Math.max(0,Math.min(1,fr));px=p[j].x+(p[j+1].x-p[j].x)*fr;py=p[j].y+(p[j+1].y-p[j].y)*fr;hd=m.h[j];
+  m=R.mm||mmBuild(R);p=m.p;lf=Math.max(0,Math.min(1,lf));j=Math.min(Math.max(0,R.mj||0),p.length-2);/* v0.70 구간 번호는 실제로 끝난 회전 수(놓친 것 포함) */
+  fr=p[j+1].f>p[j].f?(lf-p[j].f)/(p[j+1].f-p[j].f):0;fr=Math.max(0,Math.min(1,fr));px=p[j].x+(p[j+1].x-p[j].x)*fr;py=p[j].y+(p[j+1].y-p[j].y)*fr;hd=m.h[j]+(D3.mmH?D3.mmH():0);
   sc=Math.max(.05,Math.min(.35,70/Math.max(200,rem*1000)));g=cv.getContext('2d');if(!g)return;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,192,192);
   g.save();g.translate(96,124);g.rotate(-hd);g.scale(sc*2,sc*2);g.translate(-px,-py);g.lineCap='round';g.lineJoin='round';
   function seg(a,b,col,w,dash){g.beginPath();g.strokeStyle=col;g.lineWidth=w/sc;g.setLineDash(dash?[8/sc,8/sc]:[]);g.moveTo(a[0].x,a[0].y);for(i=1;i<a.length;i++)g.lineTo(a[i].x,a[i].y);g.stroke()}
-  for(j=0;j<p.length-1;j++){var s0={x:p[j].x,y:p[j].y},s1={x:p[j+1].x,y:p[j+1].y};
-   if(lf>=p[j+1].f)seg([s0,s1],'#8a8f9a',m.w[j]);else if(lf<=p[j].f)seg([s0,s1],R.navLost?'#8a8f9a':'#ffc93c',m.w[j],R.navLost);else{var mid={x:px,y:py};seg([s0,mid],'#8a8f9a',m.w[j]);seg([mid,s1],R.navLost?'#8a8f9a':'#ffc93c',m.w[j],R.navLost)}}
+  var jc=j,lost=!!(R.navLost||(R.reT&&nw<R.reT));for(j=0;j<p.length-1;j++){var s0={x:p[j].x,y:p[j].y},s1={x:p[j+1].x,y:p[j+1].y};
+   if(j<jc)seg([s0,s1],'#8a8f9a',m.w[j]);else if(j>jc)seg([s0,s1],lost?'#8a8f9a':'#ffc93c',m.w[j],lost);else{var mid={x:px,y:py};seg([s0,mid],'#8a8f9a',m.w[j]);seg([mid,s1],lost?'#8a8f9a':'#ffc93c',m.w[j],lost)}}
   if(R.ev)for(i=0;i<R.ev.length;i++){e=R.ev[i];if(e.type==='lm'&&e.f>lf){for(z=0;z<p.length-2&&e.f>p[z+1].f;z++);q=p[z+1].f>p[z].f?(e.f-p[z].f)/(p[z+1].f-p[z].f):0;star(p[z].x+(p[z+1].x-p[z].x)*q,p[z].y+(p[z+1].y-p[z].y)*q)}}/* 명소 별표(명소 콜이 생기면 그려짐) */
   function star(x,y){var r=8/sc,k;g.beginPath();for(k=0;k<10;k++){var a=-Math.PI/2+k*Math.PI/5,rr=k%2?r*.45:r;g[k?'lineTo':'moveTo'](x+Math.cos(a)*rr,y+Math.sin(a)*rr)}g.closePath();g.fillStyle='#ff7a3c';g.fill()}
   e=p[p.length-1];g.setLineDash([]);if(leg===0){g.beginPath();g.arc(e.x,e.y,7/sc,0,6.2832);g.fillStyle='#ffc93c';g.fill();g.lineWidth=2/sc;g.strokeStyle='#14171f';g.stroke()}
@@ -3500,7 +3520,7 @@ function lefLabel(){setTgl('lefBtn','버튼 위치',lefty()?'가속·브레이�
 /* 주행 하늘 기준 시각: 어두운 모드면 밤(1320), 밝은 모드면 낮(1080) 고정 */
 function skyCk(){return UI==='light'?1080:1320}
 function skyBtn(){var e=$('d3sky');if(e){e.innerHTML=ico(UI==='light'?'moon':'sun');e.setAttribute('aria-label',UI==='light'?'어둡게 보기':'밝게 보기')}}
-function applyUI(){skyBtn();sndLabel();autoLabel();ctlLabel();lefLabel();calmLabel();mmLabel();var a=$('app');if(a&&a.classList){a.classList.toggle('light',UI==='light');a.classList.toggle('calm',CALM)}if($('themeBtn')){$('themeBtn').innerHTML=ico(UI==='light'?'moon':'sun');$('themeBtn').setAttribute('aria-label',UI==='light'?'다크 모드로':'일반 모드로')}}
+function applyUI(){skyBtn();sndLabel();autoLabel();turnLabel();ctlLabel();lefLabel();calmLabel();mmLabel();var a=$('app');if(a&&a.classList){a.classList.toggle('light',UI==='light');a.classList.toggle('calm',CALM)}if($('themeBtn')){$('themeBtn').innerHTML=ico(UI==='light'?'moon':'sun');$('themeBtn').setAttribute('aria-label',UI==='light'?'다크 모드로':'일반 모드로')}}
 /* 저장을 읽은 뒤 보정: 새 필드는 S.x=S.x||기본값 식으로 채움. imp=true 는 이어하기 코드로 불러온 경우 */
 function fixLoaded(){if(S.own&&(S.ride||0)>=RIDES.length)S.ride=RIDES.length-1;S.prog=S.prog||0;S.owned=S.owned||{walk:1};S.dep=S.dep||0;S.depCut=S.depCut||0;S.leaseId=S.leaseId||'';/* 예전 저장은 그대로: 도자킥이면 그 탈것을 가진 것으로, 리스 중이면 그 리스를 이어서 */if(S.bike&&S.bike.doja)S.owned[S.bike.doja]=1;if(S.bike&&S.bike.car)S.owned.car=1;if(S.bike&&!S.bike.doja&&!S.bike.car&&!S.own&&!S.leaseId)S.leaseId=S.bike.id; S.phase='ready'; S.clock=SHIFT_START; S.mg=S.mg||{};['st','win','play','best'].forEach(function(k){S.mg[k]=S.mg[k]||{}})}
 function fixDef(imp){
@@ -4798,7 +4818,7 @@ function d3init(){
    c.fillText(txt,256,72,448);
    t=new THREE.CanvasTexture(cv);t.userData={};t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;
    if(BUBT)BUBT.dispose();BUBT=t;BUB.material.map=t;BUB.material.needsUpdate=true}
-  function bubUpd(){if(!BUB)return;var on=BUBK.length>1&&BUBK.charAt(0)!=='|'&&performance.now()-(D3.bubAt||0)<500&&!D3.bubHide&&!(T&&T.st===1)&&!D3.wc&&!D3.ov&&!(A&&A.w>=1)&&!($('d3hint')&&$('d3hint').textContent),wk,car,y,d,hs,w;/* 안내 글이 떠 있는 동안은 숨김(겹침 방지) */
+  function bubUpd(){if(!BUB)return;var on=BUBK.length>1&&BUBK.charAt(0)!=='|'&&performance.now()-(D3.bubAt||0)<500&&!D3.bubHide&&!(T&&T.st===1)&&!(D3.chW>.02)&&!D3.wc&&!D3.ov&&!(A&&A.w>=1)&&!($('d3hint')&&$('d3hint').textContent),wk,car,y,d,hs,w;/* 안내 글이 떠 있는 동안은 숨김(겹침 방지) */
    if(!on){BUB.visible=false;return}
    wk=D3.veh==='walk';car=D3.veh==='car';y=wk?3.1:car?2.8:3.3;d=cam.position.distanceTo(pl.position);hs=2*d*Math.tan(cam.fov*Math.PI/360);w=Math.min(hs*cam.aspect*.62,hs*.4);
    BUB.visible=true;BUB.scale.set(w,w*176/512,1);BUB.position.set(0,y+Math.sin((D3.tm||0)*2.2)*.04,0);BUB.material.opacity=A?KB.BUB_FADE:1}
@@ -4925,7 +4945,7 @@ function d3init(){
   for(i=0;i<26;i++){FXA.push(Math.random()*6.2832);FXP.push(Math.random());FXR.push(.6+Math.random()*.4)}
   function fxSize(w,h){fxc=$('fxCv');fxg=null;fxDrawn=false;if(!fxc)return;try{fxW=90;fxH=Math.max(40,Math.round(90*h/w));fxc.width=fxW;fxc.height=fxH;fxg=fxc.getContext('2d')}catch(e){fxg=null}}/* 속도선 그림판은 작게(90칸 너비) 그려 늘려 보여 줌: 휴대폰에서도 가볍다 */
   var JOY={id:-1,ox:0,oy:0,R:54/* 임시값: 조이스틱 반지름(px) */};
-  function joyEnd(){var jb=$('joyB'),jh=$('joyH'),jk=$('joyK');JOY.id=-1;if(jb)jb.hidden=true;if(jh)jh.classList.remove('dn');if(jk)jk.style.transform='';if(D3){D3.push=1;D3.thr=false;D3.jpull=0;D3.rvK=0;D3.jlat=0;D3.brkH=false}}
+  function joyEnd(){var jb=$('joyB'),jh=$('joyH'),jk=$('joyK');JOY.id=-1;if(jb)jb.hidden=true;if(jh)jh.classList.remove('dn');if(jk)jk.style.transform='';if(D3){D3.push=1;D3.thr=false;D3.jpull=0;D3.rvK=0;D3.jlat=0;D3.jnx=0;D3.latLock=0;D3.brkH=false}}
   function ctlShow(t,b,u,l,h){var jy=ctlJoy(),jz=$('joyZ'),tb=$('thrBtn'),bb=$('brakeBtn'),pr=[['laneL',l],['laneR',l],['hornBtn',h]],x;if(!tb||!bb)return;
    if(jy){t=false;b=false;pr[0][1]=false;pr[1][1]=false}
    if(jz){var jv=jy&&!!l;if(jz.hidden===jv){jz.hidden=!jv;if(!jv)joyEnd()}}
@@ -5171,12 +5191,12 @@ function d3init(){
   function mkInter(dir,kd,mode){var g=new THREE.Group(),k,sB=dir>0?4.7:14.3,sA=dir>0?-14.3:-4.7,L=sB-sA,m=lampSet(),z0;
    var gm=new THREE.MeshBasicMaterial({color:0xffc93c,transparent:true,opacity:.22}),gl0=new THREE.Mesh(G1,gm);gl0.scale.set(2.7,.02,78);gl0.position.set(dir*3,.03,sB+5+39);g.add(gl0);g.userData.guide=gm;
    /* 노면 화살표: 안내 차로는 4번 되풀이, 맨 뒤 한 줄은 세 차로 모두(1차로 ↰ · 2차로 ↑ · 3차로 ↱). 모두 차로 정중앙 x(-3·0·3) */
-   for(k=0;k<4;k++){z0=sB+12+k*14;g.add(roadArrow(dir*3,z0,dir))}
-   z0=sB+12+4*14;[-3,0,3].forEach(function(lx2,j){g.add(roadArrow(lx2,z0,j-1))});
+   var arw=[];for(k=0;k<4;k++){z0=sB+12+k*14;arw.push(roadArrow(dir*3,z0,dir))}
+   z0=sB+12+4*14;[-3,0,3].forEach(function(lx2,j){arw.push(roadArrow(lx2,z0,j-1))});g.add(arrowsInst(arw));/* 노면 화살표 7개(상자 21개)를 한 번에 그림(v0.70) */
    var rp=new THREE.Mesh(G1,road.material);rp.scale.set(RW,.04,L+.2);rp.position.set(RCX,.04,(sA+sB)/2);g.add(rp);/* 가로 길 한가운데는 노면으로 덮어 차로 점선·중앙선이 안 보이게 */
    [WKL,WKR].forEach(function(sx){var r=box(3.4,.32,L+.2,ROADC);r.position.set(sx,.11,(sA+sB)/2);g.add(r)});
-   [-1,1].forEach(function(sd){var st=mkStreet(sd,sd===dir,sd===dir?kd:pick(KN));if(sd!==dir)st.position.z=-dir*9.6;g.add(st);if(sd===dir)g.userData.ns=st});g.userData.inter=1;
-   for(k=-6;k<7;k++)[sA-3.5,sB+3.5].forEach(function(z){var st=box(.75,.02,2.2,0xe6e9f0,0x666666);st.position.set(-3.1+k*1.1,.03,z);g.add(st)});/* 건널목: 길 폭(-10.9~4.7)을 가로질러 */
+   [-1,1].forEach(function(sd){var st=mkStreet(sd,sd===dir,sd===dir?kd:pick(KN));if(sd!==dir)st.position.z=-dir*9.6;g.add(st);if(sd===dir)g.userData.ns=st;else g.userData.ns2=st});g.userData.inter=1;g.userData.curve=mkCurve(dir,sB);g.add(g.userData.curve);
+   var xl=[];for(k=-6;k<7;k++)[sA-3.5,sB+3.5].forEach(function(z){xl.push([.75,.02,2.2,-3.1+k*1.1,.03,z])});XWM=XWM||mat(0xe6e9f0,0x666666);g.add(instBoxes(xl,XWM));/* 건널목: 길 폭(-10.9~4.7)을 가로질러. 줄무늬 26개를 한 번에 그림(v0.70 그리기 호출 절약) */
    g.add(bx(WHM,9,.02,.35,0,.03,sB+5.5));g.add(bx(WHM,6,.02,.35,-7.8,.03,sA-5.5));/* 정지선: 내 차로 · 마주 오는 차로 */
    /* 신호등: 건너편 ㄱ자 지주. 대로는 2개(가운데·오른쪽), 그 밖은 1개. 좌회전 신호가 있는 곳은 화살표가 꺼진 채 녹색 */
    lampOn(m,0,0,0,1);sigMast(g,6.3,sA-5,m,kd==='대로'?[3,0]:[0]);g.userData.lamps=m;
@@ -5185,16 +5205,19 @@ function d3init(){
    else if(Math.random()<.5)g.add(signB('pedplate',6.3,2.6,sA-4.8));
    if(Math.random()<.45){g.add(signB('uturn',6.3,4.6,sA-4.8));g.add(signB('uplate',6.3,3.95,sA-4.8))}
    if(Math.random()<.3){var pn=bx(POLM,.1,2.6,.1,dir>0?-12.5:6.3,1.3,sB+1.5);g.add(pn);g.add(signB('noent',dir>0?-12.5:6.3,2.7,sB+1.55))}/* 반대쪽 길 입구 진입금지 */
+   var cl=[],vv=new THREE.Vector3();g.updateMatrixWorld(true);g.traverse(function(q){if(q.isMesh&&!q.isInstancedMesh&&q!==g.userData.curve&&q!==gl0){q.getWorldPosition(vv);cl.push({o:q,x:vv.x,z:vv.z})}});g.userData.cull=cl;/* v0.70 안개 너머(약 100m)는 안 그림: 사거리 그룹의 조각마다 자리를 기억해 둠 */
    if(mode==='unp'||mode==='arrow'){var oq=liteCar();oq.userData.b.material=QC[Math.floor(Math.random()*QC.length)];oq.rotation.y=Math.PI;oq.scale.setScalar(.9);oq.position.set(OPX[0],.25,-60);oq.visible=false;g.add(oq);g.userData.oc=oq}
    return g}
   /* 옆길: 꺾고 나면 그대로 본 도로가 됩니다. 건물 배치를 기억해 두었다가 다 돈 순간 본 도로에 똑같이 깝니다. */
-  var DM=null;
+  var DM=null,XWM=null;
+  function arrowsInst(gs){var im=new THREE.InstancedMesh(G1,ARRM,gs.length*3),n=0;gs.forEach(function(gp){gp.updateMatrixWorld(true);gp.traverse(function(q){if(q.isMesh){im.setMatrixAt(n++,q.matrixWorld)}})});im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;return im}
+  function instBoxes(list,m){var im=new THREE.InstancedMesh(G1,m,list.length),d=new THREE.Object3D(),i,q;for(i=0;i<list.length;i++){q=list[i];d.position.set(q[3],q[4],q[5]);d.scale.set(q[0],q[1],q[2]);d.updateMatrix();im.setMatrixAt(i,d.matrix)}im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;return im}
   function mkStreet(sd,full,kd){kd=kd||'이면도로';var g=new THREE.Group(),lay={b:[],n:[],k:kd},k;DM=DM||mat(0xdfe3ec,0x666666);
    var rd=new THREE.Mesh(G1,road.material);rd.scale.set(RW,.1,216);rd.position.set(RCX,-.05,-102);g.add(rd);
    [WKL,WKR].forEach(function(wx){var w=new THREE.Mesh(G1,walks[0].material);w.scale.set(3.2,.3,212.6);w.position.set(wx,.1,-103.7);g.add(w)});
    if(OVM[kd]){var ov=new THREE.Mesh(G1,OVM[kd]);ov.scale.set(RW,.03,216);ov.position.set(RCX,.015,-102);g.add(ov)}
    if(kd!=='골목')[CLX-.14,CLX+.14].forEach(function(x){g.add(bx(YELM,.1,.03,216,x,.035,-102))});/* 중앙선은 내 차로(오른쪽) 바깥 왼쪽 */
-   if(kd==='대로')for(k=1;k<22;k++)[-1.5,1.5,-7.8].forEach(function(x){var d=new THREE.Mesh(G1,DM);d.scale.set(.16,.02,2.2);d.position.set(x,.02,10-k*10);g.add(d)});
+   if(kd==='대로'){var dl=[];for(k=1;k<22;k++)[-1.5,1.5,-7.8].forEach(function(x){dl.push([.16,.02,2.2,x,.02,10-k*10])});g.add(instBoxes(dl,DM))}/* 차로 점선 63개를 한 번에 그림(v0.70) */
    if(kd==='보호구역')for(k=1;k<7;k++)g.add(bx(YELM,RW,.04,.9,RCX,.04,3-k*17));
    for(k=1;k<(full?7:4);k++)[-1,1].forEach(function(s2){var cd=decRule(kd,k);if(!cd)return;var pt=decPart(cd);pt.position.set(s2>0?5.3:-11.3,0,6-k*17);g.add(pt)});
    for(k=2;k<(full?14:8);k++)[-1,1].forEach(function(s2){var ti=pickBT(kd),h=BT[ti].h,w=5.6+Math.random()*1.8,b=new THREE.Mesh(G1,bset[ti]);b.scale.set(w,h,7.4);b.position.set(s2>0?8+w/2:-(BLL+w/2),h/2,12-k*8.5);g.add(b);lay.b.push([k,s2,ti,w])});
@@ -5209,6 +5232,84 @@ function d3init(){
    lay.n.forEach(function(q){neo[q[0]*2+(q[1]>0?1:0)].material.emissive.setHex(q[2])});
    dec.forEach(function(d,i){d.position.z=6-(i>>1)*17});zb.forEach(function(d,j){d.position.z=3-j*17});applyKind(lay.k);D3.tc=(D3.tc||0)+1;
    var wkT=D3.veh==='walk';pl.position.set(wkT?laneX(4):0,0,0);pl.rotation.set(0,0,0);pts.position.set(0,0,0);D3.lane=wkT?4:1;T=null;D3.turn=false;pedScatter()}
+  /* ---- v0.70 직접 꺾는 회전 (docs/TURNS.md) ----
+     정지선을 지나면 '핸들 구간'. 기사는 늘 z=0 에 서고, 세상은 앞으로 가는 성분(fwd=spd·cos h)만 흐르며 옆 성분은 pl.x 로 움직입니다.
+     h = 방향(rad, +면 오른쪽). 옆길로 들어가면(sd·pl.x ≥ X0) turnFinish 가 옆길 건물 배치를 본 도로에 다시 깔고 남은 방향 hy 를 넘깁니다 */
+  var TCG={},TCM=null;
+  function mkCurve(dir,sB){var geo=TCG[dir],R=TR,x0=dir*3,zc=3+R,z0=sB+5.5,P=[],i,n=10,a,w=.42,pos=[],idx=[],p0,p1,tx,tz,L,nx,nz,m;
+   if(!geo){if(z0>zc+.01)P.push([x0,z0]);P.push([x0,zc]);for(i=1;i<=n;i++){a=i/n*Math.PI/2;P.push([x0+dir*R*(1-Math.cos(a)),zc-R*Math.sin(a)])}
+    for(i=0;i<P.length;i++){p0=P[Math.max(0,i-1)];p1=P[Math.min(P.length-1,i+1)];tx=p1[0]-p0[0];tz=p1[1]-p0[1];L=Math.sqrt(tx*tx+tz*tz)||1;nx=-tz/L;nz=tx/L;pos.push(P[i][0]+nx*w,.075,P[i][1]+nz*w,P[i][0]-nx*w,.075,P[i][1]-nz*w);if(i>0){a=(i-1)*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}
+    geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pos),3));geo.setIndex(idx);TCG[dir]=geo}/* 방향마다 한 번만 만들어 돌려 씀(사거리마다 만들면 메모리가 샘) */
+   if(!TCM)TCM=new THREE.MeshBasicMaterial({color:0x31c476,transparent:true,opacity:.4,depthWrite:false,side:THREE.DoubleSide});
+   m=new THREE.Mesh(geo,TCM);m.renderOrder=2;return m}
+  function turnGrip(){var g=KB.TURN_GRIP[D3.veh]||0;return g*(.7+.3*(D3.cn||11.5)/11.5)*(D3.wet?KB.TURN_WET:1)}
+  function turnRmin(){return (KB.TURN_RMIN[D3.veh]||4)+(D3.veh==='moto'&&big()?1:0)}
+  function turnVok(){var g=turnGrip();return g>0?Math.sqrt(g*TR):99}/* 손을 놓았을 때 알아서 줄이는 속도: 반지름 7.5m 를 돌 수 있는 속도 */
+  function wrapA(a){while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a}
+  function turnInit(t,ref,d){var u=t.g.userData,dir=t.dir,mk=function(sd,p,node){return {sd:sd,p:p,node:node,zlo:p+(sd>0?-10.9:-4.7),zhi:p+(sd>0?4.7:10.9)}};
+   t.auto=turnAuto();t.old=!KB.TURN_V2;t.ref=ref||null;t.h=0;t.t=0;t.k=0;t.began=0;t.curb=0;t.sA=dir>0?-14.3:-4.7;t.sB=dir>0?4.7:14.3;
+   t.q=[mk(dir,0,u.ns),mk(-dir,-dir*9.6,u.ns2)];t.first=((S.stat&&S.stat.turnN)||0)<KB.TURN_FIRST_N;
+   if(u.curve)u.curve.visible=!t.auto&&!t.old}
+  /* 가야 할 길로 들어가는 이상적인 곡률(자동·보정용, 따라가기 방식). 꺾기 시작 지점 전에는 null */
+  function turnIdeal(v,Gp,Rm,wkr){var q=T.q[0],off=(wkr&&q.sd>0)?7.7:3,fz=-(T.g.position.z+q.p+off),x=pl.position.x,dx=q.sd*(X0+6)-x,L,al;T.fz=fz;
+   if(!T.began){if(fz>Math.max(Rm,Gp>0?v*v/Gp:0)+.5)return null;T.began=1}
+   L=Math.max(2,Math.sqrt(dx*dx+fz*fz));al=wrapA(Math.atan2(dx,fz)-T.h);return wkr?al:2*Math.sin(al)/L}
+  function turnLane(x,wkr,car){if(wkr)return x>4.7?(x>6.8?4:3):4;if(car)return Math.max(0,Math.min(2,Math.round(x/3)+1));return x<CLX?-1:x>4.7?3:Math.max(0,Math.min(2,Math.round(x/3)+1))}
+  function turnBegin(){var d=D3,wkr=d.veh==='walk',ok=wkr||d.lane===(T.dir<0?0:2),sdw=T.dir<0?'왼쪽':'오른쪽';
+   T.st=1;T.t=0;T.h=0;T.began=0;T.curb=0;d.jlat=0;d.cyw=d.hy||0;
+   if(T.ped&&d.spd>11&&d.onPed)d.onPed();
+   if(T.need&&!T.go)T.ill=true;if(T.ill&&d.onSig)d.onSig(T.mode==='arrow'?'leftNoArrow':'leftNoGap');
+   if(!ok&&d.onTurn)d.onTurn('laneTurn',{ref:T.ref,sd:T.dir,spd:d.spd});
+   sfx('fork');pop(T.dir<0?'좌회전':'우회전','c');hint('');
+   if(!T.auto&&!T.old){S.stat.turnN=(S.stat.turnN||0)+1;if(T.first)say(wkr?kt('모퉁이에서 '+sdw+'으로 몸을 돌리세요','모퉁이! '+sdw+'으로 확 틀어요'):ctlJoy()?kt('조이스틱을 '+sdw+'으로 밀어 꺾으세요','조이스틱 '+sdw+'으로 쭉 밀어서 꺾어요'):kt(sdw+' 버튼을 누르고 있으세요',sdw+' 버튼 꾹 누르고 꺾어요'),2.6)}}
+  function turnNav(wkr,v){var dn=T.dir<0?'좌회전':'우회전',sdw=T.dir<0?'왼쪽':'오른쪽',fast=!wkr&&v>turnVok()*1.1,tx1=fast?(ctlJoy()?kt('빠릅니다 · 뒤로 당겨 감속','너무 빠릅니다 · 뒤로 당겨 감속'):kt('빠릅니다 · 브레이크','너무 빠릅니다 · 브레이크')):wkr?kt('모퉁이에서 '+sdw+'으로','모퉁이에서 '+sdw+'으로 휙'):ctlJoy()?kt('조이스틱을 '+sdw+'으로','조이스틱 '+sdw+'으로 쭉'):kt(sdw+' 버튼을 누르고 있기',sdw+' 버튼 꾹'),m1=kt('지금 '+dn,'지금! '+dn),cn='nav'+(fast?' warn':' ok'),k=m1+'|'+tx1+'|'+cn;
+   if(T.nt!==k){T.nt=k;$('navM').textContent=m1;$('navT').textContent=tx1;$('navBox').className=cn;$('navAr').textContent=T.dir<0?'↰':'↱'}}
+  function turnRebuild(lay){curK=lay.k;sc.remove(T.g);clr();extra.forEach(function(g){sc.remove(g)});extra.length=0;if(C){sc.remove(C.g);C=null}
+   dsh.forEach(function(d){d.position.z=10-d.userData.row*10});
+   blds.forEach(function(b,i){reB(b);b.position.z=12-(i>>1)*8.5;b.visible=true});
+   lay.b.forEach(function(q){setB(blds[q[0]*2+(q[1]>0?1:0)],q[2],q[3])});
+   neo.forEach(function(o,i){o.position.z=8-(i>>1)*17;o.visible=true});
+   lay.n.forEach(function(q){neo[q[0]*2+(q[1]>0?1:0)].material.emissive.setHex(q[2])});
+   dec.forEach(function(d,i){d.position.z=6-(i>>1)*17});zb.forEach(function(d,j){d.position.z=3-j*17});applyKind(lay.k);D3.tc=(D3.tc||0)+1}
+  /* 옆길로 들어감: ok(가야 할 길) / wrong(반대쪽 길) */
+  function turnFinish(q,res,h,x,zg){var d=D3,t=T,sd=q.sd,wkr=d.veh==='walk',car=d.veh==='car',raw,hyw,tr=Math.max(0,sd*x-(X0+(sd<0?.2:0))),xn=sd*(zg-q.p),raw=h-sd*Math.PI/2,hyw=wrapA(raw),hy=Math.max(-1.3,Math.min(1.3,hyw)),ln,px,spd=d.spd;
+   turnRebuild(q.node.userData.lay);
+   ln=turnLane(xn,wkr,car);px=wkr?(xn>4.7?xn:laneX(4)):xn;px=Math.max(-10.5,Math.min(8,px));
+   d.lane=ln;pl.position.set(px,0,0);pl.rotation.y=-hy;d.hy=hy;yaw=hy;d.cyw=d.cyw-sd*Math.PI/2+(hyw-raw);d.dzCarry=tr;T=null;d.turn=false;pedScatter();hint('');
+   if(car&&xn<CLX&&d.onWrong)d.onWrong('cam');/* 자동차가 중앙선을 넘어 들어옴 */
+   if(d.onTurn)d.onTurn(res,{ref:t.ref,sd:sd,spd:spd})}
+  /* 못 들어가고 건너편까지 지나침 */
+  function turnMiss(h,x){var d=D3,t=T,wkr=d.veh==='walk';d.lane=turnLane(x,wkr,d.veh==='car');var hw=wrapA(h);d.cyw+=hw-h;d.hy=Math.max(-1.3,Math.min(1.3,hw));yaw=d.hy;extra.push(t.g);T=null;d.turn=false;hint('');if(d.onTurn)d.onTurn('miss',{ref:t.ref,sd:t.dir,spd:d.spd})}
+  function turnOnRoad(x,zg){var i,q,ex;if(x>=-10.9&&x<=4.7)return true;for(i=0;i<2;i++){q=T.q[i];if(x>4.7&&q.sd>0||x<-10.9&&q.sd<0){ex=Math.min(3,(q.sd>0?x-4.7:-10.9-x)+.8);/* 모퉁이는 둥글어서 길 안쪽으로 조금(최대 3m) 깎아도 연석에 안 닿음 */if(zg>=q.zlo&&zg<=q.zhi+ex)return true}}return false}
+  function turnStep(dt){var d=D3,wkr=d.veh==='walk',K=KB,v,x,zg,h,Rm,Gp,kav,s,ki,ideal,kk,as,i,q,lean,cl,kc,lim,res;
+   if(T.st===0){if(T.g.position.z>=T.sz+K.TURN_PRE)turnBegin();else return}
+   if(T.st!==1)return;
+   T.t+=dt;v=Math.max(0,d.spd);Rm=turnRmin();Gp=turnGrip();kav=wkr?0:Math.min(1/Rm,Gp/Math.max(v*v,1),K.TURN_OMEGA_MAX/Math.max(v,1));s=T.auto?0:d.steerIn();ki=turnIdeal(v,Gp,Rm,wkr);h=T.h;
+   as=T.first?K.TURN_FIRST_ASSIST:K.TURN_ASSIST;
+   if(wkr){ideal=ki==null?0:Math.max(-K.TURN_YAW_WALK,Math.min(K.TURN_YAW_WALK,ki*6));kk=T.auto?(ki==null?-h*3:ideal):(ki!=null&&s*T.dir>.2?s*K.TURN_YAW_WALK*(1-as)+ideal*as:s*K.TURN_YAW_WALK);h+=kk*dt;T.k=0}/* 도보: 몸을 틀어 걷기(넘어지지 않음) */
+   else{ideal=ki==null?0:Math.max(-kav,Math.min(kav,ki));
+    if(T.auto){lim=Math.min(1/Rm,K.TURN_OMEGA_MAX/Math.max(v,1));kk=ki==null?Math.max(-lim,Math.min(lim,-h*.6)):Math.max(-lim,Math.min(lim,ki))}/* 꺾기 시작 지점 전에는 곧게 */
+    else{kk=s*kav;if(ki!=null&&s*T.dir>.2)kk+=(ideal-kk)*as}/* 손으로는 접지 한도(kav)를 못 넘음 · 맞는 방향으로 밀고 있으면 이상적인 곡선 쪽으로 살짝 당김 */
+    h+=v*kk*dt;T.k=kk}
+   h=Math.max(-2.4,Math.min(2.4,h));T.h=h;x=pl.position.x+v*Math.sin(h)*dt;/* 제자리 돌기는 못 함: 방향은 ±137도까지 */
+   zg=-T.g.position.z;
+   /* 길 밖(모퉁이) 판정: 두 바퀴·자동차만 */
+   if(!wkr){if(turnOnRoad(x,zg)){T.curb=0}else{x=x>4.7?4.7:x<-10.9?-10.9:x;h-=h*Math.min(1,dt*1.5);T.h=h;/* 연석에 긁히면 방향이 연석을 따라 곧게 돌아옴 */if(!T.curb){T.curb=1;d.bumpT=.3;res=v>=K.TURN_CURB_V?(d.veh==='car'?'scrape':(T.first?'curb':'fall')):'curb';if(res==='fall'){d.crashFx(null,v);T.auto=true;if(T.g.userData.curve)T.g.userData.curve.visible=false}else if(res==='scrape')d.lightHit();d.spd*=res==='fall'?.3:.4;if(d.onTurn)d.onTurn(res,{ref:T.ref,sd:T.dir,spd:v})}}}
+   pl.position.x=x;pl.position.y=d.py+(d.bumpT>0?Math.abs(Math.sin(d.bumpT*30))*.2:0);pl.position.z=0;pl.rotation.y=-h;
+   lean=0;if(!wkr){cl=Math.max(-1,Math.min(1,v*v*(T.k||0)/Math.max(Gp,1)));lean=d.veh==='car'?K.TURN_LEAN_MAX*.1*cl:-K.TURN_LEAN_MAX*cl}
+   d.lnS+=(lean-d.lnS)*Math.min(1,dt*8);pl.rotation.z=d.lnS+d.fallRz();
+   kc=(K.TURN_CAM_K[d.veh]||5)*(CALM?1.5:1);d.cyw+=(h-d.cyw)*Math.min(1,dt*kc);d.chW=Math.min(1,d.chW+dt/K.TURN_CAM_IN);
+   if(!T.auto)turnNav(wkr,v);
+   /* 옆길로 들어갔나 */
+   for(i=0;i<2;i++){q=T.q[i];if(q.sd*x>=X0+(q.sd<0?.2:0)&&(wkr||(zg>=q.zlo&&zg<=q.zhi))){turnFinish(q,i===0?'ok':'wrong',h,x,zg);return}}
+   if(zg<T.sA-K.TURN_POST){turnMiss(h,x);return}
+   if(T.t>K.TURN_MAX&&!T.auto){T.auto=true;if(T.g.userData.curve)T.g.userData.curve.visible=false}}
+  /* 구간 밖: 남은 방향·기울기가 곧게 돌아오고, 카메라 섞임이 풀림 */
+  function turnCull(){var cl=T&&T.g.userData.cull,i,e,far,tz,dx,dz;if(!cl)return;var lc=R3.info.render.calls,hv=lc>KB.TURN_CALLS;far=(sc.fog&&sc.fog.far||100)*(hv?.55:1)+(hv?0:12);far*=far;tz=T.g.position.z;/* 그리기 호출이 예산(TURN_CALLS)을 넘으면 사거리 그룹의 먼 조각을 더 일찍 뺌 */for(i=0;i<cl.length;i++){e=cl[i];dx=e.x-pl.position.x;dz=tz+e.z;e.o.visible=dx*dx+dz*dz<far}}
+  function turnPost(dt){turnCull();var d=D3,K=KB,kc,tw=!!(T&&T.st===1&&!T.auto&&!T.old);if(tw!==!!d.stUi){d.stUi=tw;$('d3ui').classList.toggle('steer',tw)}if(T&&T.st===1&&!T.old)return;
+   if(d.hy){d.hy-=d.hy*Math.min(1,dt*K.TURN_STRAIGHTEN);if(Math.abs(d.hy)<.004)d.hy=0}yaw=d.hy||0;
+   if(d.lnS){d.lnS-=d.lnS*Math.min(1,dt*6);if(Math.abs(d.lnS)<.003)d.lnS=0}
+   if(d.chW>0){kc=(K.TURN_CAM_K[d.veh]||5)*(CALM?1.5:1);d.cyw+=((d.hy||0)-d.cyw)*Math.min(1,dt*kc);d.chW=Math.max(0,d.chW-dt/K.TURN_CAM_OUT);if(d.chW<=0){d.chW=0;d.cyw=0}}}
   function oldDest(kind,noL){var g=new THREE.Group(),wall=box(.5,4.4,7.4,0x2a2f3c);wall.position.set(7.9,2.2,0);g.add(wall);
    if(kind==='shop'){var aw=box(1.8,.22,6.2,0x31c476,0x1d7a48);aw.position.set(7,2.9,0);g.add(aw);var sg=box(.2,.9,5.2,0xffffff,0xfff2c0);sg.position.set(7.6,3.75,0);g.add(sg);var wn=box(.1,1.7,4.6,0xffe9a8,0xffd880);wn.position.set(7.62,1.5,0);g.add(wn);var ow=box(.4,1.3,.4,0xf2f2f6);ow.position.set(6.6,.95,1.2);g.add(ow);var oh=mcHead(.36,null,{cap:0xffffff,hair:'#22201e'});oh.position.set(6.6,1.8,1.2);oh.rotation.y=-Math.PI/2;g.add(oh)}
    else{var dr=box(.12,2.4,1.3,0xff4d4d,0xb81f1f);dr.position.set(7.62,1.25,0);g.add(dr);var lp=box(.3,.3,.3,0xfff2c0,0xffe9a0);lp.position.set(7.4,2.9,0);g.add(lp);var st=box(1.3,.2,2.2,0x555b66);st.position.set(7,.3,0);g.add(st);var nb=box(.1,.5,.9,0xffffff,0x999999);nb.position.set(7.6,2.9,1.4);g.add(nb)}
@@ -5419,11 +5520,11 @@ function d3init(){
   var SWK=['sign','sign','box','fence','leaf','stroller','pkick','curb','pot']/* 인도 장애물 */,CARN=['앞차','택시','불법주차 트럭','주차 차량','버스'];
   function isCarN(n){return CARN.indexOf(n)>=0}
   function rcHide(){if(RC){RC.g.visible=false;RC=null}if(WCD)WCD.visible=false;if(WCB)WCB.visible=false;if(WCH)WCH.visible=false}
-  D3={lane:1,spd:0,next:1,inv:0,kind:'이면도로',tc:0,sig:false,bmpLeft:0,bmpHit:0,slipT:0,bumpT:0,ms:1,onHaz:null,onScrape:null,onRedRun:null,onRedHit:null,onHit:null,onPedHit:null,onMiss:null,onSwCheck:null,onWrong:null,onSig:null,swTx:'',wet:false,turn:false,cr:0,pn:4,cw:0,py:0,swT:0,swBan:0,swUi:false,
+  D3={hy:0,cyw:0,chW:0,dzCarry:0,bs:0,jnx:0,latLock:0,lnS:0,onTurn:null,lane:1,spd:0,next:1,inv:0,kind:'이면도로',tc:0,sig:false,bmpLeft:0,bmpHit:0,slipT:0,bumpT:0,ms:1,onHaz:null,onScrape:null,onRedRun:null,onRedHit:null,onHit:null,onPedHit:null,onMiss:null,onSwCheck:null,onWrong:null,onSig:null,swTx:'',wet:false,turn:false,cr:0,pn:4,cw:0,py:0,swT:0,swBan:0,swUi:false,
    sky:function(){var d=applySky(skyCk(),this.wet);sc.fog.far=(S.gear.fog?125:(this.wet?80:100))+(d?40:0);return d},
    show:function(){cv.hidden=false;$('d3ui').hidden=false;$('scene').hidden=true;cv.parentNode.classList.add('d3');$('app').classList.add('driving');
     var w=cv.clientWidth||360,h=cv.clientHeight||234,pr=w/h<1;R3.setPixelRatio(Math.min(2,window.devicePixelRatio||1));R3.setSize(w,h,false);cam.aspect=w/h;cam.fov=pr?84:64;this.fov0=cam.fov;this.fovC=cam.fov;this.pr=pr;this.cy=pr?4.6:3.2;this.cz=pr?8.4:6.4;cam.updateProjectionMatrix();fxSize(w,h);
-    $('navBox').hidden=true;hudSig(null);clr();if(C){sc.remove(C.g);C=null}$('brakeBtn').hidden=true;this.brake=0;W=null;wk.visible=false;mount(true);wh.userData.hmat.color.copy(head.userData.hmat.color);wt.material.color.copy(to.material.color);BUBK='';if(BUB)BUB.visible=false;mkOff();if(T)sc.remove(T.g);if(A)sc.remove(A.g);extra.forEach(function(g){sc.remove(g)});extra.length=0;T=null;A=null;yaw=0;camX=0;this.turn=false;if(LT){sc.remove(LG);LT=null}RD.visible=false;this.sig=false;this.tc=0;this.bmpLeft=0;this.slipT=0;this.bumpT=0;this.ms=1;sayT=0;hzb=false;this.ov=null;this.ovCam=0;this.ovy=0;this.pp=null;applyKind('이면도로');treeCol();$('d3ui').classList.remove('sir');if($('sigBox'))$('sigBox').hidden=true;
+    $('navBox').hidden=true;hudSig(null);clr();if(C){sc.remove(C.g);C=null}$('brakeBtn').hidden=true;this.brake=0;W=null;wk.visible=false;mount(true);wh.userData.hmat.color.copy(head.userData.hmat.color);wt.material.color.copy(to.material.color);BUBK='';if(BUB)BUB.visible=false;mkOff();if(T)sc.remove(T.g);if(A)sc.remove(A.g);extra.forEach(function(g){sc.remove(g)});extra.length=0;T=null;A=null;yaw=0;camX=0;this.hy=0;this.cyw=0;this.chW=0;this.dzCarry=0;this.bs=0;this.jnx=0;this.latLock=0;this.lnS=0;this.turn=false;if(LT){sc.remove(LG);LT=null}RD.visible=false;this.sig=false;this.tc=0;this.bmpLeft=0;this.slipT=0;this.bumpT=0;this.ms=1;sayT=0;hzb=false;this.ov=null;this.ovCam=0;this.ovy=0;this.pp=null;applyKind('이면도로');treeCol();$('d3ui').classList.remove('sir');if($('sigBox'))$('sigBox').hidden=true;
     this.lane=1;this.py=0;this.swT=0;this.swBan=0;this.swUi=false;this.swTx='';try{var nl2=$('navLn');if(nl2&&nl2.style){nl2.style.borderLeft='4px solid #f2c230';nl2.style.paddingLeft='5px'}}catch(e){}/* 차로 그림: 왼쪽 끝에 중앙선(노란 줄) */if($('swBar'))$('swBar').hidden=true;$('d3ui').classList.remove('sw');this.spd=0;this.next=1.2;this.inv=0;pl.position.set(0,0,0);pl.rotation.set(0,0,0);pts.position.set(0,0,0);tcam=null;
     this.wet=S.wx!=='맑음';pts.visible=this.wet&&S.wx==='눈';rl.visible=this.wet&&S.wx!=='눈';this.sky();pm.size=S.wx==='눈'?.2:.09;pm.color.setHex(S.wx==='눈'?0xffffff:0xbfd4ff);
     var HS0=isCar()?'':(S.helm||'');if(head.userData.hs!==HS0||head.userData.fem!==FEM()){pl.remove(head);head=mcHead(.4,0xf2f2f6,{hs:HS0,fem:FEM()});head.userData.hs=HS0;head.userData.fem=FEM();head.position.set(0,1.88,.05);pl.add(head)}
@@ -5461,7 +5562,10 @@ function d3init(){
      if(LT.st==='go'&&!LT.skipped&&lead(nl)<6)return}
     this.lane=nl;sfx('tick')},
    busy:function(){return !!(LT||T||(C&&C.st===0)||hzAny()||this.ov)},
-   waiting:function(){return !!((LT&&(LT.st==='wait'||LT.st==='skip'))||(T&&T.hold))},
+   waiting:function(){return !!((LT&&(LT.st==='wait'||LT.st==='skip'))||(T&&T.hold)||(T&&T.st===1&&this.spd<1))},/* v0.70 교차로 한가운데 서 있는 동안은 진행 시계가 흐르지 않음 */
+   tWin:function(){return !!(T&&T.st===1&&!T.auto&&!T.old)},/* 핸들 구간(직접 꺾기): 조이스틱 옆으로 밀기가 차로 변경이 아니라 핸들 */
+   steerIn:function(){var s=0,n=this.jnx||0;if(Math.abs(n)>.15)s=(n>0?1:-1)*Math.min(1,(Math.abs(n)-.15)/.7);s+=this.bs||0;return Math.max(-1,Math.min(1,s))},
+   mmH:function(){return T&&T.st===1&&!T.old?T.h:(this.hy||0)},
    sigInfo:function(){if(T&&T.hold&&T.mode==='arrow')return {st:'wait',can:false,left:true};return LT&&LT.red&&(LT.st==='wait'||LT.st==='skip')?{st:LT.st,can:LT.st==='wait'&&!LT.skipped&&LT.cnt[this.lane]>0}:null},
    skipQ:function(){if(this.veh==='car')return false;if(!LT||!LT.red||LT.st!=='wait'||LT.skipped||LT.cnt[this.lane]<1)return false;LT.st='skip';LT.zs0=LG.position.z;LT.scr=Math.random()<.3;LT.skx=this.lane===0?-1.5:this.lane===2?1.5:(Math.random()<.5?-1.5:1.5);say('차 사이로 천천히…',2);return true},
    runRed:function(){if(!LT||!LT.red||(LT.st!=='wait'&&LT.st!=='skip'))return false;if(LT.skx==null&&LT.cnt[this.lane]>0)LT.skx=this.lane===0?-1.5:this.lane===2?1.5:(Math.random()<.5?-1.5:1.5);LT.st='run';LT.ran=false;say(this.veh==='walk'?'빨간불에 건넙니다! 차들이 경적을 울려요':'신호 무시! 가로지르는 차 조심',2);if(this.veh==='walk'){comic('빠앙—!',true);if(!snd1('horn',.5,1))sfx('fork')}return true},
@@ -5573,12 +5677,12 @@ function d3init(){
    parked:function(){return !!(A&&A.done)},
    arriving:function(){return !!A},
    planCam:function(al){if(C||A||(this.vmax||26)<=18)return false;var lim=curK==='보호구역'?30:curK==='대로'?(Math.random()<.5?60:50):50;/* 임시값: 대로 50·60, 보호구역 30 */C={g:mkCam(lim),st:0,al:al,said:false,lim:lim};C.g.position.z=-80*Math.max(.85,this.zs||1);sc.add(C.g);if(al){hint('전방 후면단속 · 제한 '+lim+' · 브레이크');sfx('fork')}return true},
-   planTurn:function(dir0,kd){if(T||A||LT)return false;var dir=dir0||(Math.random()<.5?-1:1),kk=kd||curK,md='',rm=Math.random();
+   planTurn:function(dir0,kd,ref){if(T||A||LT)return false;var dir=dir0||(Math.random()<.5?-1:1),kk=kd||curK,md='',rm=Math.random();
     /* 좌회전 방식(한국): 대로는 화살표 신호 6 · 비보호 4, 이면도로·보호구역은 비보호 5 · 신호 없음 5, 골목은 신호 없음. 첫날은 기다리지 않음 */
     if(dir<0&&!hmDay())md=kk==='대로'?(rm<.6?'arrow':'unp'):kk==='골목'?'':(rm<.5?'unp':'');
     T={dir:dir,mode:md,g:mkInter(dir,kk,md),st:0,a:0,sw:false,bp:0,ped:dir>0&&(this.vmax||26)>12&&Math.random()<.6,sz:-((dir>0?4.7:14.3)+6.8),clear:Math.random()<.7,hold:0,go:0,ill:false,rem:0};
     T.need=this.veh!=='walk'&&(md==='arrow'||(md==='unp'&&!T.clear));T.g.userData.lamps&&md==='arrow'&&lampOn(T.g.userData.lamps,0,0,0,1);
-    if(T.ped)mkCrossers(T);T.g.position.z=-118*(this.zs||1);sc.add(T.g);this.turn=true;hint('');$('navAr').textContent=dir<0?'↰':'↱';$('navT').textContent=dir<0?'1차로(중앙선 바로 옆)로':'맨 오른쪽 차로로';$('navBox').hidden=false;sfx('fork');return true},
+    turnInit(T,ref,this);if(T.ped)mkCrossers(T);T.g.position.z=-118*(this.zs||1);sc.add(T.g);this.turn=true;hint('');$('navAr').textContent=dir<0?'↰':'↱';$('navT').textContent=dir<0?'1차로(중앙선 바로 옆)로':'맨 오른쪽 차로로';$('navBox').hidden=false;sfx('fork');return true},
    area:function(dn,rk){var pf;dn=dn||'';if(rk==null)rk=(typeof S==='object'&&S&&S.region)||'';pf=areaProf(dn,rk);this.dongN=dn;this.rk=rk;this.ak=pf.ak;this.apf=pf;setTexSet(pf.sg);if(R0)applyR0(pf)},/* 동네 성격(biz·bed·night·mix)과 지역 프로필(AREAF)로 건물 가중치·간판 묶음을 고름. 바꾸는 때는 출발 전과 가게에 서 있을 때만 */
    prop:function(kind,z){if(CITY<2)return null;var g=kind==='overpass'?mkOver(this.dongN):kind==='bus'?mkBus(this.dongN):null,k,e;if(!g)return null;
     for(k=extra.length-1;k>=0;k--){e=extra[k];if(e.userData.prop&&Math.abs(e.position.z-z)<30){sc.remove(e);extra.splice(k,1)}}/* 30m 안에 같은 소품이 겹쳐 서지 않게 */
@@ -5615,18 +5719,18 @@ function d3init(){
     var vx=(this.vmax||26)*(this.tk||1),cfx=this.cf||1,thr=!!this.thr&&!A&&(cfx<1||this.veh==='walk'),pu=(this.push==null?1:this.push),vm;
     if(wkr){thr=thr&&!this.exh&&this.sta>0;this.sta=clampN(this.sta+(thr&&go&&this.spd>1?-dt*.2/* 임시값: 오래 뛰면 숨이 참 */:dt*(this.exh?.09:.16)),0,1);if(this.sta<=0)this.exh=true;else if(this.exh&&this.sta>=.4)this.exh=false;
      try{var st1=$('stam');if(st1){var sh0=this.sta<.995||thr;if(st1.hidden===sh0)st1.hidden=!sh0;$('stamI').style.width=Math.round(this.sta*100)+'%';st1.classList.toggle('low',this.exh);$('stamT').textContent=this.exh?'숨이 찹니다':'숨'}}catch(e){}}
-    vm=vx*(thr?cfx+(1-cfx)*pu:cfx)*(wkr&&this.exh?.8:1);if(wkr&&thr)vm*=1+(KB.WALK_RUN-1)*pu;/* 도보 달리기: 민 만큼 빨라짐 */this.pv=this.spd;this.tm=(this.tm||0)+dt;if(sayT>0){sayT-=dt;if(sayT<=0)hint('')}if(this.slipT>0)this.slipT-=dt;if(this.bumpT>0)this.bumpT-=dt;this.fxStep(dt);if(this.brkH)this.brake=Math.max(this.brake,.25);if(this.brake>0){this.brake-=dt;vm=Math.min(vm,3)}if(this.jpull>0){this.brake=Math.max(this.brake,.25);vm=Math.min(vm,Math.max(0,3*(1-this.jpull)))}/* 조이스틱 뒤로 당김: 당긴 만큼 서고 */if(T&&T.st===0&&T.g.position.z>-34)vm=Math.min(vm,17);
+    vm=vx*(thr?cfx+(1-cfx)*pu:cfx)*(wkr&&this.exh?.8:1);if(wkr&&thr)vm*=1+(KB.WALK_RUN-1)*pu;/* 도보 달리기: 민 만큼 빨라짐 */this.pv=this.spd;this.tm=(this.tm||0)+dt;if(sayT>0){sayT-=dt;if(sayT<=0)hint('')}if(this.slipT>0)this.slipT-=dt;if(this.bumpT>0)this.bumpT-=dt;this.fxStep(dt);if(this.brkH)this.brake=Math.max(this.brake,.25);if(this.brake>0){this.brake-=dt;vm=Math.min(vm,3)}if(this.jpull>0){this.brake=Math.max(this.brake,.25);vm=Math.min(vm,Math.max(0,3*(1-this.jpull)))}/* 조이스틱 뒤로 당김: 당긴 만큼 서고 */if(T&&T.st===0&&T.g.position.z>-34&&(T.old||T.auto))vm=Math.min(vm,17);if(T&&!T.old&&!T.auto&&T.g.position.z>-34&&!(this.thr&&(this.push==null?1:this.push)>=.3))vm=Math.min(vm,turnVok());/* 직접 꺾기: 앞으로 밀고 있지 않으면 알아서 7.5m 를 돌 수 있는 속도까지 줄임 */
     var kdv=KD[curK].v*(this.side()?.55:1)/* 인도 위 최고속 ×0.55 */,zc=curK==='보호구역'?ZONE_KMH/(this.kmh||3):1e9/* 보호구역은 30km/h 로 자동 제한 */,topE=Math.min(vx*kdv*(this.veh==='walk'?KB.WALK_RUN:1),zc),cru=Math.min(vx*cfx*kdv,zc);vm*=kdv;if(vm>zc)vm=zc;
     if(this.auto&&C&&C.st===0&&C.lim&&C.g.position.z>-75)vm=Math.min(vm,C.lim/(this.kmh||3)*.94);/* 자동 운전: 단속 카메라 앞에서 알아서 속도를 낮춤 */
     var hard=1e9,kf=0;if(LT){ltCtl(dt,vm);vm=ltVm;hard=ltHard;kf=1}
     /* 좌회전 신호·비보호: 1차로에서 정지선 앞에 서서 기다립니다 */
     if(T&&T.st===0&&T.need&&!T.go&&this.lane===0&&T.g.position.z<=T.sz+.8){var td=T.sz-T.g.position.z;vm=Math.min(vm,Math.sqrt(Math.max(0,td)*20)+.5);hard=Math.min(hard,Math.sqrt(Math.max(0,td)*36));kf=1;if(T.hold)vm=0}if(this.veh==='walk'){var rr=Math.max(1,this.spd/Math.max(1,vx*kdv));this.wph=(this.wph||0)+dt*10*rr;var sw=this.spd>1?Math.sin(this.wph)*Math.min(1,.6*rr):0;pleg[0].rotation.x=sw;pleg[1].rotation.x=-sw}
-    var legsRv=(wkr||this.veh==='kick'),rvAllow=this.rvK>0&&!A&&!(T&&(T.st===1||T.g.position.z>-45))&&!this.wc&&this.rvD<(legsRv?6:2.5)/* 임시값: 뒤로 갈 수 있는 거리(m) */&&this.spd<.8,tgt=rvAllow?-(legsRv?1.6:.7):go?(A?(A.g.position.z>-24?Math.min(12,vm):vm):(T&&T.st===1?Math.min(this.tcap||16,vm):vm)):0,dv=(tgt-this.spd)*Math.min(1,dt*(A||this.brake>0||kf?6:3.5)),jk=0;
+    var legsRv=(wkr||this.veh==='kick'),rvAllow=this.rvK>0&&!A&&!(T&&(T.st===1||T.g.position.z>-45))&&!this.wc&&this.rvD<(legsRv?6:2.5)/* 임시값: 뒤로 갈 수 있는 거리(m) */&&this.spd<.8,tgt=rvAllow?-(legsRv?1.6:.7):go?(A?(A.g.position.z>-24?Math.min(12,vm):vm):(T&&T.st===1&&(T.old||T.auto)?Math.min(this.tcap||16,vm):vm)):0,dv=(tgt-this.spd)*Math.min(1,dt*(A||this.brake>0||kf?6:3.5)),jk=0;
     if(dv>0){if(dv>this.ac*dt)dv=this.ac*dt}/* 가속: 기종마다 오르는 속도가 다름 */else if(dv<0){var bm=this.br*dt*((this.brake>0||kf||A||!go)?1:.45);if(-dv>bm)dv=-bm}/* 감속: 브레이크 세기, 손만 떼면 엔진브레이크라 약함 */
     this.spd+=dv;if(this.spd<0&&!rvAllow)this.spd=0;if(this.spd>hard)this.spd=hard;if(this.ov)this.ovSpd(dt);this.rvD=this.spd<0?this.rvD-this.spd*dt:Math.max(0,this.rvD-this.spd*dt*.4);
     if(this.jt>0)this.jt-=dt;if(thr&&!this._thr&&this.spd<cru*.9)jk=1;if(this.brake>0&&!this._brk&&this.spd>cru*.6)jk=1;this._thr=thr;this._brk=this.brake>0;if(jk&&this.jt<=0&&this.onJerk){this.jt=1.2;this.onJerk()}/* 급가속·급제동(국물 가게 콜) */
     var pc=1;if(go&&!A&&topE>cru+.4&&this.spd>cru){pc=1+(1/(1-shortMax(vx))-1)*Math.min(1,(this.spd-cru)/(topE-cru));if(this.spd>=topE*.92)this.topT+=dt}this.pace=pc;/* 순항보다 빨리 달린 만큼 구간 진행이 빨라짐 */
-    dz=T&&T.st===1?0:this.spd*dt;
+    var fwd=T&&T.st===1&&!T.old?this.spd*Math.cos(T.h):this.spd;dz=T&&T.st===1&&T.old?0:fwd*dt+(this.dzCarry||0);this.dzCarry=0;/* v0.70 핸들 구간: 세상은 앞으로 가는 성분만 흐름 */
     if(T&&T.st===0&&T.need&&!T.go&&!T.hold&&this.lane===0&&T.g.position.z>=T.sz-.3&&T.g.position.z<=T.sz+.8&&this.spd<3){T.hold=1;T.g.position.z=T.sz;this.spd=0;dz=0;T.rem=2.5+Math.random()*2.5/* 임시값: 화살표 신호 대기 */;if(T.mode==='unp'&&T.g.userData.oc){T.g.userData.oc.visible=true;T.g.userData.oc.position.z=-50}hint(T.mode==='arrow'?'좌회전 신호를 기다립니다':'마주 오는 차가 지나가길 기다립니다')}
     if(T&&T.hold){var oq2=T.g.userData.oc;if(T.mode==='arrow'){T.rem-=dt;if(T.rem<=1.5&&!T.lt){T.lt=1;lampOn(T.g.userData.lamps,1,0,1,0)}if(T.rem<=0){T.hold=0;T.go=1;sfx('good');say('좌회전 화살표! 출발',1.6)}}
      else{oq2.position.z+=15*dt;if(oq2.position.z>9){oq2.visible=false;T.hold=0;T.go=1;sfx('good');say('마주 오는 차가 지나갔습니다 · 출발',1.6)}}}
@@ -5664,7 +5768,7 @@ function d3init(){
       if(!wkr&&kd&&kd!=='pcar'&&kd!=='pot'&&kd!=='pole'&&ln!==1&&this.veh!=='car'&&Math.random()<.02+.1*cr)kd='ped';/* 임시값: 연석 쪽 차로에 차도 가장자리로 나와 선 행인 */
       if(kd&&obs.length<9&&!(T&&T.g.position.z<-40)){o=mk(kd);o.position.set(wkr?laneX(ln):(ln-1)*3,0,-100*(this.zs||1));if(pcf){o.userData.pace=1;o.userData.v=Math.max(8,this.spd-6)}if(kd==='ped'){o.position.x=(ln-1)*4.1;o.rotation.y=ln===0?-Math.PI/2:Math.PI/2}sc.add(o);obs.push(o)}}}
     for(k=obs.length-1;k>=0;k--){o=obs[k];var ou=o.userData,vv=ou.always?ou.v:(this.spd>4?ou.v:0);if(ou.pace){ou.v=o.position.z<-10?Math.max(8,this.spd-6):this.spd-.3;vv=this.spd>4?ou.v:0}
-     o.position.z+=((T&&T.st===1?0:this.spd)-vv)*dt;if(ou.hz||ou.own)hzUpd(o,ou,dt);
+     o.position.z+=((T&&T.st===1&&T.old?0:fwd)-vv)*dt;if(ou.hz||ou.own)hzUpd(o,ou,dt);
      if(ou.hz&&!ou.done&&!ou.bmp&&!ou.amb&&!ou.nohit&&o.position.z>3){ou.done=1;if(this.onHaz&&!this.side())this.onHaz(ou.hz,1)}
      if(!ou.pd&&ou.v>0&&!ou.hz&&!ou.ped&&o.position.z>-1&&this.spd>9&&Math.abs(o.position.x-pl.position.x)>1.2&&Math.abs(o.position.x-pl.position.x)<4.6){ou.pd=1;snd1('pass',.45,1)}/* 옆 차로 차를 추월 */
      if(ou.brk&&o.position.z>-62&&o.position.z<-6)hzb=true;
@@ -5686,14 +5790,14 @@ function d3init(){
      if(T.bp===0&&m<=100){T.bp=1;sfx('fork')}if(T.bp===1&&m<=40){T.bp=2;if(!okL)sfx('fork')}}
     else if(A&&!$('navBox').hidden)$('navBox').hidden=true;
     if(T){
-     if(T.st===0&&T.g.position.z>=-TR){if(wkr||this.lane===(T.dir<0?0:2)){if(T.ped){if(this.spd>11&&this.onPed)this.onPed()}T.st=1;T.r=-T.g.position.z;T.x0=pl.position.x;T.th=0;if(T.need&&!T.go)T.ill=true;if(T.ill&&this.onSig)this.onSig(T.mode==='arrow'?'leftNoArrow':'leftNoGap');sfx('good');pop(T.dir<0?'좌회전':'우회전','c');hint('')}
+     if(!T.old){turnStep(dt)}else if(T.st===0&&T.g.position.z>=-TR){if(wkr||this.lane===(T.dir<0?0:2)){if(T.ped){if(this.spd>11&&this.onPed)this.onPed()}T.st=1;T.r=-T.g.position.z;T.x0=pl.position.x;T.th=0;if(T.need&&!T.go)T.ill=true;if(T.ill&&this.onSig)this.onSig(T.mode==='arrow'?'leftNoArrow':'leftNoGap');sfx('good');pop(T.dir<0?'좌회전':'우회전','c');hint('')}
       else{extra.push(T.g);T=null;this.turn=false;hint('');if(this.onMiss)this.onMiss()}}
      else if(T.st===1){T.th+=Math.max(this.spd,5)*dt/T.r;if(T.th>=Math.PI/2)turnEnd()}}
-    /* 회전: 기사가 1/4 원을 따라 돌고 카메라가 뒤에 붙어 같이 돕니다 */
-    if(T&&T.st===1){var th=Math.min(T.th,Math.PI/2),s=th/(Math.PI/2),sm=s*s*(3-2*s),dr=T.dir,e=dr*X0-(T.x0+dr*T.r),px=T.x0+dr*T.r*(1-Math.cos(th))+e*sm,pz=-T.r*Math.sin(th),hx=dr*Math.sin(th),hz=-Math.cos(th),of=1-sm;
+    turnPost(dt);/* 회전(예전 방식): 기사가 1/4 원을 따라 돌고 카메라가 뒤에 붙어 같이 돕니다 */
+    if(T&&T.st===1&&!T.old){}else if(T&&T.st===1){var th=Math.min(T.th,Math.PI/2),s=th/(Math.PI/2),sm=s*s*(3-2*s),dr=T.dir,e=dr*X0-(T.x0+dr*T.r),px=T.x0+dr*T.r*(1-Math.cos(th))+e*sm,pz=-T.r*Math.sin(th),hx=dr*Math.sin(th),hz=-Math.cos(th),of=1-sm;
      pl.position.x=px;pl.position.z=pz;pl.rotation.y=-dr*th;pl.rotation.z=-dr*.3*Math.sin(Math.PI*s)+this.fallRz();pts.position.set(px,0,pz);tcam=[px-hx*(this.ccz||this.cz)-.4*T.x0*of,pz-hz*(this.ccz||this.cz),hx,hz,.25*T.x0*of]}
     else if(this.ov){this.ovPose(dt)}else if(this.wc){this.wcStep(dt)}
-    else{var tx=A?(wkr?laneX(3):3.75):(LT&&LT.skx!=null&&!wkr?LT.skx:laneX(this.lane)),dx=tx+this.fallSl()+this.overSw()-pl.position.x;this.py+=((this.side()?.27:0)-this.py)*Math.min(1,dt*12);pl.position.x+=dx*Math.min(1,dt*(this.cn||11)*(this.wet?.6:1));pl.rotation.z=-dx*.14-yaw*.3+this.fallRz()+(this.slipT>0?Math.sin(this.tm*28)*.4*Math.min(1,this.slipT):0);pl.rotation.y=-yaw*.7;pl.position.y=this.py+(this.bumpT>0?Math.abs(Math.sin(this.bumpT*30))*.2:0)}
+    else{var tx=A?(wkr?laneX(3):3.75):(LT&&LT.skx!=null&&!wkr?LT.skx:laneX(this.lane)),dx=tx+this.fallSl()+this.overSw()-pl.position.x;this.py+=((this.side()?.27:0)-this.py)*Math.min(1,dt*12);pl.position.x+=dx*Math.min(1,dt*(this.cn||11)*(this.wet?.6:1));pl.rotation.z=-dx*.14-yaw*.3+(this.lnS||0)+this.fallRz()+(this.slipT>0?Math.sin(this.tm*28)*.4*Math.min(1,this.slipT):0);pl.rotation.y=-yaw;pl.position.y=this.py+(this.bumpT>0?Math.abs(Math.sin(this.bumpT*30))*.2:0)}
     if(this.inv>0){this.inv-=dt;pl.visible=this.wc?true:Math.floor(this.inv*12)%2===0}else pl.visible=true;
     hudSig(LT&&LT._s&&LT.st!=='out'?LT._s:(T&&T.st===0&&T.mode==='arrow'&&T.g.userData.lamps&&T.g.userData.lamps._s&&T.g.position.z>-80?T.g.userData.lamps._s:null));
     if(LT){ltAnim(dt);if(LT.st==='out'&&LG.position.z>30){sc.remove(LG);LT=null;this.sig=false}}
@@ -5703,7 +5807,9 @@ function d3init(){
     speedFx(this,dt,go);
     if(tcam){cam.position.set(tcam[0]+this.sx,this.ccy+this.sy,tcam[1]);cam.lookAt(tcam[0]+tcam[2]*18+tcam[4],this.cy>4?2.6:1.3,tcam[1]+tcam[3]*18);tcam=null}
     else{camX+=((A&&A.done?.36:0)-camX)*Math.min(1,dt*3);var cy=yaw+camX,cx=pl.position.x*(wkr?.98:.6)+(this.ovCam||0);this.wcK=this.wc?Math.min(1,(this.wcK||0)+dt*3):Math.max(0,(this.wcK||0)-dt*1.5);var wcy=(this.wcK||0)*1.8+(this.ovy||0),wcz=(this.wcK||0)*2.4;/* 사고 때 카메라가 위로·뒤로 물러나 쓰러진 몸이 보이게 */
-    cam.position.set(cx+this.sx,wcy+this.ccy+this.sy+(this.bumpT>0?Math.sin(this.bumpT*36)*.22*Math.min(1,this.bumpT/.3):0),this.ccz+wcz);cam.lookAt(cx+Math.sin(cy)*18+pl.position.x*(wkr?0:.25),(this.cy>4?2.6:1.3)+(this.ovy||0)*.6,this.ccz+wcz-Math.cos(cy)*18)}R3.render(sc,cam)}};
+    var bpx=cx+this.sx,bpy=wcy+this.ccy+this.sy+(this.bumpT>0?Math.sin(this.bumpT*36)*.22*Math.min(1,this.bumpT/.3):0),bpz=this.ccz+wcz,blx=cx+Math.sin(cy)*18+pl.position.x*(wkr?0:.25),bly=(this.cy>4?2.6:1.3)+(this.ovy||0)*.6,blz=this.ccz+wcz-Math.cos(cy)*18,cw1=this.chW||0;
+    if(cw1>0){/* v0.70 회전 카메라: 기사 방향(cyw)을 늦게 따라가며 직진 카메라와 섞음 */var fw=cw1*cw1*(3-2*cw1),fx0=pl.position.x-Math.sin(this.cyw)*this.ccz+this.sx,fz0=Math.cos(this.cyw)*this.ccz;bpx+=(fx0-bpx)*fw;bpz+=(fz0-bpz)*fw;blx+=((fx0+Math.sin(this.cyw)*18)-blx)*fw;blz+=((fz0-Math.cos(this.cyw)*18)-blz)*fw}
+    cam.position.set(bpx,bpy,bpz);cam.lookAt(blx,bly,blz);if(cw1>0&&!CALM&&this.lnS)cam.rotateZ(this.lnS*KB.TURN_CAM_ROLL*cw1)}R3.render(sc,cam)}};
   /* 표시·빛기둥을 미리 한 번 컴파일·올려 둠 (도착 순간에 화면이 끊기지 않게) */
   if(LBS){try{labelDraw('shop','픽업 · 가게');LBT.needsUpdate=true;LBS.position.set(0,5,-30);BEAM.position.set(0,15,-30);LBS.visible=true;BEAM.visible=true;sc.add(LBS);sc.add(BEAM);R3.compile(sc,cam);if(R3.initTexture){R3.initTexture(LBT);R3.initTexture(BEAM.material.map)}}catch(e){}mkOff();LBK=''}
   /* 키트: city3d.js 가 쓰는 도구 모음 */
@@ -5718,9 +5824,30 @@ function d3init(){
     if(o.done){A.done=true;if(o.z==null)A.g.position.z=-1.2;if(BEAM)BEAM.visible=false}}
     if(o.prop&&D3.prop)D3.prop(o.prop,o.pz!=null?o.pz:-15);
     if(o.ovT!=null&&D3.ovStart){D3.ovStart();var tt=0;while(tt<o.ovT){D3.step(.1,false);tt+=.1}}/* 도보 육교 연출을 ovT 초까지 진행 */
-    if(o.bub)D3.bub(o.bub[0],o.bub[1],false);D3.step(0,false);var ri=R3.info;return {calls:ri.render.calls,tris:ri.render.triangles,tex:ri.memory.textures,geo:ri.memory.geometries,city:!!(A&&A.g.userData.city),veh:D3.veh,region:D3.rk,brb:!!(BRB&&BRB.visible),red:RS.red,hill:RS.hill,rb:RS.rb,brt:RS.brt,tree:RS.tree,props:props.filter(function(p){return !p.userData.off}).length}};
+    if(o.bub)D3.bub(o.bub[0],o.bub[1],false);if(o.turn){D3.planTurn(o.turn,o.road||'이면도로');if(o.tz!=null&&T)T.g.position.z=o.tz}D3.step(0,false);var ri=R3.info;return {calls:ri.render.calls,tris:ri.render.triangles,tex:ri.memory.textures,geo:ri.memory.geometries,city:!!(A&&A.g.userData.city),veh:D3.veh,region:D3.rk,brb:!!(BRB&&BRB.visible),red:RS.red,hill:RS.hill,rb:RS.rb,brt:RS.brt,tree:RS.tree,props:props.filter(function(p){return !p.userData.off}).length}};
    window.__cjState=function(){return {A:!!A,done:!!(A&&A.done),w:A?A.w:-1,z:A?A.g.position.z:null,spd:D3.spd,lane:D3.lane,veh:D3.veh,hint:$('d3hint').textContent,lbs:!!(LBS&&LBS.visible),beam:!!(BEAM&&BEAM.visible),city:CITY}};
-   window.__cjPeekEnd=function(){mkOff();if(A){sc.remove(A.g);A=null}d3hide()}}
+   window.__cjPeekEnd=function(){mkOff();if(A){sc.remove(A.g);A=null}if(T){sc.remove(T.g);T=null;D3.turn=false}d3hide()}
+   /* 회전 한 번을 통째로 돌려 결과·카메라 튐·장면 사진을 냄(tools/turntest.py). strat: auto(자동) · ideal(제때 핸들 끝까지) · none(손 놓음) · wrong(반대 길 앞에서 반대로) · early(너무 일찍 꺾기) · fast(최고속 진입+핸들) */
+   window.__cjTurn=function(o){o=o||{};var dir=o.dir||1,strat=o.strat||'auto',rec=[],old=D3.onTurn,dt=o.dt||.033,i,wk,mx=0,my=0,mAfter=0,mc=0,pr=null,tc0,fr=0,shots=[],tr=[],got={},endIn=0,tcP,V=new THREE.Vector3(),t0=0,spd0=0,cap=function(k){if(o.shots&&!got[k]){got[k]=1;shots.push([k,document.getElementById('scene3').toDataURL('image/png')])}};
+    D3.show();mkOff();if(A){sc.remove(A.g);A=null}applyKind(o.road||'이면도로');D3.area(o.dong||'',o.region);applySky(1080);
+    if(o.veh){D3.veh=o.veh;D3.legs=(o.veh==='walk'||o.veh==='kick')}wk=D3.veh==='walk';D3.lane=o.lane!=null?o.lane:(wk?4:(dir<0?0:2));pl.position.set(laneX(D3.lane),0,0);
+    D3.spd=o.spd||(wk?4:14);D3.auto=false;D3.onTurn=function(r,inf){rec.push(r)};
+    if(!D3.planTurn(dir,o.road||'이면도로'))return {err:'planTurn'};
+    T.g.position.z=-(o.d0||45);T.need=false;T.mode='';T.ped=false;T.auto=strat==='auto';T.first=!!o.first;if(T.g.userData.curve)T.g.userData.curve.visible=!T.auto;
+    tcP=D3.tc;var meas=null;if(o.measure){D3.step(0,false);var c1=R3.info.render.calls;T.g.visible=false;D3.step(0,false);var c0=R3.info.render.calls;T.g.visible=true;meas={withT:c1,withoutT:c0};var fr=new THREE.Frustum(),pm2=new THREE.Matrix4();cam.updateMatrixWorld();pm2.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);fr.setFromProjectionMatrix(pm2);var part=function(g){var n=0,mt={};g.traverse(function(q){if(q.isMesh&&q.visible&&(q.frustumCulled===false||fr.intersectsObject(q))){n++}});return n};meas.ns=part(T.g.userData.ns);meas.ns2=part(T.g.userData.ns2);meas.all=part(T.g);meas.other=meas.all-meas.ns-meas.ns2}var cn0=function(g){var n=0;g.traverse(function(q){if(q.isMesh)n++});return n},gc={all:cn0(T.g),ns:cn0(T.g.userData.ns),ns2:cn0(T.g.userData.ns2),inst:0};T.g.children.forEach(function(q){if(q.isInstancedMesh)gc.inst++});
+    for(i=0;i<(o.max||900);i++){
+     D3.next=99;D3.thr=strat==='fast';D3.push=1;D3.bs=0;
+     if(T&&T.st===1&&Math.abs(T.h)<1.5){if(strat==='early')D3.bs=T.dir;else if(strat==='wrong'){var f2=-T.g.position.z-(T.q[1].p+3);if(f2<=8&&f2>-3)D3.bs=-T.dir}else if(T.began&&(strat==='ideal'||strat==='fast'))D3.bs=T.dir}/* 90도 가까이 돌면 핸들을 놓음 */
+     if(T&&T.st===1&&o.keepSpd)D3.spd=o.keepSpd;
+     var hadT=!!T;D3.step(dt,true);t0+=dt;
+     var ri=R3.info.render.calls;if(hadT&&T&&ri>mc)mc=ri;/* 사거리가 눈앞에 있는 프레임(끝나는 프레임은 새 길이라 제외)의 calls 만 셈 */
+     cam.getWorldDirection(V);var yw=Math.atan2(V.x,-V.z),ox=cam.position.x-pl.position.x,oz=cam.position.z-pl.position.z;
+     if(pr){var dd,dy;if(D3.tc!==tcP){var best=1e9,bj=1e9,sg;for(sg=-1;sg<=1;sg+=2){var a2=sg*Math.PI/2,rx=pr.ox*Math.cos(a2)+pr.oz*Math.sin(a2),rz=-pr.ox*Math.sin(a2)+pr.oz*Math.cos(a2);best=Math.min(best,Math.hypot(ox-rx,oz-rz));bj=Math.min(bj,Math.abs(wrapA(yw-(pr.yw+a2))))}dd=best;dy=bj}else{dd=Math.hypot(ox-pr.ox,oz-pr.oz);dy=Math.abs(wrapA(yw-pr.yw))}if(T||D3.tc!==tcP){if(dd>mx)mx=dd;if(dy>my)my=dy}else if(dd>mAfter)mAfter=dd}/* 구간 안과 끝나는 순간만 센다(끝난 뒤 차로로 붙는 움직임은 기존 차로 이동) */
+     if(o.trace&&(i%(o.every||3)===0))tr.push([+t0.toFixed(2),+pl.position.x.toFixed(2),T?+(-T.g.position.z).toFixed(1):null,T?+T.h.toFixed(2):+D3.hy.toFixed(2),+D3.spd.toFixed(1),T?T.st:-1,ri,(pr?+Math.hypot(ox-pr.ox,oz-pr.oz).toFixed(2):0),+D3.chW.toFixed(2)]);pr={ox:ox,oz:oz,yw:yw};tcP=D3.tc;
+     if(T&&T.st===1){cap('start');if(Math.abs(T.h)>.7)cap('mid')}
+     if(!T){endIn++;if(endIn===3)cap('end');if(endIn>=(o.after||40))break}}
+    D3.bs=0;D3.thr=false;D3.onTurn=old;
+    return {strat:strat,veh:D3.veh,dir:dir,res:rec.slice(),t:+t0.toFixed(2),maxCamStep:+mx.toFixed(3),maxYawStepDeg:+(my*57.3).toFixed(1),camAfter:+mAfter.toFixed(3),groupMeshes:gc,meas:meas,calls:mc,lane:D3.lane,x:+pl.position.x.toFixed(2),hy:+(D3.hy||0).toFixed(3),spd:+D3.spd.toFixed(1),shots:shots,trace:tr}}}
   /* 스로틀(오른쪽 아래, 누르는 동안 가속)·브레이크(왼쪽 아래, 누르는 동안 감속). 누름이 차로 변경으로 새지 않게 이벤트를 막고, 손가락이 떨어지면 반드시 놓음 */
   function holdBtn(id,on,off){var b=$(id);if(!b)return;
    b.addEventListener('pointerdown',function(e){try{if(!CALM&&navigator.vibrate)navigator.vibrate(10)}catch(x){}on();try{b.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault();e.stopPropagation()});
@@ -5729,15 +5856,15 @@ function d3init(){
    b.addEventListener('touchstart',function(e){e.preventDefault()},{passive:false})}
   holdBtn('thrBtn',function(){D3.thr=true},function(){D3.thr=false});
   holdBtn('brakeBtn',function(){D3.brkSnd();D3.brkH=true;D3.brake=Math.max(D3.brake,.6)},function(){D3.brkH=false});
-  holdBtn('laneL',function(){if(S.phase==='run')D3.move(-1)},function(){});
-  holdBtn('laneR',function(){if(S.phase==='run')D3.move(1)},function(){});
+  holdBtn('laneL',function(){if(S.phase==='run'){D3.bs=-1;D3.move(-1)}},function(){D3.bs=0});
+  holdBtn('laneR',function(){if(S.phase==='run'){D3.bs=1;D3.move(1)}},function(){D3.bs=0});
   holdBtn('hornBtn',function(){D3.horn()},function(){});
   /* 엄지 하나 조이스틱(docs/CONTROLS.md): 엄지를 댄 자리가 가운데. 앞=가속, 뒤=브레이크(도보·킥보드는 더 당기면 후진), 옆=차로 변경 */
   (function(){var jz=$('joyZ');if(!jz)return;
    function upd(e){var dx=e.clientX-JOY.ox,dy=e.clientY-JOY.oy,L=Math.sqrt(dx*dx+dy*dy),k=L>JOY.R?JOY.R/L:1,kn=$('joyK'),nx,ny,push,pull,s;dx*=k;dy*=k;if(kn)kn.style.transform='translate('+dx+'px,'+dy+'px)';
     if(!D3||S.phase!=='run')return;nx=dx/JOY.R;ny=dy/JOY.R;push=Math.max(0,(-ny-.15)/.85);pull=Math.max(0,(ny-.15)/.85);
     if(!D3.auto){var pp=D3.jpull||0;D3.push=push;D3.thr=push>.1;D3.jpull=pull;if(pull>.1&&pp<=.1&&D3.spd>8)D3.brkSnd();D3.rvK=pull>.92?1:0}
-    s=nx>.55?1:nx<-.55?-1:0;if(s===0){if(Math.abs(nx)<.3)D3.jlat=0}else if(D3.jlat!==s){D3.jlat=s;D3.move(s);D3.jt2=.5;try{if(!CALM&&navigator.vibrate)navigator.vibrate(10)}catch(x){}}}
+    D3.jnx=nx;if(D3.tWin()){D3.jlat=0;D3.latLock=1;return}if(D3.latLock){if(Math.abs(nx)<.3)D3.latLock=0;D3.jlat=0;return}/* v0.70 핸들 구간이 끝나도 계속 밀고 있으면 차로 변경이 바로 나가지 않음 */s=nx>.55?1:nx<-.55?-1:0;if(s===0){if(Math.abs(nx)<.3)D3.jlat=0}else if(D3.jlat!==s){D3.jlat=s;D3.move(s);D3.jt2=.5;try{if(!CALM&&navigator.vibrate)navigator.vibrate(10)}catch(x){}}}
    jz.addEventListener('pointerdown',function(e){if(JOY.id>=0)return;var r=jz.getBoundingClientRect(),jb=$('joyB'),jh=$('joyH');JOY.id=e.pointerId;JOY.ox=e.clientX;JOY.oy=e.clientY;
     if(jb){jb.style.left=(e.clientX-r.left)+'px';jb.style.top=(e.clientY-r.top)+'px';jb.hidden=false}if(jh)jh.classList.add('dn');
     try{jz.setPointerCapture(e.pointerId)}catch(x){}upd(e);e.preventDefault();e.stopPropagation()});
@@ -5745,12 +5872,12 @@ function d3init(){
    ['pointerup','pointercancel','lostpointercapture'].forEach(function(t){jz.addEventListener(t,function(e){if(e.pointerId!==JOY.id)return;joyEnd();e.stopPropagation()})});
    jz.addEventListener('contextmenu',function(e){e.preventDefault()});jz.addEventListener('touchstart',function(e){e.preventDefault()},{passive:false})})();
   window.addEventListener&&window.addEventListener('blur',function(){joyEnd()});
-  D3.joyEnd=joyEnd;
+  D3.joyEnd=joyEnd;document.addEventListener('keyup',function(e){if(e.key==='ArrowLeft'||e.key==='ArrowRight')D3.bs=0});
   window.addEventListener&&window.addEventListener('blur',function(){D3.thr=false;D3.brkH=false});
   document.addEventListener('visibilitychange',function(){if(document.hidden){engOff();D3.thr=false;D3.brkH=false}else if(S.phase==='run'&&!cv.hidden)engOn(D3.veh,perf(),D3.vmax)});
   [['sigWait','wait'],['sigSkip','skip'],['sigRun','run']].forEach(function(q){var b=$(q[0]);if(b)b.addEventListener('pointerdown',function(e){D3.sigPick(q[1]);e.preventDefault();e.stopPropagation()})});
-  cv.addEventListener('pointerdown',function(e){var r=cv.getBoundingClientRect();if(S.phase==='run'&&!ctlJoy())D3.move(e.clientX-r.left<r.width/2?-1:1);e.preventDefault()});
-  document.addEventListener('keydown',function(e){if(S.phase!=='run'||cv.hidden)return;if(e.key==='ArrowLeft')D3.move(-1);if(e.key==='ArrowRight')D3.move(1);if(e.key==='ArrowUp'){D3.thr=true;e.preventDefault()}if(e.key==='ArrowDown'){if(!D3.brkH)D3.brkSnd();D3.brkH=true;D3.brake=Math.max(D3.brake,.6);e.preventDefault()}});
+  cv.addEventListener('pointerdown',function(e){var r=cv.getBoundingClientRect();if(S.phase==='run'&&!ctlJoy()){var sg=e.clientX-r.left<r.width/2?-1:1;D3.bs=sg;D3.move(sg)}e.preventDefault()});['pointerup','pointercancel','pointerleave'].forEach(function(t){cv.addEventListener(t,function(){D3.bs=0})});
+  document.addEventListener('keydown',function(e){if(S.phase!=='run'||cv.hidden)return;if(e.key==='ArrowLeft'){D3.bs=-1;D3.move(-1)}if(e.key==='ArrowRight'){D3.bs=1;D3.move(1)}if(e.key==='ArrowUp'){D3.thr=true;e.preventDefault()}if(e.key==='ArrowDown'){if(!D3.brkH)D3.brkSnd();D3.brkH=true;D3.brake=Math.max(D3.brake,.6);e.preventDefault()}});
   document.addEventListener('keyup',function(e){if(e.key==='ArrowUp')D3.thr=false;if(e.key==='ArrowDown')D3.brkH=false});
   return true;
  }catch(e){D3=false;return false}
@@ -6024,14 +6151,32 @@ function d3hooks(c){PEND=null;PENDT=0;
   if(Math.random()<(k==='leftNoArrow'?.3:.4)){c.hits++;var fm=fallMin(6),fc=fallCost(20000),m=ri(2,3);c.mins+=m+fm;cw('충돌 사고 수리비'),S.cash-=fc;sfx('bad');shake();pop('마주 오던 차와 부딪힘 · +'+(m+fm)+'분, 수리비 '+won(fc),'b');hud()}};
  D3.onRedHit=function(){c.hits++;c.mins+=ri(2,4);sfx('bad');shake();pop('가로지르는 차와 부딪힘 · +'+ri(2,4)+'분','b');if(Math.random()<.35*risk()){var fm=fallMin(8),fc=fallCost(20000);c.mins+=fm;cw('넘어짐 수리비'),S.cash-=fc;pop('넘어졌습니다 · +'+fm+'분, 수리비 '+won(fc),'b');crBanner('사고 · 수리비 '+won(fc)+' · '+fm+'분 늦음');hud()}}}
 var STEPS=['매장으로 이동','매장 도착 · 조리 대기','픽업 완료','고객에게 이동','배달 완료'],STEPSC=['매장으로 이동','주차 · 매장 도착 · 조리 대기','픽업 완료 · 트렁크에 싣기','고객에게 이동','주차 · 배달 완료'];/* 자동차는 도착마다 주차 */
+/* v0.70 sim 걸이: 3D 가 없는 검사(sim)에서 window.CJ_TURNMISS(확률)가 있으면 계획된 회전마다 그 확률로 TURN_MISS_MIN 분을 더함(한 콜 상한 적용). 없으면 아무 일도 안 함 */
+function turnSimMiss(c,RT,drv){var p=typeof window==='object'&&window&&window.CJ_TURNMISS;if(drv||!p)return;var n=0;RT.forEach(function(R){R.turns.forEach(function(){if(Math.random()<p)n+=KB.TURN_MISS_MIN})});n=Math.min(n,KB.TURN_MISS_CAP);if(n>0){c.turnMin=n;c.mins+=n}}
 function accept(){
- stop();sfx('good');memAccept(cur);S.offered++;S.accepted++;S.br.off++;S.rejStreak=0;S.phase='run';$('noteBox').innerHTML='';cur.fast=performance.now()-cur.at<4000;lastRc='';S.punW=0;if(cur.muk)toast('묵은지였던 이유: '+(cur.muk==='exile'?'유배지 · 빈차로 나와야 하는 먼 곳':cur.muk==='noelev'?'노엘베 '+cur.fl+'층 · 계단으로 올라가야 함':'과적 · 짐이 무거움'));var c=cur,el=0,last=performance.now(),hold=false,evDone=!c.ev,picked=false,asked=false,fk=[Math.random()<.55?.16:9,.6],fkI=0,drv=d3ok()&&d3init(),RT=c.route=[planRoute(c.pick,0,c.sd),planRoute(c.real,1,c.dd)],E0=RT[0].secs*1000,E1=E0+2400,E2=E1+800,E3=E2+RT[1].secs*1000,ar0=false,ar1=false,tcSeen=0,lastIdx=-1,mainEv=c.ev,sigVis=false,sigLeft=null,nv=['','','','',false],gate=false,gateT=0,endT=0,lastR=performance.now();lmPass(RT,c);if(forkWanted(c,0))fk[0]=.16;/* v0.69.8 지나가기·반드시 띄울 갈림길 */c.hits=0;if(drv){D3.isSoup=function(){return !!c.soup};D3.onHit=function(n){var d=dm();c.hits++;if(c.hits<=3)c.mins+=d>1.25?2:1;sfx('bad');shake();pop(n+' 충돌 · +'+(d>1.25&&c.hits<=3?2:1)+'분','b');if(d>1.2&&Math.random()<.12*(d-1)*risk()){var fm=fallMin(Math.round(8*d)),fc=fallCost(fcost(20000,d));c.mins+=fm;cw('넘어짐 수리비'),S.cash-=fc;pop('빨리 달리다 넘어졌습니다 · +'+fm+'분, 수리비 '+won(fc),'b');crBanner('사고 · 수리비 '+won(fc)+' · '+fm+'분 늦음');hud()}};D3.onPedHit=function(foe,sw){pedHit(c,foe,sw)};D3.onSwCheck=function(){swCheck(c)};D3.onCam=function(fast){if(fast){var fa=D3.camOver>20?60000:FINE;c.fineAmt=fa;cw('과속 범칙금'),S.cash-=fa;addPts(15,'과속');S.stat.fine=(S.stat.fine||0)+1;c.fine=true;sfx('bad');shake();pop('후면단속 과속 · -'+won(fa),'b');hud()}else{sfx('good');pop('단속 구간 통과','c')}};D3.onPed=function(){c.pedEv=true;cw('보행자 보호 위반 범칙금'),S.cash-=50000;addPts(10,'보행자 보호 위반');S.stat.fine=(S.stat.fine||0)+1;c.fine2=true;sfx('bad');shake();pop('우회전 보행자 단속 · -50,000원','b');hud()};D3.onMiss=function(){c.mins+=1;sfx('bad');shake();pop('회전을 놓쳤습니다 · +1분','b')};D3.onJerk=function(){if(c.soup&&RUN&&RUN.idx===3){c.soupJ=(c.soupJ||0)+1;if(c.soupJ===1||c.soupJ===3)pop('국물이 출렁입니다','b')}};d3hooks(c);D3.area(c.sd);D3.show();$('d3route').textContent=sn(c)+' → '+c.dd;$('d3hint').textContent=S.stat.drv?'':(D3.veh==='walk'?(ctlJoy()?'조이스틱을 옆으로 밀어 인도 안에서 비켜 걷기 · 앞으로 밀면 뛰기':'왼쪽·오른쪽 버튼으로 인도 안에서 비켜 걷기'):ctlJoy()?'조이스틱: 앞으로 밀면 가속 · 뒤로 당기면 멈춤 · 옆으로 밀면 차로 변경':'왼쪽 · 오른쪽 버튼(또는 화면 양쪽)으로 차로 변경');if(S.own&&/^하야부시/.test(RIDE().name)&&!S.stat.haya){S.stat.haya=1;D3.firstRide()}S.stat.drv=1}c.no=String.fromCharCode(65+ri(0,5))+'-'+ri(1000,9999);S.stat.accN=(S.stat.accN||0)+1;
+ stop();sfx('good');memAccept(cur);S.offered++;S.accepted++;S.br.off++;S.rejStreak=0;S.phase='run';$('noteBox').innerHTML='';cur.fast=performance.now()-cur.at<4000;lastRc='';S.punW=0;if(cur.muk)toast('묵은지였던 이유: '+(cur.muk==='exile'?'유배지 · 빈차로 나와야 하는 먼 곳':cur.muk==='noelev'?'노엘베 '+cur.fl+'층 · 계단으로 올라가야 함':'과적 · 짐이 무거움'));var c=cur,el=0,last=performance.now(),hold=false,evDone=!c.ev,picked=false,asked=false,fk=[Math.random()<.55?.16:9,.6],fkI=0,drv=d3ok()&&d3init(),RT=c.route=[planRoute(c.pick,0,c.sd),planRoute(c.real,1,c.dd)],E0=RT[0].secs*1000,E1=E0+2400,E2=E1+800,E3=E2+RT[1].secs*1000,ar0=false,ar1=false,tcSeen=0,lastIdx=-1,mainEv=c.ev,sigVis=false,sigLeft=null,nv=['','','','',false],gate=false,gateT=0,endT=0,lastR=performance.now(),curR=null,curLf=0;lmPass(RT,c);turnSimMiss(c,RT,drv);if(forkWanted(c,0))fk[0]=.16;/* v0.69.8 지나가기·반드시 띄울 갈림길 */c.hits=0;if(drv){D3.isSoup=function(){return !!c.soup};D3.onHit=function(n){var d=dm();c.hits++;if(c.hits<=3)c.mins+=d>1.25?2:1;sfx('bad');shake();pop(n+' 충돌 · +'+(d>1.25&&c.hits<=3?2:1)+'분','b');if(d>1.2&&Math.random()<.12*(d-1)*risk()){var fm=fallMin(Math.round(8*d)),fc=fallCost(fcost(20000,d));c.mins+=fm;cw('넘어짐 수리비'),S.cash-=fc;pop('빨리 달리다 넘어졌습니다 · +'+fm+'분, 수리비 '+won(fc),'b');crBanner('사고 · 수리비 '+won(fc)+' · '+fm+'분 늦음');hud()}};D3.onPedHit=function(foe,sw){pedHit(c,foe,sw)};D3.onSwCheck=function(){swCheck(c)};D3.onCam=function(fast){if(fast){var fa=D3.camOver>20?60000:FINE;c.fineAmt=fa;cw('과속 범칙금'),S.cash-=fa;addPts(15,'과속');S.stat.fine=(S.stat.fine||0)+1;c.fine=true;sfx('bad');shake();pop('후면단속 과속 · -'+won(fa),'b');hud()}else{sfx('good');pop('단속 구간 통과','c')}};D3.onPed=function(){c.pedEv=true;cw('보행자 보호 위반 범칙금'),S.cash-=50000;addPts(10,'보행자 보호 위반');S.stat.fine=(S.stat.fine||0)+1;c.fine2=true;sfx('bad');shake();pop('우회전 보행자 단속 · -50,000원','b');hud()};D3.onMiss=function(){c.mins+=1;sfx('bad');shake();pop('회전을 놓쳤습니다 · +1분','b');if(curR)curR.mj=(curR.mj||0)+1};/* 예전 자동 회전(KB.TURN_V2=false)에서만 불림 */
+  D3.onTurn=function(res,info){var R=curR,e=info&&info.ref,K=KB,m,fm,fc;/* v0.70 교차로 결과: ok · wrong · miss · curb · fall · scrape · laneTurn */
+   function room(x){var r=Math.max(0,K.TURN_MISS_CAP-(c.turnMin||0));x=Math.min(x,r);c.turnMin=(c.turnMin||0)+x;c.mins+=x;return x}/* 한 콜에 최대 TURN_MISS_CAP 분 */
+   if(res==='ok')sfx('good');
+   else if(res==='miss'||res==='wrong'){m=room(res==='miss'?K.TURN_MISS_MIN:K.TURN_WRONG_MIN);if(res==='miss'&&R)R.mj=(R.mj||0)+1;if(R&&e)reroute(R,e,res,curLf);S.stat.turnMiss=(S.stat.turnMiss||0)+1;sfx('bad');shake();
+    pop(res==='miss'?kt('회전을 지나쳤습니다 · 경로를 다시 찾습니다'+(m?' · +'+m+'분':''),'지나쳤다… 경로 재탐색'+(m?' · +'+m+'분':'')):kt('반대로 꺾었습니다 · 경로를 다시 찾습니다'+(m?' · +'+m+'분':''),'반대로 꺾었다… 경로 재탐색'+(m?' · +'+m+'분':'')),'b')}
+   else if(res==='curb'){sfx('bad');pop(kt('모퉁이 연석에 닿았습니다 · 속도가 줄었습니다','연석에 긁혔다… 속도 다 죽었다'),'b')}
+   else if(res==='fall'){c.hits++;fm=fallMin(6);fc=fallCost(15000);c.mins+=fm;cw(doja()==='walk'?'넘어짐 치료비':'넘어짐 수리비'),S.cash-=fc;sfx('bad');shake();pop(kt('너무 빨리 꺾어 연석에 부딪혀 넘어졌습니다 · +'+fm+'분, 수리비 '+won(fc),'빨리 꺾다 연석 박고 넘어졌다 · +'+fm+'분, 수리비 '+won(fc)),'b');crBanner('사고 · 수리비 '+won(fc)+' · '+fm+'분 늦음');hud()}
+   else if(res==='scrape'){c.mins+=1;fc=fallCost(20000);cw('차체 긁힘 수리비'),S.cash-=fc;sfx('bad');shake();pop(kt('모퉁이 연석에 긁혔습니다 · +1분, 수리비 '+won(fc),'연석에 박았다 · +1분, 수리비 '+won(fc)),'b');hud()}
+   else if(res==='laneTurn'){if(Math.random()<K.TURN_LANE_P){var fa=K.TURN_LANE_FINE;cw('지정차로 위반 범칙금'),S.cash-=fa;addPts(10,'지정차로 위반');S.stat.fine=(S.stat.fine||0)+1;sfx('bad');shake();pop(kt('지정 차로 위반 단속 · -'+won(fa),'엉뚱한 차로에서 꺾다 단속 · -'+won(fa)),'b');hud()}}};
+  /* 놓친 회전 뒤 새 길 안내: miss 는 같은 방향 회전 1개, wrong 은 같은 방향 2개(블록 돌기). 너무 늦으면(f>.74) 분만 붙음 */
+  function reroute(R,e,res,lf){var K=KB,i=R.turns.indexOf(e),g1=lf+K.TURN_RE_GAP/R.secs,g2=g1+Math.max(.18,4.8/R.secs),nt=[],ks,j;if(i<0)return;
+   if(res==='miss'){e.act=0;ks=[D3.kind];if(g1<=.74){nt.push({type:'turn',f:g1,dir:e.dir,kind:e.kind,re:1,fired:false});ks.push(e.kind)}}
+   else{e.act=-e.dir;ks=[D3.kind];if(g1<=.74){nt.push({type:'turn',f:g1,dir:e.dir,kind:'이면도로',re:1,fired:false});ks.push('이면도로');if(g2<=.74){nt.push({type:'turn',f:g2,dir:e.dir,kind:e.kind,re:1,fired:false});ks.push(e.kind)}}}
+   R.kinds.splice.apply(R.kinds,[i+1,1].concat(ks));R.turns.splice.apply(R.turns,[i+1,0].concat(nt));R.turns.sort(function(a,b){return a.f-b.f});
+   nt.forEach(function(t){for(j=R.p;j<R.ev.length&&R.ev[j].f<=t.f;j++);R.ev.splice(j,0,t)});
+   R.mm=null;R.reT=performance.now()+K.TURN_RE_SAY*1000}D3.onJerk=function(){if(c.soup&&RUN&&RUN.idx===3){c.soupJ=(c.soupJ||0)+1;if(c.soupJ===1||c.soupJ===3)pop('국물이 출렁입니다','b')}};d3hooks(c);D3.area(c.sd);D3.show();$('d3route').textContent=sn(c)+' → '+c.dd;$('d3hint').textContent=S.stat.drv?'':(D3.veh==='walk'?(ctlJoy()?'조이스틱을 옆으로 밀어 인도 안에서 비켜 걷기 · 앞으로 밀면 뛰기':'왼쪽·오른쪽 버튼으로 인도 안에서 비켜 걷기'):ctlJoy()?'조이스틱: 앞으로 밀면 가속 · 뒤로 당기면 멈춤 · 옆으로 밀면 차로 변경':'왼쪽 · 오른쪽 버튼(또는 화면 양쪽)으로 차로 변경');if(S.own&&/^하야부시/.test(RIDE().name)&&!S.stat.haya){S.stat.haya=1;D3.firstRide()}S.stat.drv=1}c.no=String.fromCharCode(65+ri(0,5))+'-'+ri(1000,9999);S.stat.accN=(S.stat.accN||0)+1;
  $('card').innerHTML='<div class="call"><div class="top"><span class="pf" style="--c:'+c.pf.c+'">'+c.pf.n+'</span><span class="tag">'+c.sd+' → '+c.dd+'</span></div>'+
  '<ul class="steps" id="steps">'+(isCar()?STEPSC:STEPS).map(function(s){return '<li>'+s+'</li>'}).join('')+'</ul><div class="tbar"><i id="prog" style="width:0"></i></div><div id="stepBox"><button class="ghost" id="cancelRun" style="width:100%;padding:8px">배정 취소 (배취)</button></div></div>';
  hud();
  function evCont(){if(c.cancel){cancelDone(c,c.cancelWhy||'cook',c.cancelMin||6);return}hold=false;last=performance.now()}
  function tOf(e){if(!drv)return Math.min(1,e/2400);return e<E0?.3*e/E0:e<E1?.3+.15*(e-E0)/2400:e<E2?.45+.05*(e-E1)/800:Math.min(1,.5+.5*(e-E2)/(E3-E2))}/* 현실 시간→진행 t: 구간마다 따로(가게까지 secs0, 조리 2.4초, 픽업 .8초, 배달 secs1) */
- function fireEv(e){if(e.type==='turn'){e.fired=true;D3.planTurn(e.dir,e.kind)}else if(e.type==='light')D3.planLight(e.red,e.rider);else if(e.type==='haz')D3.planHaz(e.h);else if(e.type==='lm'){k3('lmPass');if(D3.lm)D3.lm(LMI[e.lm]||null,!!e.dest,e.dur)}/* 3D 연출은 L3 몫 */
+ function fireEv(e){if(e.type==='turn'){e.fired=true;if(!D3.planTurn(e.dir,e.kind,e)){e.act=0;if(curR){curR.mj=(curR.mj||0)+1;curR.mm=null}}}else if(e.type==='light')D3.planLight(e.red,e.rider);else if(e.type==='haz')D3.planHaz(e.h);else if(e.type==='lm'){k3('lmPass');if(D3.lm)D3.lm(LMI[e.lm]||null,!!e.dest,e.dur)}/* 3D 연출은 L3 몫 */
   else if(e.type==='cam'){if(Math.random()<({'대로':.6,'이면도로':.3,'골목':.1,'보호구역':.9})[D3.kind])D3.planCam(!!S.gear.alert)}}
  function sigLbl(l){var h=$('sigBox').children&&$('sigBox').children[0],wk=D3&&D3.veh==='walk';if(h)h.textContent=wk?'보행 신호를 기다리는 중':l?'좌회전 화살표를 기다리는 중':'신호 대기 중';$('sigWait').innerHTML='기다림<small></small>';$('sigRun').innerHTML=wk?'무단횡단<small></small>':l?'그냥 꺾기<small></small>':'무시<small></small>';$('sigSkip').hidden=!!wk||isCar()}
  function navUpd(idx,R,lf){var box=$('navBox'),on=(idx===0||idx===3)&&!hold&&!D3.arriving(),tn=D3.turn,nx=null,n2=null,i,m,rem,nm,a,b2,t2,r2,dn;
@@ -6044,6 +6189,7 @@ function accept(){
   else{if(n2)r2+=' → 그다음 '+(n2.dir<0?'좌회전':'우회전');
    if(nx){m=Math.max(30,Math.round(Math.max(0,nx.f+(D3.lagS||4.6)/R.secs-lf)*R.km*1000/10)*10);a=nx.dir<0?'↰':'↱';b2=(m>=1000?(m/1000).toFixed(1)+'km':m+'m')+' 앞 '+(nx.dir<0?'좌회전':'우회전');t2=m<=250?(nx.dir<0?'중앙선 바로 옆 1차로로 미리':'맨 오른쪽 차로로 미리'):'계속 직진'}
    else{a='↑';b2='목적지 방면 직진';t2=D3.kind==='보호구역'?'어린이보호구역 · 제한 30':D3.kind+' 구간'}}
+  if(!tn&&R.reT&&performance.now()<R.reT){a='↻';b2=kt('경로를 다시 찾습니다…','경로 재탐색 중…');t2=kt('잠시만요 · 돌아가는 길을 찾는 중','돌아가는 길 찾는 중')}
   if(box.hidden)box.hidden=false;
   if(!tn){if(nv[4]){nv[4]=false;box.className='nav';$('navLn').style.display='none'}if(nv[0]!==a){nv[0]=a;$('navAr').textContent=a}if(nv[1]!==b2){nv[1]=b2;$('navM').textContent=b2}if(nv[2]!==t2){nv[2]=t2;$('navT').textContent=t2}}
   else if(!nv[4]){nv[4]=true;$('navLn').style.display=''}
@@ -6059,10 +6205,10 @@ function accept(){
   $('prog').style.width=(t*100)+'%';
   RUN={t:t,idx:idx,hold:hold};
   if(drv&&D3.bub){var bbt=bubTxt(c,picked);D3.bub(bbt[0],bbt[1],hold&&!(asked&&!picked))}/* v0.69.9 머리 위 말풍선: 이벤트·갈림길·미니게임 중에는 숨김, 픽업 확인 단추는 그대로 보임 */
-   var R=idx===3?RT[1]:RT[0],lf=idx===0?t/.3:idx===3?(t-.5)/.5:0;
+   var R=idx===3?RT[1]:RT[0],lf=idx===0?t/.3:idx===3?(t-.5)/.5:0;curR=R;curLf=lf;
    if(drv){var mvn=!hold&&(idx===0||idx===3),arD=idx===0?ar0:ar1,ne;
     if(idx!==lastIdx){lastIdx=idx;if(idx===0||idx===3)D3.ms=clampN(R.km*1000/(R.secs*1.5*D3.vmax*(D3.tk||1)*D3.cf),.6,3)/* 길 환산: 자동 순항 속도에서 구간 거리가 맞게 */}
-    if(D3.tc!==tcSeen){tcSeen=D3.tc;R.seg++}
+    if(D3.tc!==tcSeen){tcSeen=D3.tc;R.seg++;R.mj=(R.mj||0)+1}
     if(mvn&&!arD&&lf<(idx===0?.8:.84)&&!gate&&!lw&&!D3.busy()){ne=R.ev[R.p];if(ne&&lf>=ne.f){R.p++;fireEv(ne)}}
     if(mvn&&idx===0&&!ar0&&lf>=.8&&!D3.busy()){ar0=true;D3.arrive('shop',d3info(c,'shop'))}
     if(mvn&&idx===3&&!ar1&&lf>=.84&&!D3.busy()){ar1=true;D3.arrive('home',d3info(c,'home'))}
@@ -7422,6 +7568,7 @@ document.addEventListener('click',function(ev){
   case 'starBtn':chargeSheet();break;
   case 'ctlBtn':try{localStorage.setItem('calljabara-ctl',ctlJoy()?'btn':'joy')}catch(e){}ctlLabel();toast(ctlJoy()?'조이스틱 하나로 달립니다. 엄지를 대고 앞으로 밀면 가속, 뒤로 당기면 브레이크, 옆으로 밀면 차로 변경':'가속·브레이크·왼쪽·오른쪽 버튼으로 달립니다');break;
   case 'lefBtn':try{localStorage.setItem('calljabara-lefty',lefty()?'0':'1')}catch(e){}lefLabel();toast(lefty()?'가속·브레이크가 왼쪽, 차로 버튼이 오른쪽으로 갑니다':'가속·브레이크가 오른쪽으로 돌아왔습니다');break;
+  case 'turnBtn':try{localStorage.setItem('calljabara-turn',turnRaw()?'direct':'auto')}catch(e){}turnLabel();toast(turnAuto()?kt('교차로를 게임이 알아서 꺾어 줍니다','교차로는 게임이 대신 꺾어 줍니다'):kt('교차로에서 직접 꺾습니다. 놓치면 길을 다시 찾느라 시간이 더 걸려요','교차로는 내 손으로! 놓치면 길 다시 찾느라 시간 날립니다'));break;
   case 'autoBtn':try{localStorage.setItem('calljabara-auto',autoDrive()?'0':'1')}catch(e){}autoLabel();toast(autoDrive()?'스로틀·브레이크 버튼을 숨기고 순항 속도로 달립니다. 단속 카메라 앞에서는 알아서 속도를 줄입니다':'스로틀·브레이크 버튼이 보입니다');break;
   case 'sndBtn':SND=!SND;try{localStorage.setItem('calljabara-snd',SND?'1':'0')}catch(e){}if(!SND)engOff();sndLabel();if(SND)sfx('coin');break;
   case 'mmBtn':try{localStorage.setItem('calljabara-mmap',mmOn()?'0':'1')}catch(e){}mmLabel();if(!mmOn())mmHide();toast(mmOn()?'작은 지도를 켰습니다':'작은 지도를 껐습니다');break;
@@ -7858,7 +8005,7 @@ try{window.CJT={season:season,realWx:realWx,applyReal:applyReal,wxFromCode:wxFro
   else{L=dexEvents().filter(function(x){return x.t===title});e=L[0]}
   if(!e)return false;c.ev=e;showEvent(c,function(){});return true}
 ,tireAt:tireAt,wearFix:wearFix,wearing:wearing,fallMin:fallMin,mkCode:mkCode,readCode:readCode,applyCode:applyCode,pedHit:pedHit,pedHitEv:pedHitEv,pedPolice:pedPolice,swCheck:swCheck,getPend:function(){return PEND},louPost:louPost,louS:louS,louSync:louSync,louFame:louFame,louDrafts:louDrafts,louMoney:louMoney,louAll:louAll,louBest:louBest,louScore:louScore,louSamples:louSamples,louHzZone:louZoneForTest,fixDef:fixDef,fixLoaded:fixLoaded,setS:function(x){S=x},d3init:d3init,getD3:function(){return D3},funAsk:funAsk,showEvent:showEvent,getCur:function(){return cur},setCur:function(c){cur=c},runOp:runOp,memSet:memSet,mgPick:mgPick,heatAdd:heatAdd,yachaCost:yachaCost,miniAsk:miniAsk,mgFinish:mgFinish,renderDex:renderDex,pickEv:pickEv,genCall:genCall,nextDay:nextDay,memCall:memCall,EV:EV,dexSlots:dexSlots,dexEvents:dexEvents,getMGQ:function(){return MGQ},setMGQ:function(q){MGQ=q},evRes:evRes,pickFork:pickFork,FORKS:FORKS,forkVar:forkVar,eventVar:eventVar,deepSub:deepSub,vehAct:vehAct,nextGoal:nextGoal,stageN:stageN,fixLoaded:fixLoaded,idle:idle,hud:hud,msGet:msGet,msResolve:msResolve,msLast:msLast,renderAll:renderAll}}catch(e){}
-var CONFIG={version:'0.69.9',feedback:'',build:'2026-12-16'};
+var CONFIG={version:'0.70.0',feedback:'',build:'2026-12-16'};
 function hotLabel(){try{setTgl('hotBtn','말투',HOT?'현장 말투 그대로':'순하게 다듬은 말투',HOT,'매운맛','순한맛')}catch(e){}}hotLabel();
 try{$('inVer').textContent='v'+CONFIG.version.replace(/\.0$/,'')+' · 체험판'}catch(e){}
 try{$('verTxt').textContent='v'+CONFIG.version+' · '+CONFIG.build;if(CONFIG.feedback)$('fbBtn').hidden=false}catch(e){}
