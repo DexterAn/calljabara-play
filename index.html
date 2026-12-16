@@ -696,7 +696,7 @@ button.loupin{--c1:var(--panel);--c2:var(--panel);--cd:var(--line)}
     <div class="sh-tag" id="shDots"></div></div>
   <div class="sh-info"><h4 id="shName"></h4><p id="shTag"></p>
     <div class="sh-st"><span>최고속</span><div class="sh-bar"><i id="shB1"></i></div><span>가속</span><div class="sh-bar"><i id="shB4"></i></div><span>벌이</span><div class="sh-bar"><i id="shB2"></i></div><span>부담</span><div class="sh-bar c"><i id="shB3"></i></div></div>
-    <div class="sh-cost"><span id="shNote"></span><span>하루 고정비 <b id="shCost"></b></span></div>
+    <div class="sh-cost"><span id="shNote"></span><span><i id="shCostL" style="font-style:normal">하루 리스비 </i><b id="shCost"></b></span></div>
     <button class="big" id="shPick" data-bike="used">이걸로 시작</button></div>
 </div>
 <style>
@@ -4559,7 +4559,7 @@ function showOpen(){
   function fit(){var w=cv.clientWidth||360,h=cv.clientHeight||360;R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();var d=w/h<1.1?5.6:4.6;cam.position.set(0,1.7,d);cam.lookAt(0,.62,0)}
   SHOWRS=function(){set(idx)};function set(i){idx=(i+ids.length)%ids.length;var b=BIKES[idx],d=SHOWD[b.id]||['',2,2];if(cur)sc.remove(cur);var m0=MK[b.id](),k0=SHOWK[b.id]||1;m0.scale.set(k0,k0,k0);cur=new THREE.Group();cur.add(m0);cur.rotation.y=2.3;cur.scale.set(.01,.01,.01);sc.add(cur);
    $('shCat').textContent=b.car?'자동차 · 리스 없음 · 보험 가입비':b.doja?'도자킥 · 리스 없음':'오토바이 리스';$('shName').textContent=(b.doja||b.car)?b.short:b.name.replace(/ \(.*/,'');$('shTag').innerHTML=tierBadge(b.tier,1)+d[0]+' · 최고 약 '+Math.round(b.v*(KMH[b.doja||(b.car?'car':'moto')]))+'km/h';
-   var fixedC=b.fee+((b.doja||b.car)?(b.ins||0):INS)+LIVING;$('shB1').style.width=Math.max(6,Math.round(b.v/46*100))+'%';$('shB4').style.width=Math.max(6,Math.round(b.ac/46*100))+'%';$('shB2').style.width=d[2]*20+'%';$('shB3').style.width=Math.min(100,fixedC/82000*100)+'%';
+   var lease=!(b.doja||b.car),fixedC=lease?b.fee:b.fee+(b.ins||0);$('shCostL').textContent=lease?'하루 리스비 ':'하루 비용 ';/* 0.71.1 대표님 요청: 기종 카드에는 리스비만(보험·생활비는 빼고 보여 줌) */$('shB1').style.width=Math.max(6,Math.round(b.v/46*100))+'%';$('shB4').style.width=Math.max(6,Math.round(b.ac/46*100))+'%';$('shB2').style.width=d[2]*20+'%';$('shB3').style.width=Math.min(100,fixedC/82000*100)+'%';
    $('shCost').textContent=won(fixedC);$('shNote').textContent=b.car?'보험 하루 '+won(KB.CAR_INS)+' · 기름값은 오토의 '+KB.CAR_FUEL+'배 · 가입비 '+won(KB.CAR_JOIN):b.doja?'보험·기름값 거의 없음':(b.ev?'기름값 0원':'리스 '+won(b.fee)+' + 보험 + 생활비');
    var lk=b.car?!carOpen():S.prog&&b.id!=='walk'&&b.id!=='cyc';$('shPick').setAttribute('data-bike',b.id);$('shPick').disabled=!!lk;var nm=((b.doja||b.car)?b.short:b.name.replace(/ \(.*/,'')),lc=nm.charCodeAt(nm.length-1)-44032,jo=(lc<0||lc>11171||lc%28===0||lc%28===8)?'로':'으로';/* 받침 없거나 ㄹ받침이면 로 */$('shPick').textContent=lk?'아직 잠겨 있어요':nm+jo+' 시작';
    if(lk){var lp=(b.doja||b.car)?PRG[b.id]:depOf(b.id),dys=Math.max(1,Math.ceil(lp/Math.max(5000,pace())));$('shCat').textContent='잠김 · 돈을 모으면 열려요';$('shNote').textContent=(b.car?'보험 가입비 ':b.doja?'구매 ':'보증금 ')+won(lp)+' · 지금 속도로 약 '+dys+'일'}else if(S.prog&&b.id==='cyc')$('shNote').textContent='중고 '+won(PRG.cyc)+' · 시작 돈 5만 원으로 바로 삽니다';else if(S.prog&&!b.car)$('shNote').textContent='처음엔 걸어서 · 돈이 없어도 시작';
@@ -8274,7 +8274,7 @@ try{window.CJT={season:season,realWx:realWx,applyReal:applyReal,wxFromCode:wxFro
   else{L=dexEvents().filter(function(x){return x.t===title});e=L[0]}
   if(!e)return false;c.ev=e;showEvent(c,function(){});return true}
 ,tireAt:tireAt,wearFix:wearFix,wearing:wearing,fallMin:fallMin,mkCode:mkCode,readCode:readCode,applyCode:applyCode,pedHit:pedHit,pedHitEv:pedHitEv,pedPolice:pedPolice,swCheck:swCheck,getPend:function(){return PEND},louPost:louPost,louS:louS,louSync:louSync,louFame:louFame,louDrafts:louDrafts,louMoney:louMoney,louAll:louAll,louBest:louBest,louScore:louScore,louSamples:louSamples,louHzZone:louZoneForTest,fixDef:fixDef,fixLoaded:fixLoaded,setS:function(x){S=x},d3init:d3init,getD3:function(){return D3},funAsk:funAsk,showEvent:showEvent,getCur:function(){return cur},setCur:function(c){cur=c},runOp:runOp,memSet:memSet,mgPick:mgPick,heatAdd:heatAdd,yachaCost:yachaCost,miniAsk:miniAsk,mgFinish:mgFinish,renderDex:renderDex,pickEv:pickEv,genCall:genCall,nextDay:nextDay,memCall:memCall,EV:EV,dexSlots:dexSlots,dexEvents:dexEvents,getMGQ:function(){return MGQ},setMGQ:function(q){MGQ=q},evRes:evRes,pickFork:pickFork,FORKS:FORKS,forkVar:forkVar,eventVar:eventVar,deepSub:deepSub,vehAct:vehAct,nextGoal:nextGoal,stageN:stageN,fixLoaded:fixLoaded,idle:idle,hud:hud,msGet:msGet,msResolve:msResolve,msLast:msLast,renderAll:renderAll}}catch(e){}
-var CONFIG={version:'0.71.0',feedback:'',build:'2026-12-16',netUrl:''/* 온라인 서버 주소. 비어 있으면 혼자 모드(대표님이 Cloudflare 에 올린 뒤 넣음) */};liveInit();
+var CONFIG={version:'0.71.1',feedback:'',build:'2026-12-16',netUrl:''/* 온라인 서버 주소. 비어 있으면 혼자 모드(대표님이 Cloudflare 에 올린 뒤 넣음) */};liveInit();
 function hotLabel(){try{setTgl('hotBtn','말투',HOT?'현장 말투 그대로':'순하게 다듬은 말투',HOT,'매운맛','순한맛')}catch(e){}}hotLabel();
 try{$('inVer').textContent='v'+CONFIG.version.replace(/\.0$/,'')+' · 체험판'}catch(e){}
 try{$('verTxt').textContent='v'+CONFIG.version+' · '+CONFIG.build;if(CONFIG.feedback)$('fbBtn').hidden=false}catch(e){}
