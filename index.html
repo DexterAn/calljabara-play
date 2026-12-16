@@ -8,8 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<title>콜 잡아라 프로토타입</title>
-<meta name="robots" content="noindex,nofollow">
+<title>콜 잡아라 프로토타입</title><meta name="robots" content="noindex,nofollow">
 <meta name="claude:search" content="배달 라이더 경영 게임의 플레이 가능한 프로토타입. 리스 오토바이를 계약하고 단말기 화면에서 콜을 수락하거나 거절하며 배달하고, 정산하고, 리스료를 내고, 내 오토바이를 사서 리스에서 탈출한다. 어두운 밤 배경의 휴대폰형 화면에 지도, 콜 카드, 정산, 차고, 명예의 전당 탭이 있다. 배달 타이쿤, 라이더 시뮬레이터.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -688,8 +687,8 @@ button.loupin{--c1:var(--panel);--c2:var(--panel);--cd:var(--line)}
 .intro[hidden]{display:none}.intro.out{opacity:0;pointer-events:none}
 .intro .in-bg{position:absolute;inset:-2%;background:#07091a 80% 58%/cover no-repeat;transform-origin:66% 62%;animation:inZoom 4s ease-out forwards}/* 임시값: 확대 4초 */
 @keyframes inZoom{from{transform:scale(1)}to{transform:scale(1.12)}}
-.intro .in-rain{position:absolute;inset:0;pointer-events:none;opacity:.55;background-image:radial-gradient(1.4px 1.4px at 20px 30px,#dfeaff,transparent),radial-gradient(1px 1px at 90px 80px,#fff,transparent),radial-gradient(1.6px 1.6px at 150px 140px,#cfe0ff,transparent),radial-gradient(1px 1px at 60px 170px,#fff,transparent);background-size:180px 200px;animation:inRain 2.6s linear infinite}/* 임시값 */
-@keyframes inRain{from{background-position:0 0}to{background-position:-18px 200px}}
+.intro .in-rain{position:absolute;inset:-25%;pointer-events:none;opacity:.75;transform:rotate(12deg);background-image:radial-gradient(1.3px 13px at 14px 46px,rgba(215,232,255,.85),transparent),radial-gradient(1.3px 13px at 21px 184px,rgba(255,255,255,.75),transparent),radial-gradient(1.3px 13px at 43px 157px,rgba(215,232,255,.85),transparent),radial-gradient(1.3px 13px at 64px 108px,rgba(255,255,255,.75),transparent),radial-gradient(1.3px 13px at 155px 18px,rgba(215,232,255,.85),transparent),radial-gradient(1.3px 13px at 148px 81px,rgba(255,255,255,.75),transparent);background-size:211px 257px;animation:inRainB 1.05s linear infinite}.in-rain::before,.in-rain::after{content:"";position:absolute;inset:0;pointer-events:none}.in-rain::before{opacity:.65;background-image:radial-gradient(1px 8px at 34px 145px,rgba(200,220,255,.7),transparent),radial-gradient(1px 8px at 16px 65px,rgba(255,255,255,.55),transparent),radial-gradient(1px 8px at 30px 126px,rgba(200,220,255,.7),transparent),radial-gradient(1px 8px at 115px 120px,rgba(255,255,255,.55),transparent),radial-gradient(1px 8px at 97px 53px,rgba(200,220,255,.7),transparent),radial-gradient(1px 8px at 24px 124px,rgba(255,255,255,.55),transparent),radial-gradient(1px 8px at 7px 99px,rgba(200,220,255,.7),transparent),radial-gradient(1px 8px at 110px 155px,rgba(255,255,255,.55),transparent);background-size:137px 173px;animation:inRainA 1.6s linear infinite}.in-rain::after{opacity:.8;background-image:radial-gradient(1.8px 22px at 121px 303px,rgba(235,244,255,.9),transparent),radial-gradient(1.8px 22px at 278px 66px,rgba(235,244,255,.9),transparent),radial-gradient(1.8px 22px at 189px 309px,rgba(235,244,255,.9),transparent);background-size:293px 331px;animation:inRainC .58s linear infinite}.in-rain::before{opacity:.7;background-image:radial-gradient(0.6px 5px at 34px 145px,rgba(210,225,255,.55),transparent),radial-gradient(0.6px 5px at 16px 65px,rgba(255,255,255,.45),transparent),radial-gradient(0.6px 5px at 30px 126px,rgba(210,225,255,.55),transparent),radial-gradient(0.6px 5px at 115px 120px,rgba(255,255,255,.45),transparent),radial-gradient(0.6px 5px at 97px 53px,rgba(210,225,255,.55),transparent),radial-gradient(0.6px 5px at 24px 124px,rgba(255,255,255,.45),transparent),radial-gradient(0.6px 5px at 7px 99px,rgba(210,225,255,.55),transparent);background-size:137px 173px;animation:inRainA 1.7s linear infinite}.in-rain::after{opacity:.85;background-image:radial-gradient(1.1px 15px at 121px 303px,rgba(230,240,255,.75),transparent),radial-gradient(1.1px 15px at 278px 66px,rgba(230,240,255,.75),transparent),radial-gradient(1.1px 15px at 189px 309px,rgba(230,240,255,.75),transparent);background-size:293px 331px;animation:inRainC .62s linear infinite}/* 임시값 */
+@keyframes inRainA{from{background-position:0 0}to{background-position:0 173px}}@keyframes inRainB{from{background-position:0 0}to{background-position:0 257px}}@keyframes inRainC{from{background-position:0 0}to{background-position:0 331px}}
 .intro .in-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(4,6,18,.55) 0,rgba(4,6,18,0) 30%,rgba(4,6,18,0) 62%,rgba(4,6,18,.75) 100%)}
 .intro .in-top{position:absolute;left:0;right:0;top:calc(9% + env(safe-area-inset-top));text-align:center;padding:0 16px}
 .intro h1{font:400 64px/1.05 var(--disp);letter-spacing:1px;margin:0;color:#ffd24a;text-shadow:0 -3px 0 #2a1604,3px 0 0 #2a1604,0 3px 0 #2a1604,-3px 0 0 #2a1604,3px 3px 0 #2a1604,-3px 3px 0 #2a1604,3px -3px 0 #2a1604,-3px -3px 0 #2a1604,0 7px 0 #2a1604,0 0 24px rgba(255,170,40,.6);animation:inShine 2.6s ease-in-out 1s infinite}/* 임시값 */
@@ -2869,6 +2868,23 @@ var KB={
  STUDY_VOC:.12,         /* 임시값 — [단어장 펴기] 대기 1분당 오르는 공부 */
  STUDY_MISS:.08,        /* 임시값 — 단어장을 펴 둔 대기 한 번마다 콜 알림을 놓칠 확률 */
  STUDY_REST:3,          /* 임시값 — 30분 휴식 한 번에 오르는 공부 */
+ BRK_SHORT_MIN:10,      /* 임시값 — [콜 잠시 끄기] 시간(분). 콤보는 안 끊김 */
+ BRK_SHORT_REC:15,      /* 임시값 — [콜 잠시 끄기] 한 번에 풀리는 피로(분) */
+ MEAL_MAX:2,            /* 임시값 — 하루 식사 횟수. 식사에는 돈 보너스가 없음(돈으로 순위를 못 삼) */
+ MEAL_FULL_MIN:120,     /* 임시값 — 든든함이 이어지는 시간(분) */
+ MEAL_FULL_TIRE:45,     /* 임시값 — 든든할 때 지치는 기준이 늘어나는 분(편의점은 절반) */
+ MEAL_CVS_MIN:15,       /* 임시값 — 편의점 식사 시간(분) */
+ MEAL_CVS:[['삼각김밥 + 컵라면',3500],['도시락',5500],['핫바 + 음료',3000]], /* 임시값 — 편의점 메뉴와 값(원) */
+ MEAL_REST_P:[8000,13000], /* 임시값 — 동네 맛집 한 끼 값(원) */
+ MEAL_REST_MIN:35,      /* 임시값 — 동네 맛집 식사 시간(분) */
+ MEAL_EV_P:.25,         /* 임시값 — 맛집에서 작은 일이 생길 확률 */
+ MEAL_OWNER_DC:.7,      /* 임시값 — 단골 사장님 가게 값 배수 */
+ MEAL_OWNER_MIN:30,     /* 임시값 — 단골 사장님 가게 식사 시간(분) */
+ MEAL_OWNER_LV:[3,6],   /* 임시값 — 사장님과의 정이 이만큼 쌓이면 그 가게 콜이 빨라짐 */
+ MEAL_OWNER_WAIT:2,     /* 임시값 — 정이 쌓인 가게 콜의 조리 대기 줄어드는 분 */
+ MEAL_OWNER_FREE:3,     /* 임시값 — 정이 이 숫자의 배수가 되는 방문은 사장님 서비스(공짜) */
+ BUB_FADE:.35,          /* 임시값 — 목적지가 가까울 때 머리 위 말풍선의 투명도 */
+ BUB_CH:12,             /* 임시값 — 머리 위 말풍선 이름 최대 글자 수(넘으면 …) */
  STUDY_OFF:14,          /* 임시값 — 쉬는 날(계획 휴무·그냥 쉰다)에 오르는 공부 */
  STUDY_TIRED:.5,        /* 임시값 — 피로가 높을 때 공부가 오르는 배수 */
  EXAM_BASE:.35,         /* 임시값 — 합격 확률 바탕 */
@@ -3488,7 +3504,7 @@ function applyUI(){skyBtn();sndLabel();autoLabel();ctlLabel();lefLabel();calmLab
 /* 저장을 읽은 뒤 보정: 새 필드는 S.x=S.x||기본값 식으로 채움. imp=true 는 이어하기 코드로 불러온 경우 */
 function fixLoaded(){if(S.own&&(S.ride||0)>=RIDES.length)S.ride=RIDES.length-1;S.prog=S.prog||0;S.owned=S.owned||{walk:1};S.dep=S.dep||0;S.depCut=S.depCut||0;S.leaseId=S.leaseId||'';/* 예전 저장은 그대로: 도자킥이면 그 탈것을 가진 것으로, 리스 중이면 그 리스를 이어서 */if(S.bike&&S.bike.doja)S.owned[S.bike.doja]=1;if(S.bike&&S.bike.car)S.owned.car=1;if(S.bike&&!S.bike.doja&&!S.bike.car&&!S.own&&!S.leaseId)S.leaseId=S.bike.id; S.phase='ready'; S.clock=SHIFT_START; S.mg=S.mg||{};['st','win','play','best'].forEach(function(k){S.mg[k]=S.mg[k]||{}})}
 function fixDef(imp){
-wearFix();S.mem=S.mem||{};S.dex=S.dex||{};S.inn=S.inn||0;S.later=S.later||[];S.mgBag=S.mgBag||[];S.mgLast=S.mgLast||'';S.evHist=S.evHist||[];S.chunDoor=S.chunDoor||{};S.fest=S.fest||{day:0,id:'',last:{}};dexRename();S.honey=S.honey||0;S.heat=S.heat||0;S.fav=S.fav||{};pairSync();flowInit();S.stat=S.stat||{};S.stat.funW=S.stat.funW||0;S.stat.funL=S.stat.funL||0;S.funDue=S.funDue||null;
+wearFix();S.mem=S.mem||{};S.owner=S.owner||{};S.ate=S.ate||{};S.fullUntil=S.fullUntil||0;S.fullAmt=S.fullAmt||0;S.dex=S.dex||{};S.inn=S.inn||0;S.later=S.later||[];S.mgBag=S.mgBag||[];S.mgLast=S.mgLast||'';S.evHist=S.evHist||[];S.chunDoor=S.chunDoor||{};S.fest=S.fest||{day:0,id:'',last:{}};dexRename();S.honey=S.honey||0;S.heat=S.heat||0;S.fav=S.fav||{};pairSync();flowInit();S.stat=S.stat||{};S.stat.funW=S.stat.funW||0;S.stat.funL=S.stat.funL||0;S.funDue=S.funDue||null;
 S.pts=S.pts||0;S.susp=S.susp||0;S.insLv=S.insLv||0;S.gp=S.gp||0;S.starPaid=S.starPaid||0;S.starFree=(S.starFree||0)+(S.star||0);S.star=0;/* 옛 저장의 별(S.star)만 한 번 옮김 — 전에는 stars()를 더해 앱을 열 때마다 별이 불어났음 */S.led=S.led||[];S.lots=S.lots||[];S.look=S.look||{};S.cos=S.cos||{};if(S.cleanWk===undefined)S.cleanWk=true;S.br=S.br||{off:0,rej:0,can:0,warn:0};S.accLog=S.accLog||[];S.brStrict=!!S.brStrict;S.accWarned=!!S.accWarned;if(!S.gpA)S.gpA={dal:S.gp||0,quick:S.gp||0};if(!S.accLogA)S.accLogA={dal:S.accLog.slice(),quick:S.accLog.slice(),dn:[]};if(!S.apps)S.apps=S.aff==='plus'?{dal:1,quick:0,dn:0}:{dal:KB.APPS_DEF.dal,quick:KB.APPS_DEF.quick,dn:KB.APPS_DEF.dn};if(!S.apps.dal&&!S.apps.quick&&!S.apps.dn)S.apps.dal=1;/* v0.67 옛 저장 이전: 등급 점수는 두 앱 모두에, 수락률 기록도 두 앱 모두에 이어받음 */S.brLog=S.brLog||[];S.liar=S.liar||{};S.exile=S.exile||{};S.chunMemo=S.chunMemo||{};S.clean=S.clean||{};S.ban=S.ban||{};S.sign=S.sign||{};S.week=S.week||{cnt:0,done:false};S.week.min=S.week.min||0;S.path=S.path||'';S.study=S.study||0;S.interNext=S.interNext||0;S.examNext=S.examNext||0;S.celeb=S.celeb||[];louS();shiftSync();if(S.seed===undefined)S.seed=Math.floor(Math.random()*5);
 }
 try{var sv=JSON.parse(localStorage.getItem(KEY)||'null'); if(sv&&sv.v===6&&sv.bike&&sv.why&&sv.region){S=sv; fixLoaded()}}catch(e){}
@@ -3576,7 +3592,8 @@ function vehAct(k){var lease=k.indexOf('l:')===0,id=lease?k.slice(2):k,b=bikeOf(
 function closeSheet(){var sh=$('sheet');sh.classList.remove('on');sh.classList.remove('full')}
 function stop(){clearTimeout(tm);clearTimeout(forkTm);forkCb=null;cancelAnimationFrame(raf)}
 function quality(){var p=S.prof||[],n=0;if(p.length<5)return 0;p.forEach(function(x){n+=x});var r=n/p.length;return r>=.8?1:r<=.4?-1:0}
-function tireAt(){return 180+(S.gear.shock?60:0)+(S.gear.spk?30:0)+helmTire()+(S.own?RIDE().tire:0)-winPen()-sumPen()}
+function tireAt(){return 180+(S.gear.shock?60:0)+(S.gear.spk?30:0)+helmTire()+(S.own?RIDE().tire:0)-winPen()-sumPen()+mealTire()}
+function mealTire(){return (S.fullUntil&&S.clock<S.fullUntil)?(S.fullAmt||0):0}/* v0.69.9 든든함: 식사한 뒤 일정 시간 지치는 기준이 늘어남 */
 function tired(){return S.sinceRest>tireAt()}
 function have(){return S.save+Math.max(S.cash,0)}
 function remain(){return Math.max(0,target()-have())}
@@ -3616,8 +3633,8 @@ function mapCall(c){}
 function pedTitle(n){return n>=10?' · 인도의 무법자':''}
 function pedLine(){var n=S.stat.pedHit||0,w=S.stat.walkRide||0;return (n?'<div><span>들이받은 행인</span><span>'+n+'명'+pedTitle(n)+'</span></div>':'')+(w?'<div><span>인도 주행 단속</span><span>'+w+'회</span></div>':'')}
 function renderPay(){
- var t=S.today,net=t.gross-t.fuel,hrs=Math.max(.5,(Math.min(S.clock,SHIFT_END)-SHIFT_START)/60);
- $('payToday').innerHTML='<div><span>배달 건수</span><span>'+t.cnt+'건</span></div>'+appRows()+'<div><span>'+accLine().replace(/ (\d+%|-) · /,'</span><span>$1 · ').replace('수락률(최근 '+KB.ACC_WIN+'콜)','수락률 (최근 '+KB.ACC_WIN+'콜)')+'</span></div><div><span>매출</span><span>'+won(t.gross)+'</span></div><div><span>시간당 매출</span><span>'+(t.cnt?won(t.gross/hrs):'-')+'</span></div><div><span>원천세 3.3% (매출에서 이미 빠짐)</span><span>'+won(t.tax||0)+'</span></div><div><span>유류비</span><span>-'+won(t.fuel)+'</span></div><div class="sum"><span>오늘 순수익 (고정비 전)</span><span>'+won(net)+'</span></div>';
+ var t=S.today,net=t.gross-t.fuel-(t.mealCost||0),hrs=Math.max(.5,(Math.min(S.clock,SHIFT_END)-SHIFT_START)/60);
+ $('payToday').innerHTML='<div><span>배달 건수</span><span>'+t.cnt+'건</span></div>'+appRows()+'<div><span>'+accLine().replace(/ (\d+%|-) · /,'</span><span>$1 · ').replace('수락률(최근 '+KB.ACC_WIN+'콜)','수락률 (최근 '+KB.ACC_WIN+'콜)')+'</span></div><div><span>매출</span><span>'+won(t.gross)+'</span></div><div><span>시간당 매출</span><span>'+(t.cnt?won(t.gross/hrs):'-')+'</span></div><div><span>원천세 3.3% (매출에서 이미 빠짐)</span><span>'+won(t.tax||0)+'</span></div><div><span>유류비</span><span>-'+won(t.fuel)+'</span></div>'+(t.mealCost?'<div><span>식비 ('+(t.meal||0)+'번)</span><span>-'+won(t.mealCost)+'</span></div>':'')+'<div class="sum"><span>오늘 순수익 (고정비 전)</span><span>'+won(net)+'</span></div>';
 if($('payMs'))$('payMs').innerHTML=msRows();
  $('payWeek').innerHTML='<div><span>이번 주 '+WEEK_GOAL+'건 채우기</span><span>'+S.week.cnt+' / '+WEEK_GOAL+'건</span></div><div><span>달성 보너스</span><span>'+(S.week.done?'지급 완료':won(WEEK_BONUS))+'</span></div><div><span>남은 기간</span><span>'+(7-((S.day-1)%7))+'일</span></div><div><span>이번 주 운행 시간 (환산)</span><span>'+weekHrs()+'시간'+(weekHrs()>=KB.WEEK_HRS_WARN?' · 경고':'')+'</span></div>';
  var s=S.stat;
@@ -4537,7 +4554,7 @@ function idle(){
  S.phase='idle';cur=null;mapIdle();
  if(msIdleHook()){hud();return}
  if(S.surge&&S.clock>=S.surge&&S.clock<S.surge+(S.surgeLen||40)&&!S.surgeSaid){S.surgeSaid=true;toast('단가 폭등. 지금 건당 8,000원까지 올라갑니다')}
- $('card').innerHTML=lastRc+(S.away&&S.tp>0?'<button class="opt" id="tpBtn" style="width:100%;margin-bottom:8px"><b>순간이동으로 내 동네 복귀</b><span>유배지에서 빈차로 나오지 않습니다 · 남은 '+S.tp+'장</span></button>':'')+'<div class="wait">주변 주문을 찾는 중…'+'<br><span class="small">'+heatTxt()+'</span>'+zoneTxt()+festTxt()+louHzTxt()+'<br><span class="small">'+gradeLines(true)+'</span>'+msCrowdTxt()+punTxt()+(S.rival?'<br><span class="small">콜배 · '+S.rival.n+' '+rivalNow()+'건 vs 나 '+S.today.cnt+'건</span>':'')+(quality()>0?'<br><span class="small" style="color:var(--go)">콜 수질 좋음 · 잘 타는 라이더로 인식되어 콜이 빨리 들어옵니다</span>':quality()<0?'<br><span class="small" style="color:var(--stop)">콜 수질 나쁨 · 목표 시간을 자주 넘겨 콜이 늦게 들어옵니다</span>':'')+(S.noRej===true?'<br><span class="small">노거절 프로모션 진행 중</span>':'')+(isPlus()?'<br><span class="small" style="color:'+(brRate()>KB.PLUS_DAY_REJ?'var(--stop)':'var(--mute)')+'">플러스 · 거절·배취 '+(S.br.rej+S.br.can)+'/'+S.br.off+'건 ('+Math.round(brRate()*100)+'%, 한도 '+Math.round(KB.PLUS_DAY_REJ*100)+'%)'+(S.prio<0?' · 우선순위 내려감':'')+'</span>':S.clock<21*60?'<br><span class="small">일반 · 저녁 피크에는 플러스 기사에게 먼저 배차됩니다</span>':'')+(S.grit?'<br><span class="small" style="color:var(--go)">버티는 중 · 좋은 일 확률 2배 · 마감까지 가면 +'+won(GRIT_BONUS)+'</span>':'')+'</div>'+vocabBtn()+'<div class="btns" style="grid-template-columns:1fr 1fr"><button class="ghost" id="rest">30분 휴식</button><button class="ghost" id="quit">오프라인 전환 (시마이)</button></div>';
+ $('card').innerHTML=lastRc+(S.away&&S.tp>0?'<button class="opt" id="tpBtn" style="width:100%;margin-bottom:8px"><b>순간이동으로 내 동네 복귀</b><span>유배지에서 빈차로 나오지 않습니다 · 남은 '+S.tp+'장</span></button>':'')+'<div class="wait">주변 주문을 찾는 중…'+'<br><span class="small">'+heatTxt()+'</span>'+zoneTxt()+festTxt()+louHzTxt()+'<br><span class="small">'+gradeLines(true)+'</span>'+msCrowdTxt()+punTxt()+fullTxt()+(S.rival?'<br><span class="small">콜배 · '+S.rival.n+' '+rivalNow()+'건 vs 나 '+S.today.cnt+'건</span>':'')+(quality()>0?'<br><span class="small" style="color:var(--go)">콜 수질 좋음 · 잘 타는 라이더로 인식되어 콜이 빨리 들어옵니다</span>':quality()<0?'<br><span class="small" style="color:var(--stop)">콜 수질 나쁨 · 목표 시간을 자주 넘겨 콜이 늦게 들어옵니다</span>':'')+(S.noRej===true?'<br><span class="small">노거절 프로모션 진행 중</span>':'')+(isPlus()?'<br><span class="small" style="color:'+(brRate()>KB.PLUS_DAY_REJ?'var(--stop)':'var(--mute)')+'">플러스 · 거절·배취 '+(S.br.rej+S.br.can)+'/'+S.br.off+'건 ('+Math.round(brRate()*100)+'%, 한도 '+Math.round(KB.PLUS_DAY_REJ*100)+'%)'+(S.prio<0?' · 우선순위 내려감':'')+'</span>':S.clock<21*60?'<br><span class="small">일반 · 저녁 피크에는 플러스 기사에게 먼저 배차됩니다</span>':'')+(S.grit?'<br><span class="small" style="color:var(--go)">버티는 중 · 좋은 일 확률 2배 · 마감까지 가면 +'+won(GRIT_BONUS)+'</span>':'')+'</div>'+vocabBtn()+'<div class="btns" style="grid-template-columns:1fr 1fr"><button class="ghost" id="rest">쉬기 ▾</button><button class="ghost" id="quit">오프라인 전환 (시마이)</button></div>';
  hud();
  var back=!doja()&&S.lastBack&&S.market!=='콜사'&&Math.random()<KB.BACK_P,np=back?pfOf('dal'):pickPf(), w=back?0:R(1,4)*zoneW()*(S.market==='콜사'?2.4:S.market==='폭주'?.5:1)*(S.wx==='비'?.7:1)*(quality()>0?.6:quality()<0?1.4:1)*(isPlus()?(S.prio<0?1.5:S.prio>0?KB.SET_FAST:.8):(S.clock<21*60?1.5:1))*(doja()&&S.bike.slow?S.bike.slow:1)*gradeMul(np.id)*(accRate(np.id)<KB.ACC_WARN?KB.ACC_SLOW:1)*(msLast()>=0?1+(KB.MS_CROWD-1)*(KB.CROWD_BY[gradeIdx('dal')]||1):1)*(appsOnN()>=2?KB.MULTI_WAIT:1)*(isCar()&&(S.wx!=='맑음'||S.clock>=23*60)?KB.CAR_RAIN_WAIT:1)*(louHzHere()?KB.HONEY_WAIT:1);/* 라운지 꿀통 구역 보정 */ /* 자동차: 비·눈·새벽엔 콜이 빨리 옴 */
  S.lastBack=false;NPF=np;offBack=back;
@@ -4593,6 +4610,8 @@ var hm=hmDay()?S.intro.hm:null,n1=f.n+1,bHot=false,bSurge=false;
  if(Math.random()<.1){fee+=1500;c.late=true;c.tags.push(['배차 지연 콜 +1,500','bad'])}
  if((S.shops[c.store]||0)>=2){wait=R(0,1);c.partner=true;c.tags.push(['단골 가게 · 미리 조리','plus'])}
  else if(Math.random()<.15*pf.jodae){wait=R(8,15);c.tags.push(['조대 잦은 가게','bad'])}
+ if(S.owner&&S.owner[c.store]>=KB.MEAL_OWNER_LV[0]){wait=Math.max(0,wait-KB.MEAL_OWNER_WAIT);c.tags.push(['☺ 단골 사장님','plus'])}/* v0.69.9 식사하러 가서 정이 쌓인 사장님 */
+ if(S.ate&&S.ate[c.store])c.tags.push(['🍚 밥 먹어 본 집',''])
  var hab=!c.pk&&(STORES.indexOf(st)+S.seed)%5===0;
  if(c.pk){var fv=favOf(c.pk),pl=pLabel(c.pk,S.intro[c.pslot].nm);c.tags.unshift([pl+' 가게 '+(fv?'♥'+fv:'♡'),'heart']);
   if(fv>=3&&!c.partner&&!c.intro){wait=Math.min(wait,R(0,1.2));c.tags=c.tags.filter(function(t){return t[0]!=='조대 잦은 가게'});c.tags.push(['미리 조리 해 둠','plus'])}
@@ -4746,7 +4765,7 @@ function d3init(){
    LBS=new THREE.Sprite(new THREE.SpriteMaterial({map:LBT,fog:false,depthTest:false,transparent:true}));LBS.renderOrder=20;LBS.visible=false;
    var bc=document.createElement('canvas');bc.width=8;bc.height=64;var bg2=bc.getContext('2d'),bgr=bg2.createLinearGradient(0,0,0,64);bgr.addColorStop(0,'#000');bgr.addColorStop(1,'#ffb020');bg2.fillStyle=bgr;bg2.fillRect(0,0,8,64);
    BEAM=new THREE.Mesh(new THREE.CylinderGeometry(.75,1.15,30,14,1,true),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(bc),transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));BEAM.visible=false;BEAM.position.y=15;BEAM.renderOrder=5;
-   try{document.fonts.load('bold 40px "Black Han Sans"');document.fonts.ready.then(function(){LBK=''})}catch(e){}}
+   try{document.fonts.load('bold 40px "Black Han Sans"');document.fonts.ready.then(function(){LBK='';BUBK=''})}catch(e){}}
   function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
   function labelDraw(kind,txt){var c=LBC.getContext('2d'),w=512,h=160,mx=w-60,sz,a,b,sp=-1,k,mid;
    c.clearRect(0,0,w,h);rrect(c,6,6,w-12,h-12,30);c.fillStyle='rgba(14,18,28,.92)';c.fill();c.lineWidth=9;c.strokeStyle=kind==='shop'?'#31c476':'#ffb020';c.stroke();
@@ -4765,6 +4784,24 @@ function d3init(){
   /* 목적지가 나타난 뒤 매 프레임: 표시 크기(멀리서도 읽히게)·흔들림·공유 조명 따라가기 */
   function cityUpd(){if(!A||!LBS||LBS.parent!==A.g)return;var d=cam.position.z-A.g.position.z,tf=Math.tan(cam.fov*Math.PI/360),sw=2*d*tf*cam.aspect,w=Math.max(6.5,Math.min(30,sw*.84,d*.62));/* 화면 가로의 약 84% (휴대폰 세로 화면에서도 읽히게) */
    LBS.visible=d>14;LBS.scale.set(w,w/3.2,1);LBS.position.x=cam.position.x-A.g.position.x;LBS.position.y=(LBS.userData.by||7)+Math.sin((D3.tm||0)*2.2)*.25;if(DLT&&DLT.intensity>0)DLT.position.set(5.4,2.6,A.g.position.z)}
+  /* v0.69.9 머리 위 말풍선(docs/BREAK.md 1): 기사(pl)를 따라다니는 스프라이트 한 장. 구간(픽업→배달)이 바뀔 때만 글자 그림을 다시 만들고 옛 것은 dispose.
+     떠 있는 이름표(LBS)와 같은 설정(CITY>0)일 때만 보임 · 회전 중·사건·미니게임·문 앞에 걸어갈 때는 숨김 · 목적지가 나타나면 반투명 */
+  var BUB=null,BUBK='',BUBT=null;
+  function bubSet(kind,txt){if(!CITY)return;var key=(kind||'')+'|'+(txt||'');if(key===BUBK)return;BUBK=key;
+   if(!BUB){BUB=new THREE.Sprite(new THREE.SpriteMaterial({fog:false,depthTest:false,transparent:true}));BUB.center.set(.5,0);BUB.renderOrder=22;BUB.visible=false;pl.add(BUB)}
+   if(!kind||!txt){BUB.visible=false;return}
+   var cv=document.createElement('canvas'),c,sz,t;cv.width=512;cv.height=176;c=cv.getContext('2d');
+   c.beginPath();c.moveTo(228,128);c.lineTo(256,170);c.lineTo(284,128);c.closePath();c.fillStyle='rgba(255,255,255,.97)';c.fill();c.lineWidth=8;c.strokeStyle=kind==='shop'?'#31c476':'#ffb020';c.lineJoin='round';c.stroke();
+   rrect(c,6,6,500,126,38);c.fillStyle='rgba(255,255,255,.97)';c.fill();c.stroke();c.fillStyle='rgba(255,255,255,.97)';c.fillRect(234,125,44,10);
+   c.textAlign='center';c.textBaseline='middle';c.fillStyle='#14181f';
+   for(sz=50;sz>=30;sz-=2){c.font='bold '+sz+'px '+CFONT;if(c.measureText(txt).width<=440)break}
+   c.fillText(txt,256,72,448);
+   t=new THREE.CanvasTexture(cv);t.userData={};t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;
+   if(BUBT)BUBT.dispose();BUBT=t;BUB.material.map=t;BUB.material.needsUpdate=true}
+  function bubUpd(){if(!BUB)return;var on=BUBK.length>1&&BUBK.charAt(0)!=='|'&&performance.now()-(D3.bubAt||0)<500&&!D3.bubHide&&!(T&&T.st===1)&&!D3.wc&&!D3.ov&&!(A&&A.w>=1)&&!($('d3hint')&&$('d3hint').textContent),wk,car,y,d,hs,w;/* 안내 글이 떠 있는 동안은 숨김(겹침 방지) */
+   if(!on){BUB.visible=false;return}
+   wk=D3.veh==='walk';car=D3.veh==='car';y=wk?3.1:car?2.8:3.3;d=cam.position.distanceTo(pl.position);hs=2*d*Math.tan(cam.fov*Math.PI/360);w=Math.min(hs*cam.aspect*.62,hs*.4);
+   BUB.visible=true;BUB.scale.set(w,w*176/512,1);BUB.position.set(0,y+Math.sin((D3.tm||0)*2.2)*.04,0);BUB.material.opacity=A?KB.BUB_FADE:1}
   /* 목적지 근처 오른쪽 배경 건물 숨김 (userData.bld=1 인 것만) */
   function hidD(o){if(!CITY)return false;var u=o.userData,x=o.position.x,z=o.position.z,j,e,eu,d;if(!u.bld&&!u.dc)return false;if(u.bld&&x>0&&A&&Math.abs(z-A.g.position.z)<(A.g.userData.half||3.7)+4.3)return true;
    for(j=0;j<extra.length;j++){e=extra[j];eu=e.userData;d=Math.abs(z-e.position.z);if(u.bld&&x>0&&eu.dest&&d<(eu.half||3.7)+4.3)return true;if(eu.prop&&(u.bld?(u.neo?d<eu.hn:d<eu.hb):d<eu.hd))return true}return false}/* 오른쪽 목적지 근처 건물 · 육교·정류장 근처 건물/네온/가로수·가로등 숨김 */
@@ -5074,8 +5111,8 @@ function d3init(){
   var pleg=[];[-.11,.11].forEach(function(x){var pv=new THREE.Group(),lg=box(.17,.7,.17,0x1c2230);lg.position.y=-.35;pv.add(lg);pv.position.set(x,.85,.08);pl.add(pv);pleg.push(pv)});
   var carG=kit().car();carG.visible=false;pl.add(carG);/* v0.66 자동차 몸체(운전석에는 머리만 얹음) */
   /* 날씨 */
-  var N=420,pos=new Float32Array(N*3);for(i=0;i<N;i++){pos[i*3]=Math.random()*30-15;pos[i*3+1]=Math.random()*14;pos[i*3+2]=-Math.random()*40+6}
-  var pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));var pm=new THREE.PointsMaterial({color:0xbfd4ff,size:.09,transparent:true,opacity:.8}),pts=new THREE.Points(pg,pm);sc.add(pts);
+  var N=420,pos=new Float32Array(N*3);for(i=0;i<N;i++){pos[i*3]=Math.random()*36-18;pos[i*3+1]=Math.random()*14;pos[i*3+2]=Math.random()*36-18}
+  var pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));var pm=new THREE.PointsMaterial({color:0xbfd4ff,size:.09,transparent:true,opacity:.8}),pts=new THREE.Points(pg,pm);pts.frustumCulled=false;/* v0.69.9 비: 네모 점 대신 가는 빗줄기(선)로, 기사 주변을 따라다니고 줄기마다 빠르기가 다르다. 눈은 점 그대로 */var RN=640,rp=new Float32Array(RN*6),rv=new Float32Array(RN);for(i=0;i<RN;i++){var rx=Math.random()*36-18,ry=Math.random()*13,rz=Math.random()*36-18,rL=.3+Math.random()*.4;rv[i]=22+Math.random()*16;rp[i*6]=rx;rp[i*6+1]=ry;rp[i*6+2]=rz;rp[i*6+3]=rx+rL*.1;rp[i*6+4]=ry+rL;rp[i*6+5]=rz}var rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(rp,3));var rm=new THREE.LineBasicMaterial({color:0xb4c9ee,transparent:true,opacity:.5,depthWrite:false}),rl=new THREE.LineSegments(rg,rm);rl.frustumCulled=false;var wxG=new THREE.Group();wxG.add(pts);wxG.add(rl);sc.add(wxG);
   /* 장애물 */
   var obs=[],CARC=[0xe6e6ea,0x2b2f3a,0x9aa3b5,0xf2c230,0x3a6fd8];
   var WG=new THREE.CylinderGeometry(1,1,1,14),WM=mat(0x0d0d10),HUB=mat(0x9aa3b5);
@@ -5386,9 +5423,9 @@ function d3init(){
    sky:function(){var d=applySky(skyCk(),this.wet);sc.fog.far=(S.gear.fog?125:(this.wet?80:100))+(d?40:0);return d},
    show:function(){cv.hidden=false;$('d3ui').hidden=false;$('scene').hidden=true;cv.parentNode.classList.add('d3');$('app').classList.add('driving');
     var w=cv.clientWidth||360,h=cv.clientHeight||234,pr=w/h<1;R3.setPixelRatio(Math.min(2,window.devicePixelRatio||1));R3.setSize(w,h,false);cam.aspect=w/h;cam.fov=pr?84:64;this.fov0=cam.fov;this.fovC=cam.fov;this.pr=pr;this.cy=pr?4.6:3.2;this.cz=pr?8.4:6.4;cam.updateProjectionMatrix();fxSize(w,h);
-    $('navBox').hidden=true;hudSig(null);clr();if(C){sc.remove(C.g);C=null}$('brakeBtn').hidden=true;this.brake=0;W=null;wk.visible=false;mount(true);wh.userData.hmat.color.copy(head.userData.hmat.color);wt.material.color.copy(to.material.color);mkOff();if(T)sc.remove(T.g);if(A)sc.remove(A.g);extra.forEach(function(g){sc.remove(g)});extra.length=0;T=null;A=null;yaw=0;camX=0;this.turn=false;if(LT){sc.remove(LG);LT=null}RD.visible=false;this.sig=false;this.tc=0;this.bmpLeft=0;this.slipT=0;this.bumpT=0;this.ms=1;sayT=0;hzb=false;this.ov=null;this.ovCam=0;this.ovy=0;this.pp=null;applyKind('이면도로');treeCol();$('d3ui').classList.remove('sir');if($('sigBox'))$('sigBox').hidden=true;
+    $('navBox').hidden=true;hudSig(null);clr();if(C){sc.remove(C.g);C=null}$('brakeBtn').hidden=true;this.brake=0;W=null;wk.visible=false;mount(true);wh.userData.hmat.color.copy(head.userData.hmat.color);wt.material.color.copy(to.material.color);BUBK='';if(BUB)BUB.visible=false;mkOff();if(T)sc.remove(T.g);if(A)sc.remove(A.g);extra.forEach(function(g){sc.remove(g)});extra.length=0;T=null;A=null;yaw=0;camX=0;this.turn=false;if(LT){sc.remove(LG);LT=null}RD.visible=false;this.sig=false;this.tc=0;this.bmpLeft=0;this.slipT=0;this.bumpT=0;this.ms=1;sayT=0;hzb=false;this.ov=null;this.ovCam=0;this.ovy=0;this.pp=null;applyKind('이면도로');treeCol();$('d3ui').classList.remove('sir');if($('sigBox'))$('sigBox').hidden=true;
     this.lane=1;this.py=0;this.swT=0;this.swBan=0;this.swUi=false;this.swTx='';try{var nl2=$('navLn');if(nl2&&nl2.style){nl2.style.borderLeft='4px solid #f2c230';nl2.style.paddingLeft='5px'}}catch(e){}/* 차로 그림: 왼쪽 끝에 중앙선(노란 줄) */if($('swBar'))$('swBar').hidden=true;$('d3ui').classList.remove('sw');this.spd=0;this.next=1.2;this.inv=0;pl.position.set(0,0,0);pl.rotation.set(0,0,0);pts.position.set(0,0,0);tcam=null;
-    this.wet=S.wx!=='맑음';pts.visible=this.wet;this.sky();pm.size=S.wx==='눈'?.2:.09;pm.color.setHex(S.wx==='눈'?0xffffff:0xbfd4ff);
+    this.wet=S.wx!=='맑음';pts.visible=this.wet&&S.wx==='눈';rl.visible=this.wet&&S.wx!=='눈';this.sky();pm.size=S.wx==='눈'?.2:.09;pm.color.setHex(S.wx==='눈'?0xffffff:0xbfd4ff);
     var HS0=isCar()?'':(S.helm||'');if(head.userData.hs!==HS0||head.userData.fem!==FEM()){pl.remove(head);head=mcHead(.4,0xf2f2f6,{hs:HS0,fem:FEM()});head.userData.hs=HS0;head.userData.fem=FEM();head.position.set(0,1.88,.05);pl.add(head)}
     head.userData.hmat.color.setHex(look('helm')!=null?look('helm'):(hm[HS0]||0xf2f2f6));to.material.color.setHex(look('jacket')!=null?look('jacket'):JK());cg.material.color.setHex(look('box')!=null?look('box'):0xffb020);
     if(wh.userData.fem!==FEM()||wh.userData.hs!==HS0){wk.remove(wh);wh=mcHead(.36,0xf2f2f6,{hs:HS0,fem:FEM()});wh.userData.hs=HS0;wh.userData.fem=FEM();wh.position.y=1.47;wk.add(wh)}wh.userData.hmat.color.copy(head.userData.hmat.color);/* 걷는 모습도 산 헬멧을 씀 */
@@ -5563,10 +5600,11 @@ function d3init(){
     if(mv){o.w+=dt*11;pleg[0].rotation.x=Math.sin(o.w)*.6;pleg[1].rotation.x=-Math.sin(o.w)*.6}else pleg[0].rotation.x=pleg[1].rotation.x=0},
    arrive:function(kind,info){if(A)return;this.propFar();A={g:mkDest(kind,info),done:false,kind:kind,w:0};A.g.position.z=CITY?(this.veh==='walk'?-28:-40):-19;sc.add(A.g);mkOn(kind,info,A.g);this.lane=this.veh==='walk'?3:2;clr();var hs=kind==='shop'?'가게 앞에 세웁니다':'배달지 앞에 세웁니다';hint(hs)},/* 이름은 떠 있는 표시에 이미 있어 안내 글은 짧게(대표님 12/16: 겹쳐 보임) */
    depart:function(){mkOff();if(A){extra.push(A.g);A=null}W=null;wk.visible=false;mount(true);hint('')},
+   bub:function(kind,txt,hide){this.bubAt=performance.now();this.bubHide=!!hide;bubSet(kind,txt)},/* v0.69.9 머리 위 말풍선(주행 중 매 프레임 불러 줌) */
    dropped:function(){return !!(A&&A.w===3)},
    pickup:function(cb){if(!A||A.kind!=='shop'){cb();return}
     var out=function(){var dp=doorP();walk(dp.x,dp.z,pl.position.x+.85,.25,true,function(){wk.visible=false;mount(true);sfx('tick');cb()})};
-    if(A.w===1)A.pend=out;else out()},
+    if(A.w===1)A.pend=out;else{if(A.w===0)A.w=2;out()}},/* v0.69.9 도착 걷기가 시작되기 전에 픽업이 눌리면 문 앞 걷기가 돌아오는 걷기를 덮어써 멈추던 문제: 문 앞 걷기를 건너뛴다 */
    step:function(dt,mv){var k,o,dz,self=this,go=mv,wkr=this.veh==='walk';if(this.slow>0){this.slow-=dt;dt*=.3}/* 큰 사고 슬로모션: 3D 움직임에만 */
     if(this.wc||this.stopT>0)go=false;if(this.stopT>0)this.stopT-=dt;
     if(this.jlat&&!this.wc){this.jt2-=dt;if(this.jt2<=0){this.jt2=.5;this.move(this.jlat)}}/* 조이스틱을 계속 밀고 있으면 0.5초마다 한 칸 */
@@ -5605,7 +5643,7 @@ function d3init(){
     for(k=0;k<scroll.length;k++){o=scroll[k];o.position.z+=dz;if(o.position.z>14){o.position.z-=o.userData.span;if(o.userData.re)o.userData.re(o)}else if(o.position.z<14-o.userData.span-9){o.position.z+=o.userData.span;if(o.userData.re)o.userData.re(o)}/* 뒤로 갈 때 */
      if(o.userData.hy)rPose(o);/* v0.69.7 오른쪽 건물·옹벽·계단·소품 높이와 자리 */
      if(!o.userData.keep)o.visible=!o.userData.off&&!hidZ(o.position.z)&&!hidD(o)}
-    if(A)A.g.position.z+=dz;if(T)T.g.position.z+=dz;if(LT)LT.g.position.z+=dz;if(A&&CITY)cityUpd();
+    if(A)A.g.position.z+=dz;if(T)T.g.position.z+=dz;if(LT)LT.g.position.z+=dz;if(A&&CITY)cityUpd();if(CITY)bubUpd();
     if(C){C.g.position.z+=dz;
      if(C.st===0&&!C.al&&!C.said&&C.g.position.z>-(22+this.spd*1.4)){C.said=true;hint('단속 카메라! 제한 '+C.lim+' · 브레이크')}
      if(C.st===0&&C.g.position.z>=0){C.st=1;hint('');this.camOver=this.spd*(this.kmh||3)-C.lim;if(this.onCam)this.onCam(this.camOver>3)}
@@ -5661,7 +5699,7 @@ function d3init(){
     if(LT){ltAnim(dt);if(LT.st==='out'&&LG.position.z>30){sc.remove(LG);LT=null;this.sig=false}}
     var nb=!!(hzb||(C&&C.st===0&&(C.al||C.said))||(T&&T.st===0&&T.ped&&T.g.position.z>-40)||(LT&&((LT.yel===1&&LT.st==='appr')||(LT.rider&&LT.rs>=2&&LT.rs<4&&!LT.rdone))));
     var sgi=this.sigInfo(),csh=!!mv&&!A&&!sgi&&!this.auto;ctlShow(csh,csh||(nb&&!sgi),nb,!A&&(!!mv||!!sgi),csh&&!wkr);/* 스로틀·브레이크는 달리는 중에만(신호 대기·가게 앞에서는 숨김) */
-    if(this.wet){var a=pg.attributes.position.array,fs=S.wx==='눈'?5:32;for(k=1;k<a.length;k+=3){a[k]-=fs*dt;if(a[k]<0)a[k]=14}pg.attributes.position.needsUpdate=true}
+    if(this.wet){wxG.position.set(pl.position.x,pl.position.y-1,pl.position.z);if(S.wx==='눈'){var a=pg.attributes.position.array;for(k=1;k<a.length;k+=3){a[k]-=5*dt;if(a[k]<0)a[k]=14}pg.attributes.position.needsUpdate=true}else{for(k=0;k<RN;k++){var dy=rv[k]*dt;rp[k*6+1]-=dy;rp[k*6+4]-=dy;if(rp[k*6+1]<0){var hL=rp[k*6+4]-rp[k*6+1];rp[k*6+1]=13;rp[k*6+4]=13+hL}}rg.attributes.position.needsUpdate=true}}
     speedFx(this,dt,go);
     if(tcam){cam.position.set(tcam[0]+this.sx,this.ccy+this.sy,tcam[1]);cam.lookAt(tcam[0]+tcam[2]*18+tcam[4],this.cy>4?2.6:1.3,tcam[1]+tcam[3]*18);tcam=null}
     else{camX+=((A&&A.done?.36:0)-camX)*Math.min(1,dt*3);var cy=yaw+camX,cx=pl.position.x*(wkr?.98:.6)+(this.ovCam||0);this.wcK=this.wc?Math.min(1,(this.wcK||0)+dt*3):Math.max(0,(this.wcK||0)-dt*1.5);var wcy=(this.wcK||0)*1.8+(this.ovy||0),wcz=(this.wcK||0)*2.4;/* 사고 때 카메라가 위로·뒤로 물러나 쓰러진 몸이 보이게 */
@@ -5676,11 +5714,11 @@ function d3init(){
   if(window.__cjDev){window.__cjPeek=function(o){o=o||{};var kind=o.kind||'shop',info=o.info||{};
     if(o.mo!=null)MONTH_OV=o.mo;D3.show();applyKind(o.road||'이면도로');D3.area(o.dong||'',o.region);applySky(o.night?1320:1080);
     mkOff();if(A){sc.remove(A.g);A=null}
-    if(o.ovT==null){A={g:mkDest(kind,info),done:false,kind:kind,w:9};A.g.position.z=o.z!=null?o.z:-6;sc.add(A.g);mkOn(kind,info,A.g);
+    if(o.ovT==null&&!o.noA){A={g:mkDest(kind,info),done:false,kind:kind,w:o.bub?0:9};A.g.position.z=o.z!=null?o.z:-6;sc.add(A.g);mkOn(kind,info,A.g);
     if(o.done){A.done=true;if(o.z==null)A.g.position.z=-1.2;if(BEAM)BEAM.visible=false}}
     if(o.prop&&D3.prop)D3.prop(o.prop,o.pz!=null?o.pz:-15);
     if(o.ovT!=null&&D3.ovStart){D3.ovStart();var tt=0;while(tt<o.ovT){D3.step(.1,false);tt+=.1}}/* 도보 육교 연출을 ovT 초까지 진행 */
-    D3.step(0,false);var ri=R3.info;return {calls:ri.render.calls,tris:ri.render.triangles,tex:ri.memory.textures,geo:ri.memory.geometries,city:!!(A&&A.g.userData.city),veh:D3.veh,region:D3.rk,brb:!!(BRB&&BRB.visible),red:RS.red,hill:RS.hill,rb:RS.rb,brt:RS.brt,tree:RS.tree,props:props.filter(function(p){return !p.userData.off}).length}};
+    if(o.bub)D3.bub(o.bub[0],o.bub[1],false);D3.step(0,false);var ri=R3.info;return {calls:ri.render.calls,tris:ri.render.triangles,tex:ri.memory.textures,geo:ri.memory.geometries,city:!!(A&&A.g.userData.city),veh:D3.veh,region:D3.rk,brb:!!(BRB&&BRB.visible),red:RS.red,hill:RS.hill,rb:RS.rb,brt:RS.brt,tree:RS.tree,props:props.filter(function(p){return !p.userData.off}).length}};
    window.__cjState=function(){return {A:!!A,done:!!(A&&A.done),w:A?A.w:-1,z:A?A.g.position.z:null,spd:D3.spd,lane:D3.lane,veh:D3.veh,hint:$('d3hint').textContent,lbs:!!(LBS&&LBS.visible),beam:!!(BEAM&&BEAM.visible),city:CITY}};
    window.__cjPeekEnd=function(){mkOff();if(A){sc.remove(A.g);A=null}d3hide()}}
   /* 스로틀(오른쪽 아래, 누르는 동안 가속)·브레이크(왼쪽 아래, 누르는 동안 감속). 누름이 차로 변경으로 새지 않게 이벤트를 막고, 손가락이 떨어지면 반드시 놓음 */
@@ -6020,6 +6058,7 @@ function accept(){
   if(c.cpk){if(idx>=1&&!c.pk1){c.pk1=1;pop(kt('주차 중 · +'+c.cpk[0]+'분','주차할 자리가 없다 · +'+c.cpk[0]+'분',c),'b')}if(idx>=4&&!c.pk2){c.pk2=1;pop(kt('주차 중 · +'+(c.cpk[1]+(c.cwalk||0))+'분','또 주차 · +'+(c.cpk[1]+(c.cwalk||0))+'분',c),'b')}}/* v0.66 자동차: 도착할 때마다 '주차 중' 표시(시간은 콜을 받을 때 이미 더해 둠) */
   $('prog').style.width=(t*100)+'%';
   RUN={t:t,idx:idx,hold:hold};
+  if(drv&&D3.bub){var bbt=bubTxt(c,picked);D3.bub(bbt[0],bbt[1],hold&&!(asked&&!picked))}/* v0.69.9 머리 위 말풍선: 이벤트·갈림길·미니게임 중에는 숨김, 픽업 확인 단추는 그대로 보임 */
    var R=idx===3?RT[1]:RT[0],lf=idx===0?t/.3:idx===3?(t-.5)/.5:0;
    if(drv){var mvn=!hold&&(idx===0||idx===3),arD=idx===0?ar0:ar1,ne;
     if(idx!==lastIdx){lastIdx=idx;if(idx===0||idx===3)D3.ms=clampN(R.km*1000/(R.secs*1.5*D3.vmax*(D3.tk||1)*D3.cf),.6,3)/* 길 환산: 자동 순항 속도에서 구간 거리가 맞게 */}
@@ -6691,7 +6730,7 @@ function memSet(c,t){if(!c||!c.store)return;S.mem[c.store]={t:t,d:S.day};var ks=
  if(ks.length>40){ks.sort(function(a,b){return S.mem[a].d-S.mem[b].d});while(ks.length>40)delete S.mem[ks.shift()]}}
 function memRoll(st){var m=S.mem[st[0]];if(m&&m.t==='won'&&S.day-m.d<=3&&Math.random()<.5)return newStore(S.clock);return st}/* 야차로 이긴 가게는 3일간 콜이 절반쯤 덜 옴 */
 function memCall(c){var m=S.mem[c.store];if(!m)return;
- if((m.t==='nice'||m.t==='calm')&&Math.random()<.3){c.memFx=Math.random()<.5?'drink':'wait';c.tags.push(['☺ 단골 사장님','plus']);if(c.memFx==='wait')c.mins=Math.max(1,c.mins-2)}
+ if((m.t==='nice'||m.t==='calm')&&Math.random()<.3&&!c.tags.some(function(t){return t[0]==='☺ 단골 사장님'})){c.memFx=Math.random()<.5?'drink':'wait';c.tags.push(['☺ 단골 사장님','plus']);if(c.memFx==='wait')c.mins=Math.max(1,c.mins-2)}
  else if(m.t==='won'&&S.day-m.d<=3){c.memFx='cold';c.tags.push(['😠 사이 안 좋음','bad'])}
  else if(m.t==='left'){c.mins+=2;c.tags.push(['😒 또 오셨네요…','bad'])}}
 function memAccept(c){if(c&&c.pk)persAccept(c);if(!c||!c.memFx)return;
@@ -7060,8 +7099,8 @@ function endShift(){
  cbTxt+'<div><span>그중 팁·보상금</span><span>'+won(t.tip)+'</span></div><div><span>그중 목표·연속 보너스</span><span>'+won(t.bonus)+'</span></div>'+
  (S.grit?'<div><span>끝까지 버틴 보너스</span><span>'+(gb?'+'+won(gb):'마감 전 퇴근')+'</span></div>':'')+
  (S.noRej?'<div><span>노거절 프로모션</span><span>'+(nr?'+'+won(nr):'실패')+'</span></div>':'')+
- '<div><span>'+accLine().replace(/ (\d+%|-) · /,'</span><span>$1 · ')+'</span></div>'+msDayRow()+appRows()+gk.map(function(a){return '<div><span style="color:var(--stop)">'+pfOf(a).n+' 수락률이 낮아 등급 점수가 깎였습니다</span><span style="color:var(--stop)">-'+KB.GRADE_DROP+'점</span></div>'}).join('')+'<div><span>시간당 매출</span><span>'+won(t.gross/hrs)+'</span></div><div><span>유류비</span><span>-'+won(t.fuel)+'</span></div><div><span>유상운송 보험료</span><span>-'+won(ins)+'</span></div><div><span>생활비 (밥값·월세)</span><span>-'+won(LIVING)+'</span></div>'+
- '<div class="sum"><span>리스료 내기 전 남긴 돈</span><span>'+won(t.gross-t.fuel-ins-LIVING)+'</span></div></div><label class="small" for="diaryIn" style="display:block;margin-top:12px">오늘의 일기 · 쓰면 라운지 “오늘의 글”에 올라갑니다 (안 써도 됩니다)</label><textarea class="diary" id="diaryIn" maxlength="200" placeholder="오늘 어땠나요? 한 줄이면 됩니다"></textarea><div class="chips">'+DCHIP.map(function(x,i){return '<button data-dq="'+i+'">'+x+'</button>'}).join('')+'</div><button class="ghost" id="retreat" style="width:100%;margin-top:10px">'+(t.rpt?'퇴각 보고를 올렸습니다':'퇴각 보고 올리기 · 라운지')+'</button><button class="big" id="next" style="margin-top:10px">하루 마감</button>','coin',{full:1});
+ '<div><span>'+accLine().replace(/ (\d+%|-) · /,'</span><span>$1 · ')+'</span></div>'+msDayRow()+appRows()+gk.map(function(a){return '<div><span style="color:var(--stop)">'+pfOf(a).n+' 수락률이 낮아 등급 점수가 깎였습니다</span><span style="color:var(--stop)">-'+KB.GRADE_DROP+'점</span></div>'}).join('')+'<div><span>시간당 매출</span><span>'+won(t.gross/hrs)+'</span></div><div><span>유류비</span><span>-'+won(t.fuel)+'</span></div>'+(t.mealCost?'<div><span>식비 ('+(t.meal||0)+'번)</span><span>-'+won(t.mealCost)+'</span></div>':'')+'<div><span>유상운송 보험료</span><span>-'+won(ins)+'</span></div><div><span>생활비 (밥값·월세)</span><span>-'+won(LIVING)+'</span></div>'+
+ '<div class="sum"><span>리스료 내기 전 남긴 돈</span><span>'+won(t.gross-t.fuel-ins-LIVING-(t.mealCost||0))+'</span></div></div><label class="small" for="diaryIn" style="display:block;margin-top:12px">오늘의 일기 · 쓰면 라운지 “오늘의 글”에 올라갑니다 (안 써도 됩니다)</label><textarea class="diary" id="diaryIn" maxlength="200" placeholder="오늘 어땠나요? 한 줄이면 됩니다"></textarea><div class="chips">'+DCHIP.map(function(x,i){return '<button data-dq="'+i+'">'+x+'</button>'}).join('')+'</div><button class="ghost" id="retreat" style="width:100%;margin-top:10px">'+(t.rpt?'퇴각 보고를 올렸습니다':'퇴각 보고 올리기 · 라운지')+'</button><button class="big" id="next" style="margin-top:10px">하루 마감</button>','coin',{full:1});
 }
 function nextDay(){
  louSync();var msg='', title='새 아침', before=S.prevHave===undefined?50000:S.prevHave;
@@ -7081,7 +7120,7 @@ function nextDay(){
  }else msg='리스료 걱정 없는 아침입니다.';
  var delta=have()-S.debt-before;S.prevHave=have()-S.debt;
  if(!S.leaseFree){S.avg.push(delta);if(S.avg.length>5)S.avg.shift()}
- S.rested=S.leaseFree;S.leaseFree=false;S.flatNext=0;S.punW=0;S.punHit=0;S.goalHit=false;S.rejStreak=0;S.grit=false;S.warm=false;S.at=S.home;S.away=false;
+ S.rested=S.leaseFree;S.leaseFree=false;S.flatNext=0;S.punW=0;S.punHit=0;S.goalHit=false;S.rejStreak=0;S.grit=false;S.warm=false;S.fullUntil=0;S.fullAmt=0;S.at=S.home;S.away=false;
  if(S.aff==='plus'&&S.br.off>=8){if(brRate()<=KB.PLUS_DAY_REJ&&S.prio<0){S.prio=0;msg+=' 지사에서 배차 우선순위를 되돌렸습니다.'}}S.br={off:0,rej:0,can:0,warn:0,ph:0,vow:0,vowAt:0};S.brLog=[];if(S.prio>0)S.prio=0;S.day++;S.clock=SHIFT_START;S.today={cnt:0,gross:0,fuel:0,tip:0,bonus:0};S.combo=0;S.noRej=false;S.sinceRest=S.side?KB.SIDE_TIRE:0;S.lastBack=false;S.vocab=false;
  if((S.day-1)%7===0)S.restUsed=false;
  if((S.day-1)%7===0){S.week={cnt:0,done:false,net:0};if(S.cleanWk&&!noLease()&&S.insLv<4){S.insLv++;msg+=' 한 주를 위반 없이 탔습니다. 보험이 '+INSN[S.insLv]+'로 내려가 하루 '+won(insNow())+'이 됩니다.'}if(S.cleanWk&&S.pts>0){S.pts=Math.max(0,S.pts-10);msg+=' 벌점이 10점 줄었습니다.'}S.cleanWk=true}
@@ -7215,6 +7254,98 @@ function win(){
  sheet('<h3>리스 탈출</h3><p>'+S.day+'일 차, 드디어 내 명의의 오토바이입니다. 이제 리스료가 나가지 않고 이동도 빨라집니다.</p>'+whyQ()+'<div class="rows"><div><span>나의 자서전</span></div><div><span>'+bio()+'</span></div></div><p class="small">정식 버전에서는 여기서 에이스, 지사장, 협동조합 단계가 열립니다.</p><button class="big" id="goalOpen">다음 목표 고르기</button><button class="ghost" id="okDay">계속 달린다</button>','cup');
 }
 
+/* ---------- v0.69.9 쉬기·식사하러 가기 (docs/BREAK.md) ----------
+   [쉬기] 시트: 콜 잠시 끄기 10분 / 30분 휴식(예전 그대로) / 식사하러 가기.
+   식사 = 30분 휴식처럼 피로·콤보를 0으로 하고, 돈을 내는 대신 '든든함'(한동안 지치는 기준이 늘어남)을 얻습니다. 버는 돈에는 보너스가 없습니다.
+   저장 값: S.today.meal(횟수)·mealCost(식비) / S.fullUntil·fullAmt(든든함 끝 시각·늘어나는 분) / S.owner({가게:정}) / S.ate({가게:1})
+   (사양서의 S.own 은 이미 '내 오토바이' 값이라 S.owner 로 씀) */
+var MEAL={at:'',cv:0,list:[],tm:0};
+var CVS_NAMES=['GX편의점','CY편의점','세븐일레번','이마튼24'];/* 가상 이름 */
+var MEAL_NO={'디저트':1,'카페':1,'편의점마트':1,'반찬':1,'빵':1};/* 식사 업종에서 뺄 것 */
+function mealLeft(){return KB.MEAL_MAX-((S.today&&S.today.meal)||0)}
+function mealCut(n,k){n=String(n||'');k=k||KB.BUB_CH;return n.length>k?n.slice(0,k-1)+'…':n}
+function mealRng(seed){var q=(seed>>>0)||1;return function(){q=(Math.imul(q,1664525)+1013904223)>>>0;return q/4294967296}}
+function mealDong(){return (S.region&&REG().d[S.at])||(S.region&&REG().d[0])||'동네'}
+function fullTxt(){var m=S.fullUntil?S.fullUntil-S.clock:0;return m>0&&(S.fullAmt||0)>0?'<br><span class="small" style="color:var(--go)">'+kt('든든함 · 앞으로 '+m+'분 동안 덜 지칩니다','든든하다 · '+m+'분은 덜 지친다')+'</span>':''}
+function restSheet(){MEAL.at='';var left=SHIFT_END-S.clock,ml=mealLeft();
+ sheet('<h3>쉬기</h3><p>'+kt('잠깐 숨을 돌릴 방법을 고르세요.','어디서 어떻게 쉴지 고르세요.')+'</p>'+
+ '<button class="opt" id="rest10"'+(left>KB.BRK_SHORT_MIN?'':' disabled style="opacity:.5"')+'><b>'+kt('콜 잠시 끄기 '+KB.BRK_SHORT_MIN+'분','콜 잠깐 끄고 '+KB.BRK_SHORT_MIN+'분')+'</b><span>'+kt('피로 -'+KB.BRK_SHORT_REC+'분 · 연속 완료는 이어집니다','물 한 모금 · 피로 -'+KB.BRK_SHORT_REC+'분 · 콤보는 안 끊깁니다')+'</span></button>'+
+ '<button class="opt" id="rest30"'+(left>30?'':' disabled style="opacity:.5"')+'><b>'+kt('30분 휴식','30분 푹 쉬기')+'</b><span>'+kt('피로가 완전히 풀립니다 · 연속 완료는 끊깁니다','피로 싹 풀림 · 콤보는 끊긴다')+'</span></button>'+
+ '<button class="opt" id="mealGo"'+(ml>0&&left>KB.MEAL_CVS_MIN?'':' disabled style="opacity:.5"')+'><b>'+kt('식사하러 가기 ▸','밥 먹으러 가기 ▸')+'</b><span>'+(ml>0?kt('오늘 '+((S.today.meal)||0)+'/'+KB.MEAL_MAX+'번 · 편의점·동네 맛집·단골 사장님 가게','오늘 '+((S.today.meal)||0)+'/'+KB.MEAL_MAX+'번 · 편의점, 맛집, 단골집'):'오늘은 이미 '+KB.MEAL_MAX+'번 먹었습니다')+'</span></button>'+
+ '<button class="ghost" id="restX" style="width:100%;margin-top:8px">'+kt('닫기','안 쉰다')+'</button>','info')}
+function rest10(){var m=KB.BRK_SHORT_MIN;if(S.clock+m>=SHIFT_END){toast('쉬기엔 마감이 가깝습니다');return}
+ closeSheet();S.clock+=m;S.sinceRest=Math.max(0,S.sinceRest-KB.BRK_SHORT_REC);
+ toast(kt('콜을 잠깐 끄고 '+m+'분 쉬었습니다 · 피로 -'+KB.BRK_SHORT_REC+'분 · 연속 완료는 그대로','콜 꺼 두고 '+m+'분 멍때렸다 · 피로 -'+KB.BRK_SHORT_REC+'분 · 콤보 그대로'));hud();save();idle()}
+function rest30(){if(S.clock+30>=SHIFT_END){toast('쉬기엔 마감이 가깝습니다');return}
+ closeSheet();S.clock+=30;var sg=studyAdd(KB.STUDY_REST);S.sinceRest=0;S.combo=0;toast('30분 쉬었습니다. 피로 회복'+(sg?' · 공부 +'+Math.round(sg*10)/10:''));hud();save();idle()}
+function mealMenu(){MEAL.at='menu';var ow=mealOwners(),ml=mealLeft();
+ sheet('<h3>식사하러 가기</h3><p>'+kt('밥값은 내지만 한동안 덜 지칩니다. 버는 돈이 늘어나는 건 아니에요. 오늘 '+((S.today.meal)||0)+'/'+KB.MEAL_MAX+'번.','밥값 나가는 대신 한동안 덜 지친다. 돈 더 버는 건 아니다. 오늘 '+((S.today.meal)||0)+'/'+KB.MEAL_MAX+'번.')+'</p>'+
+ '<button class="opt" id="mealCvs"><b>'+kt('편의점 · 빠르고 싸게','편의점 · 후딱 먹고 나온다')+'</b><span>'+KB.MEAL_CVS_MIN+'분 · '+won(KB.MEAL_CVS[2][1])+'~'+won(KB.MEAL_CVS[1][1])+' · '+kt('든든함은 절반','든든함 반쪽')+'</span></button>'+
+ '<button class="opt" id="mealFind"><b>'+kt('동네 맛집 찾기','동네 밥집 검색')+'</b><span>'+KB.MEAL_REST_MIN+'분 · '+won(KB.MEAL_REST_P[0])+'~'+won(KB.MEAL_REST_P[1])+' · '+kt('든든함 가득','든든함 가득')+'</span></button>'+
+ (ow.length?'<button class="opt" id="mealOwner"><b>'+kt('단골 사장님 가게 다시 가기','그 집 사장님 보러 간다')+'</b><span>'+kt('배달해 본 가게 · '+KB.MEAL_OWNER_MIN+'분 · 정이 쌓입니다','내가 배달하던 가게 · '+KB.MEAL_OWNER_MIN+'분 · 정이 쌓인다')+'</span></button>'
+  :'<button class="opt" disabled style="opacity:.5"><b>'+kt('단골 사장님 가게 다시 가기','그 집 사장님 보러 간다')+'</b><span>아직 다시 갈 만한 가게가 없어요 · 배달하다 보면 생겨요</span></button>')+
+ '<button class="ghost" id="restBack" style="width:100%;margin-top:8px">← 쉬기로</button>','info')}
+/* 편의점: 이름(가상) → 메뉴 */
+function mealChain(){MEAL.at='cvs';var dg=mealDong();
+ sheet('<h3>'+kt('어느 편의점으로 갈까요','어느 편의점 갈까')+'</h3>'+CVS_NAMES.map(function(n,i){return '<button class="opt" data-cvc="'+i+'"><b>'+n+'</b><span>'+dg+'점 · '+kt('가까운 곳','제일 가까운 데')+'</span></button>'}).join('')+'<button class="ghost" id="mealGo" style="width:100%;margin-top:8px">← 뒤로</button>','info')}
+function mealCvsMenu(i){MEAL.cv=Math.max(0,Math.min(CVS_NAMES.length-1,i|0));
+ sheet('<h3>'+CVS_NAMES[MEAL.cv]+'</h3><p>'+kt('뭘 먹을까요?','뭐 먹지?')+'</p>'+KB.MEAL_CVS.map(function(m,j){return '<button class="opt" data-cvm="'+j+'"><b>'+m[0]+'</b><span>'+won(m[1])+' · '+KB.MEAL_CVS_MIN+'분</span></button>'}).join('')+'<button class="ghost" id="mealCvs" style="width:100%;margin-top:8px">← 편의점 다시 고르기</button>','info')}
+function mealCvsGo(j){var m=KB.MEAL_CVS[j];if(!m)return;var warm=j===0&&(season()==='winter'||S.wx==='비'||S.wx==='눈'),
+  txt=[kt('편의점 창가 자리에서 컵라면 물 붓고 3분, 휴대폰으로 콜 지도 봅니다.','컵라면 3분이 오늘 유일한 휴가.'),kt('전자레인지가 도는 동안 오늘 지나온 길을 머릿속으로 되짚어 봅니다.','전자레인지 30초가 이렇게 길 줄이야. 그래도 따뜻하다.'),kt('핫바 한 입, 음료 한 모금. 서서 먹어도 속은 든든합니다.','서서 먹는 핫바. 헬멧 벗을 시간도 아깝다.')][j];
+ mealDo({place:CVS_NAMES[MEAL.cv]+' '+mealDong()+'점',price:m[1],min:KB.MEAL_CVS_MIN,full:.5,sc:['shop',null,''],txt:txt+(warm?kt(' 따뜻한 국물에 몸이 풀립니다. 오늘은 날씨에 덜 느려집니다.',' 뜨끈한 국물에 몸이 풀린다. 오늘은 날씨 탓 덜 한다.'):''),warm:warm,ate:''})}
+/* 동네 맛집 찾기: 이 지역 가게 중 식사 업종 3곳(날짜·시각마다 같은 결과) */
+function mealPicks(){var r=REG(),dg=mealDong(),loc=(r.loc&&r.loc[dg])||[],m=S.clock%1440,band=m<360?'dawn':m>=1320?'late':m<900?'lunch':'dinner',pool=[],i,st,o,a,rnd=mealRng(S.day*131+Math.floor(S.clock/30)+(S.at||0)*7+(S.seed||0)),out=[],P=KB.MEAL_REST_P;
+ for(i=0;i<STORES.length;i++){st=STORES[i];o=stInfo(st);if(MEAL_NO[o.sub]||(S.ban&&S.ban[st[0]]))continue;pool.push(st)}
+ a=pool.filter(function(q){var h=stInfo(q).hr||[];return h.indexOf(band)>=0});if(a.length>=3)pool=a;
+ a=pool.filter(function(q){var l=stInfo(q).loc||[];return l.some(function(x){return loc.indexOf(x)>=0})});if(a.length>=3)pool=a;
+ while(out.length<3&&pool.length){i=Math.floor(rnd()*pool.length);st=pool.splice(i,1)[0];o=stInfo(st);
+  out.push({name:st[0],emoji:STSUB[o.sub]||'🍽',star:o.star||Math.round((4+rnd()*.7)*10)/10,dist:Math.round((300+rnd()*900)/10)*10,price:Math.round((P[0]+rnd()*(P[1]-P[0]))/500)*500})}
+ return out}
+function mealFind(){if(mealLeft()<=0){toast('오늘은 더 먹을 시간이 없습니다');return}MEAL.at='find';
+ sheet('<h3>'+kt('동네 맛집 찾는 중','밥집 검색 중')+'</h3><p style="text-align:center;font-size:44px;margin:18px 0 6px">🔍</p><p class="small" style="text-align:center">'+kt('근처 식당을 찾고 있어요…','근처 밥집 뒤지는 중…')+'</p>','info');
+ clearTimeout(MEAL.tm);MEAL.tm=setTimeout(function(){if(MEAL.at!=='find')return;MEAL.list=mealPicks();MEAL.at='list';
+  sheet('<h3>'+kt('근처 맛집','근처 밥집')+'</h3><p class="small">'+kt('별점·거리·가격을 보고 한 곳을 고르세요.','별점, 거리, 값 보고 한 군데 골라라.')+'</p>'+MEAL.list.map(function(p,i){return '<button class="opt" data-mealp="'+i+'"><b>'+p.emoji+' '+esc(p.name)+(S.ate&&S.ate[p.name]?' · 🍚 와 본 집':'')+'</b><span>★'+p.star+' · '+p.dist+'m · '+won(p.price)+' · '+KB.MEAL_REST_MIN+'분</span></button>'}).join('')+'<button class="ghost" id="mealGo" style="width:100%;margin-top:8px">← 뒤로</button>','info')},600)}
+function mealRestGo(i){var p=MEAL.list[i];if(!p)return;var ev=Math.random()<KB.MEAL_EV_P?Math.floor(Math.random()*3):-1,
+  base=kt('자리에 앉아 헬멧을 벗으니 그제야 허리가 펴집니다. 따뜻한 밥이 들어갑니다.','헬멧 벗고 앉으니 이제야 사람 같다. 따뜻한 밥이 들어간다.'),
+  ex=ev===0?kt(' 사장님이 알아보고 말을 겁니다. “기사님이시죠? 오늘 많이 타셨어요?” 공깃밥이 서비스로 나옵니다.',' “기사님이시죠? 오늘 많이 타셨어요?” 사장님이 공깃밥을 슬쩍 더 얹어 준다.')
+   :ev===1?kt(' 옆자리 기사님이 숟가락을 든 채 한마디 합니다. “비 오는 날은 큰길보다 골목 쪽이 낫더라고요.”',' 옆자리 기사가 국물 먹다 한마디 한다. “비 오는 날은 큰길보다 골목이 낫더라.”')
+   :ev===2?kt(' 헬멧 놓을 자리가 없어 무릎에 올리고 먹습니다. 자꾸 굴러떨어집니다.',' 헬멧 둘 데가 없다. 무릎에 올리고 먹는데 자꾸 굴러떨어진다.'):'';
+ mealDo({place:p.name,price:p.price,min:KB.MEAL_REST_MIN,full:1,sc:['shop',null,'smile'],txt:base+ex,ate:p.name})}
+/* 단골 사장님 가게: 사장님과 좋게 끝난 기록(S.mem nice·calm)이 있거나 정이 쌓인 가게, 픽업 횟수(S.shops) 많은 순 최대 4곳 */
+function mealOwners(){var L=[],k,m,ow=S.owner||{},P=KB.MEAL_REST_P,n;
+ for(k in S.mem){m=S.mem[k];if(m&&(m.t==='nice'||m.t==='calm'))L.push(k)}
+ for(k in ow)if(ow[k]>0&&L.indexOf(k)<0&&!(S.mem[k]&&(S.mem[k].t==='fight'||S.mem[k].t==='won'||S.mem[k].t==='left')))L.push(k);
+ return L.map(function(k){n=Math.max(1,(S.shops&&S.shops[k]>0)?S.shops[k]:1);return {name:k,n:n,jung:ow[k]||0,price:Math.round((P[0]+mealRng(parseInt(hash8(k),16)+S.day)()*(P[1]-P[0]))/500)*500}}).sort(function(a,b){return b.n-a.n||b.jung-a.jung}).slice(0,4)}
+function mealOwnerList(){var L=mealOwners();if(!L.length){toast('아직 다시 갈 만한 가게가 없어요');return}MEAL.list=L;MEAL.at='owner';
+ sheet('<h3>'+kt('단골 사장님 가게','그 집 사장님')+'</h3><p class="small">'+kt('좋게 인사했던 가게예요. 사장님이 알아봅니다.','좋게 끝난 가게다. 사장님이 얼굴을 안다.')+'</p>'+L.map(function(p,i){var o=stInfo(storeByName(p.name)||[p.name]);return '<button class="opt" data-mealo="'+i+'"><b>'+(STSUB[o.sub]||'🍽')+' '+esc(p.name)+' · ☺</b><span>'+kt('픽업 '+p.n+'번','픽업 '+p.n+'번')+' · '+(p.jung?'정 '+p.jung+' · ':'')+won(Math.round(p.price*KB.MEAL_OWNER_DC/100)*100)+' · '+KB.MEAL_OWNER_MIN+'분</span></button>'}).join('')+'<button class="ghost" id="mealGo" style="width:100%;margin-top:8px">← 뒤로</button>','info')}
+function mealOwnerGo(i){var p=MEAL.list[i];if(!p)return;var jung=(S.owner&&S.owner[p.name]||0)+1,free=jung%KB.MEAL_OWNER_FREE===0,tier=p.n>=10?2:p.n>=3?1:0,
+  price=free?0:Math.round(p.price*KB.MEAL_OWNER_DC/100)*100,
+  talk=[kt('사장님이 국자를 든 채 손을 흔듭니다. “아까 그 기사님! 앉아요, 앉아.”','“오늘은 내가 배달시킨 거 아니고 그쪽이 손님이네?” 사장님이 웃습니다.'),
+   kt('“또 오셨네요! 기사님 오는 날은 반찬을 하나 더 해요.” 사장님이 자리를 내어 줍니다.','“또 왔네, 우리 단골 기사.” 사장님이 반찬 접시를 하나 더 놓고 갑니다.'),
+   kt('사장님이 안쪽 자리를 비워 줍니다. “기사님 자리는 여기예요.”','“기사님 자리 여기.” 사장님이 안쪽 자리를 툭툭 칩니다. 이 집, 정든 지 오래다.')][tier];
+ mealDo({place:p.name,price:price,min:KB.MEAL_OWNER_MIN,full:1,sc:['shop','owner','smile'],ate:p.name,
+  txt:talk+(free?kt(' 오늘은 “이건 서비스예요” 하며 밥값을 받지 않습니다.',' 오늘은 “그냥 가요, 서비스” 하고 밥값을 안 받는다.'):''),
+  fx:function(){S.owner=S.owner||{};S.owner[p.name]=jung;if(jung===KB.MEAL_OWNER_LV[0]||jung===KB.MEAL_OWNER_LV[1])toast(kt('정이 쌓였습니다 · 이 가게 콜은 조리 대기가 '+KB.MEAL_OWNER_WAIT+'분 줄어듭니다','정 쌓였다 · 이 집 콜은 대기 '+KB.MEAL_OWNER_WAIT+'분 줄어든다'))},
+  extra:'사장님과의 정 +1 ('+jung+')'})}
+/* 식사 공통: 시간·돈·피로·콤보·든든함을 바꾸고 장면(story)을 보여 줌 */
+function mealDo(o){var t=S.today,min=o.min;
+ if(mealLeft()<=0){toast('오늘은 더 먹을 시간이 없습니다');return false}
+ if(S.clock+min>=SHIFT_END){toast('식사하기엔 마감이 가깝습니다');return false}
+ if(o.price>0&&have()<o.price){toast(won(o.price-have())+' 부족합니다');return false}
+ closeSheet();MEAL.at='scene';
+ if(o.price>0)spend(o.price,'식비 · '+o.place);
+ S.clock+=min;S.sinceRest=0;S.combo=0;t.meal=(t.meal||0)+1;t.mealCost=(t.mealCost||0)+(o.price||0);
+ S.fullUntil=S.clock+KB.MEAL_FULL_MIN;S.fullAmt=Math.round(KB.MEAL_FULL_TIRE*o.full);
+ if(o.warm)S.warm=true;if(o.ate){S.ate=S.ate||{};S.ate[o.ate]=1}if(o.fx)o.fx();
+ hud();save();
+ story(o.sc,'<h3>'+esc(o.place)+'</h3><p>'+o.txt+'</p><div class="rows"><div><span>식사 · '+(o.price>0?'-'+won(o.price):'0원 (서비스)')+' · '+min+'분 · 든든함 '+(KB.MEAL_FULL_MIN/60)+'시간'+(o.full<1?' (절반)':'')+'</span></div>'+(o.extra?'<div><span>'+o.extra+'</span></div>':'')+'</div><button class="big" id="mealOk">'+kt('잘 먹었습니다','잘 먹었다')+'</button>');
+ return true}
+/* 머리 위 말풍선 글: 픽업 전 가게, 픽업 뒤 배달지(명소는 📍) */
+function bubTxt(c,picked){var d,em;
+ if(!picked){em=STSUB[c.sub]||c.emoji||'🍗';return ['shop',em+' 픽업 · '+mealCut(c.store)]}
+ if(c.lm&&LMI[c.lm])return ['home','📍 '+mealCut(c.dname||c.dest)];
+ d=String(c.dest||'').replace(/\s*\d+층.*$/,'').replace(/\s*[A-Za-z]?\d+호\s*$/,'').replace(/^\s+|\s+$/g,'');
+ return ['home','🏠 배달 · '+mealCut(d||c.dname||c.dest)]}
 /* ---------- 입력 ---------- */
 /* 모든 버튼: 누르는 순간 짧은 '툭' 소리 + 진동 10ms. 3D 주행 버튼(.pad)은 따로 처리하므로 제외.
    (검사 도구 sim 은 마지막에 등록된 리스너만 쓰므로 반드시 click 리스너보다 먼저 등록) */
@@ -7252,6 +7383,10 @@ document.addEventListener('click',function(ev){
  if(b.dataset.sph!==undefined){sphRes(b.dataset.sph);return}
  if(b.dataset.rush!==undefined){rushRes(b.dataset.rush);return}
  if(b.dataset.dual!==undefined){if(!DUAL||S.phase!=='offer')return;var dw=DUAL,dpk=b.dataset.dual==='0'?dw.a:dw.b,dot=dpk===dw.a?dw.b:dw.a;DUAL=null;stop();missBook(dot);if(dpk.dualFx){dualPut(dpk.dualFx);dpk.dualFx=null}cur=dpk;mapCall(dpk);stamp(b);if(rushAsk())return;accept();return}
+ if(b.dataset.cvc!==undefined){mealCvsMenu(+b.dataset.cvc);return}
+ if(b.dataset.cvm!==undefined){mealCvsGo(+b.dataset.cvm);return}
+ if(b.dataset.mealp!==undefined){mealRestGo(+b.dataset.mealp);return}
+ if(b.dataset.mealo!==undefined){mealOwnerGo(+b.dataset.mealo);return}
  if(b.dataset.app){appTgl(b.dataset.app);return}
  if(b.dataset.aff){S.aff=b.dataset.aff;S.prio=0;S.brStrict=isPlus()&&Math.random()<KB.STRICT_P;if(isPlus())affFix(b.dataset.affApp);closeSheet();toast(isPlus()?'플러스 소속으로 뜁니다':'일반 기사로 뜁니다');if(isPlus()&&!S.brLog.length)brSay('지사장','오늘 저녁 피크 목표 150건입니다. 거절 적당히 합시다');renderAll();save();return}
  if(b.dataset.goal){S.dayGoal=+b.dataset.goal;closeSheet();ready();return}
@@ -7317,7 +7452,16 @@ document.addEventListener('click',function(ev){
   case 'breakSave':cw('목표 통장 깸 (통장→내 돈)'),S.cash+=S.save;S.save=0;toast('목표 통장을 깼습니다');renderAll();save();break;
   case 'temptBuy':cw(S.tempt.t),S.cash-=S.tempt.p;S.splurge++;S.tempt=null;closeSheet();nextDay();break;
   case 'temptHold':S.hold++;S.heldMsg='어제 “'+S.tempt.t+'”를 하루 묵혔습니다. '+won(S.tempt.p)+'만큼 목표에 가까운 채로 아침을 맞습니다. 아직도 필요하다면 그때 사도 늦지 않습니다.';S.tempt=null;closeSheet();nextDay();break;
-  case 'rest':stop();if(S.clock+30>=SHIFT_END){toast('쉬기엔 마감이 가깝습니다');idle()}else{S.clock+=30;var sg=studyAdd(KB.STUDY_REST);S.sinceRest=0;S.combo=0;toast('30분 쉬었습니다. 피로 회복'+(sg?' · 공부 +'+Math.round(sg*10)/10:''));idle()}break;
+  case 'rest':stop();restSheet();break;/* v0.69.9 [쉬기] 시트 */
+  case 'rest10':rest10();break;
+  case 'rest30':rest30();break;
+  case 'restBack':restSheet();break;
+  case 'restX':MEAL.at='';closeSheet();idle();break;
+  case 'mealGo':mealMenu();break;
+  case 'mealCvs':mealChain();break;
+  case 'mealFind':mealFind();break;
+  case 'mealOwner':mealOwnerList();break;
+  case 'mealOk':closeStory();MEAL.at='';idle();break;
   case 'acc':if(rushAsk())break;accept();break;
   case 'rej':reject();break;
   case 'noteOk':closeStory();idle();break;
@@ -7714,7 +7858,7 @@ try{window.CJT={season:season,realWx:realWx,applyReal:applyReal,wxFromCode:wxFro
   else{L=dexEvents().filter(function(x){return x.t===title});e=L[0]}
   if(!e)return false;c.ev=e;showEvent(c,function(){});return true}
 ,tireAt:tireAt,wearFix:wearFix,wearing:wearing,fallMin:fallMin,mkCode:mkCode,readCode:readCode,applyCode:applyCode,pedHit:pedHit,pedHitEv:pedHitEv,pedPolice:pedPolice,swCheck:swCheck,getPend:function(){return PEND},louPost:louPost,louS:louS,louSync:louSync,louFame:louFame,louDrafts:louDrafts,louMoney:louMoney,louAll:louAll,louBest:louBest,louScore:louScore,louSamples:louSamples,louHzZone:louZoneForTest,fixDef:fixDef,fixLoaded:fixLoaded,setS:function(x){S=x},d3init:d3init,getD3:function(){return D3},funAsk:funAsk,showEvent:showEvent,getCur:function(){return cur},setCur:function(c){cur=c},runOp:runOp,memSet:memSet,mgPick:mgPick,heatAdd:heatAdd,yachaCost:yachaCost,miniAsk:miniAsk,mgFinish:mgFinish,renderDex:renderDex,pickEv:pickEv,genCall:genCall,nextDay:nextDay,memCall:memCall,EV:EV,dexSlots:dexSlots,dexEvents:dexEvents,getMGQ:function(){return MGQ},setMGQ:function(q){MGQ=q},evRes:evRes,pickFork:pickFork,FORKS:FORKS,forkVar:forkVar,eventVar:eventVar,deepSub:deepSub,vehAct:vehAct,nextGoal:nextGoal,stageN:stageN,fixLoaded:fixLoaded,idle:idle,hud:hud,msGet:msGet,msResolve:msResolve,msLast:msLast,renderAll:renderAll}}catch(e){}
-var CONFIG={version:'0.69.8',feedback:'',build:'2026-12-16'};
+var CONFIG={version:'0.69.9',feedback:'',build:'2026-12-16'};
 function hotLabel(){try{setTgl('hotBtn','말투',HOT?'현장 말투 그대로':'순하게 다듬은 말투',HOT,'매운맛','순한맛')}catch(e){}}hotLabel();
 try{$('inVer').textContent='v'+CONFIG.version.replace(/\.0$/,'')+' · 체험판'}catch(e){}
 try{$('verTxt').textContent='v'+CONFIG.version+' · '+CONFIG.build;if(CONFIG.feedback)$('fbBtn').hidden=false}catch(e){}
