@@ -93,17 +93,23 @@ const FALL_LINES = ['라둥이가 구름을 놓쳤어요', '조금만 더 가면
 const HIT_LINES = { dust: ['미세먼지한테 부딪혔어요… 콜록', '먼지 뭉치가 앞을 막았어요'], sun: ['자외선 해님한테 딱 걸렸어요', '양산을 챙겼어야 했는데…'] };
 
 /* ───────── 로그인 ─────────
- * 카페24 숨김 페이지에는 로그인한 손님에게만 보이는 표시를 넣어 둔다:
- *   <div module="Layout_stateLogon"><span id="rj-logon"></span></div>
- * 이 표시가 있으면 로그인한 손님으로 본다. (순위전 서버가 있으면 서버 답을 따른다 — net.js) */
+ * 쇼핑몰 페이지(www.raffian.co.kr/game/index.html?g=radung-jump)에는 로그인한 손님에게만 그려지는 숨은 표시가 있다:
+ *   <div module="Layout_stateLogon" style="display:none"><span id="rj-logon"></span></div>
+ * 이 표시로 "쇼핑몰에 로그인했는지"만 안다. 게임 로그인 여부는 회사 서버(net.js)가 열쇠(Bearer)로 판단한다. */
 const AUDIO_TEST = false;   // 시험용 소리 상태 표시 — 원인 찾으면 false
 const ON_SHOP = /(^|\.)raffian\.co\.kr$/.test(location.hostname);
+/* 라피안 게임스 로비 주소: 쇼핑몰 페이지(/game/index.html)가 window.RG_HUB 로 알려 준다. 없으면(체험판 파일 등) 게임 목록 단추도 없다. */
+const HUB = (typeof window.RG_HUB === 'string' && /^\/[A-Za-z0-9_\/.-]*$/.test(window.RG_HUB)) ? window.RG_HUB : null;
+function goHub() { if (HUB) location.href = HUB; }
+if (HUB && window.RG_GAME !== 'lobby') document.title = '라둥이 점프 | 라피안';
+/* 베타 딱지: 서버가 beta:false 라고 분명히 말하기 전에는 베타 (받기 전·체험판도 베타) */
+const isBeta = () => !(typeof NET !== 'undefined' && NET.board && NET.board.beta === false);
 function loggedIn() {
   return NET.online ? !!(NET.board && NET.board.loggedIn)
     : (window.RADUNG_LOGIN === true || !!document.getElementById('rj-logon'));
 }
 function goLogin() {
-  if (NET.online) { location.href = NET.loginUrl; return; }
+  if (NET.online) { NET.goLogin(); return; }
   location.href = SHOP + '/member/login.html' + (ON_SHOP ? '?returnUrl=' + encodeURIComponent(location.pathname + location.search) : '');
 }
 function openUrl(u) { location.href = u; }
@@ -121,19 +127,9 @@ function unlockAudio() {
   if (AC.state !== 'running') { try { AC.resume(); } catch (e) { } }   // 아이폰은 'interrupted' 상태도 있다
   if (!audioPrimed) {   // 아이폰: 손가락 동작 안에서 아주 짧은 무음을 한 번 틀어야 소리 길이 열린다
     try { const b = AC.createBuffer(1, 1, 22050), s = AC.createBufferSource(); s.buffer = b; s.connect(AC.destination); s.start(0); audioPrimed = true; } catch (e) { }
-    // 아이폰이 '게임·음악 소리'로 알아보게 (파일 보기 화면처럼 소리를 막는 곳에서도 나오게)
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { }
-    try { const a = new Audio(SILENT_WAV); a.volume = 0.01; const pr = a.play(); if (pr && pr.catch) pr.catch(() => { }); } catch (e) { }
+    // 무음 모드면 조용히 (대표님 12/19) — 아이폰 소리 종류를 'playback' 으로 바꾸지 않는다
   }
 }
-// 0.05초짜리 무음 (화면에 붙이지 않는 소리 객체 — 아이폰 소리 길 열기용)
-const SILENT_WAV = (() => {
-  const n = 1200, buf = new Uint8Array(44 + n), v = new DataView(buf.buffer), w = (o, s) => { for (let i = 0; i < s.length; i++) buf[o + i] = s.charCodeAt(i); };
-  w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-  v.setUint32(24, 24000, true); v.setUint32(28, 24000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
-  buf.fill(128, 44); let s = ''; for (const c of buf) s += String.fromCharCode(c);
-  return 'data:audio/wav;base64,' + btoa(s);
-})();
 const audioInfo = () => `소리 ${AC ? AC.state : '없음'}${audioPrimed ? '·열림' : ''}${navigator.audioSession ? '·' + navigator.audioSession.type : ''}${muted ? '·꺼짐' : ''} ${MUS.song || '-'}`;
 function setupBus() {
   const comp = AC.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4; comp.connect(AC.destination);
@@ -328,18 +324,65 @@ const TS = {
   tabOn:  { size: 14, w: 900, fill: '#fff', stroke: '#b0245a', sw: 4 },
   tabOff: { size: 14, w: 900, fill: LINE },
   rowRank: { size: 14, w: 900, fill: '#7a6468' },
+  beta:   { size: 12, w: 900, fill: LINE },
 };
 
 // ── net.js ──
 /*
  * 주간 순위전 네트워크 (WEBGL_PLAN.md §11 C)
  * 서버: GET /api/games/board · POST /api/games/run · POST /api/games/score · 로그인 /api/games/login
+ * 쇼핑몰(www.raffian.co.kr)에서는 회사 서버(dkmcompany.win)를 부르고, 로그인 열쇠를 Authorization: Bearer 로 보낸다.
  * ?mock=값 이면 네트워크 없이 가짜 답(300ms 지연)을 준다. 오프라인(체험판 파일 등)은 online=false.
  */
-const CONFIG = { api: '', game: 'radung-jump', hosts: ['dkmcompany.win', 'localhost', '127.0.0.1'], timeoutMs: 8000 };
+const RJ = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? (window.RJ_CONFIG || {}) : {};   // 시험 페이지용(로컬만)
+const BEARER = RJ.shop === true || ON_SHOP;
+const CONFIG = { api: RJ.api || (BEARER ? 'https://dkmcompany.win' : ''), game: 'radung-jump', hosts: ['dkmcompany.win', 'localhost', '127.0.0.1'], timeoutMs: 8000 };
 const NET = (() => {
   const mock = new URLSearchParams(location.search).get('mock') || null;
-  const online = !!mock || CONFIG.hosts.includes(location.hostname);
+  const online = !!mock || BEARER || CONFIG.hosts.includes(location.hostname);
+  const TOKEN_KEY = 'radungJumpToken', WANT_KEY = 'radungJumpWantLogin', TOKEN_RE = /^[A-Za-z0-9_-]{20,100}$/;
+  const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
+  const lsDel = k => { try { localStorage.removeItem(k); } catch (e) { } };
+  const NONCE_KEY = 'radungJumpNonce', NONCE_RE = /^[A-Za-z0-9_-]{16,64}$/, NONCE_MAX_AGE = 15 * 60e3;
+  /* 짝 맞추기 번호: 로그인 보낼 때 새로 만들어 이 기기에 적어 두고, 돌아온 주소의 번호와 같을 때만 열쇠를 받는다 (남이 만든 로그인 주소로 열쇠를 심는 것 막기) */
+  function makeNonce() {
+    let n = '';
+    try {
+      const a = new Uint8Array(24); crypto.getRandomValues(a);
+      n = btoa(String.fromCharCode.apply(null, a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    } catch (e) { for (let i = 0; i < 32; i++) n += 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'[(Math.random() * 64) | 0]; }
+    lsSet(NONCE_KEY, JSON.stringify({ n, t: Date.now() }));
+    return n;
+  }
+  function readNonce() {   // 저장된 번호 (15분 안, 모양 맞을 때만) 아니면 null
+    try { const o = JSON.parse(lsGet(NONCE_KEY) || 'null'); return o && typeof o.n === 'string' && NONCE_RE.test(o.n) && Date.now() - o.t < NONCE_MAX_AGE && Date.now() >= o.t - 60e3 ? o.n : null; } catch (e) { return null; }
+  }
+  const loginHref = () => CONFIG.api + '/api/games/login?game=' + CONFIG.game + (BEARER ? '&to=shop&n=' + makeNonce() + '&o=' + encodeURIComponent(location.origin) : '');
+  const hasShopLogin = () => !!document.getElementById('rj-logon') || window.RADUNG_LOGIN === true;
+  let token = null, loginResult = null;
+  if (BEARER) { const t = lsGet(TOKEN_KEY); token = t && TOKEN_RE.test(t) ? t : null; }
+  {   // 첫 실행(동기): 주소 해시에서 로그인 결과·열쇠를 받고 바로 지운다
+    const p = new URLSearchParams((window.__rjHash || location.hash || '').replace(/^#/, ''));
+    const lg = p.get('login');
+    if (lg === 'ok' || lg === 'deny' || lg === 'fail') loginResult = lg;
+    const gt = p.get('gt'), hn = p.get('n');
+    const mine = (lg || gt) ? readNonce() : null;
+    if (lg || gt) lsDel(NONCE_KEY);   // 해시를 읽었으면 번호는 항상 지움
+    const nonceOk = !!(mine && hn && hn.length === mine.length && hn === mine);
+    if (BEARER && lg === 'ok' && !(gt && nonceOk)) loginResult = null;   // 번호가 안 맞으면 조용히 무시 (가지고 있던 내 열쇠도 그대로)
+    else if (BEARER && gt && nonceOk && TOKEN_RE.test(gt)) { lsSet(TOKEN_KEY, gt); token = gt; }
+    if (location.hash) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { } }
+    window.__rjHash = null;
+    if (BEARER && !hasShopLogin()) { lsDel(TOKEN_KEY); token = null; }
+    if (BEARER) {
+      let want = null; try { want = sessionStorage.getItem(WANT_KEY); } catch (e) { }
+      if (want === '1') {
+        try { sessionStorage.removeItem(WANT_KEY); } catch (e) { }
+        if (hasShopLogin() && !token) location.replace(loginHref());
+      }
+    }
+  }
   let loadingP = null;
 
   /* ── 요청 ── 던지지 않고 {status, data} 를 돌려준다 */
@@ -351,7 +394,7 @@ const NET = (() => {
       const ctl = typeof AbortController === 'function' ? new AbortController() : null;   // 아주 옛날 사파리엔 없음
       if (ctl) to = setTimeout(() => ctl.abort(), CONFIG.timeoutMs);
       const res = await fetch(CONFIG.api + path, {
-        method, credentials: 'same-origin', headers: body ? { 'Content-Type': 'application/json' } : {},
+        method, credentials: 'same-origin', headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(BEARER && token ? { Authorization: 'Bearer ' + token } : {}) },
         body: body ? JSON.stringify(body) : undefined, signal: ctl ? ctl.signal : undefined,
       });
       let data = null; try { data = await res.json(); } catch (e) { data = null; }
@@ -360,7 +403,7 @@ const NET = (() => {
     finally { clearTimeout(to); }
   }
   const errOf = r => {
-    if (r.status === 401) { if (N.board) N.board.loggedIn = false; return 'login'; }
+    if (r.status === 401) { if (BEARER) { lsDel(TOKEN_KEY); token = null; } if (N.board) N.board.loggedIn = false; return 'login'; }
     if (r.status === 403) { if (N.board) N.board.enabled = false; return 'off'; }
     if (r.status === 429) return (r.data && r.data.error) || 'slow_down';
     return 'net';
@@ -382,7 +425,7 @@ const NET = (() => {
     const wk = weekInfo(), guest = mock === 'guest', off = mock === 'off', empty = mock === 'empty';
     const top = off || empty ? [] : FAKE.map((name, i) => ({ rank: i + 1, name, score: FAKE_SC[i], mine: !guest && i === 2 }));
     const b = { ok: true, game: CONFIG.game, week: wk.week, weekEndsAt: wk.weekEndsAt, loggedIn: !guest, enabled: !off,
-      prizeText: '1등 5,000원 · 2등 3,000원 · 3등 1,000원 쿠폰', top,
+      prizeText: mock === 'prize' ? '1등 5,000원 · 2등 3,000원 · 3등 1,000원 쿠폰' : '', beta: mock !== 'prize', top,
       me: guest || off || empty ? null : { rank: 3, score: FAKE_SC[2], held: false, name: '나' }, lastWeek: null };
     if (mock === 'lastweek') b.lastWeek = { week: wk.prevWeek, top: FAKE.slice(0, 8).map((name, i) => ({ rank: i + 1, name, score: Math.round(FAKE_SC[i] * 0.9) })) };
     return b;
@@ -416,8 +459,13 @@ const NET = (() => {
   }
 
   const N = {
-    mock, online, board: null, boardState: 'idle', boardAt: 0, calls: [],
-    loginUrl: CONFIG.api + '/api/games/login?game=' + CONFIG.game,
+    mock, online, bearer: BEARER, board: null, boardState: 'idle', boardAt: 0, calls: [],
+    get loginUrl() { return loginHref(); },
+    goLogin() {
+      if (!BEARER || hasShopLogin()) { location.href = loginHref(); return; }
+      try { sessionStorage.setItem(WANT_KEY, '1'); } catch (e) { }
+      location.href = '/member/login.html?returnUrl=' + encodeURIComponent(location.pathname + location.search);
+    },
 
     loadBoard(force) {
       if (N.boardState === 'loading' && loadingP) return loadingP;
@@ -442,12 +490,7 @@ const NET = (() => {
       if (r.status === 200 && r.data && r.data.ok !== false) { N.board = r.data; N.boardState = 'ok'; N.boardAt = Date.now(); return { ok: true, res: r.data }; }
       return { ok: false, err: errOf(r) };
     },
-    readLoginHash() {
-      const m = /^#login=(ok|deny|fail)$/.exec(location.hash);
-      if (!m) return null;
-      history.replaceState(null, '', location.pathname + location.search);
-      return m[1];
-    },
+    readLoginHash() { const r = loginResult; loginResult = null; return r; },
   };
   return N;
 })();
@@ -1941,10 +1984,12 @@ function drawTitle(interactive, gate) {
   // 사진 위끝 ~ 시작 단추 ~ 안내 상자 묶음을 화면 가운데에 두고, 남는 자리는 위·사이·아래로 나눈다
   const top0 = SAT + 56, avail = H - 16 - top0, free = Math.max(0, avail - (127 + 268 + 150));
   const gapP = clamp(free * 0.34, 28, 64), cy = top0 + Math.max(0, (free - gapP) / 2) + 127;
+  const hubBtn = !!HUB && !gate;   // 게임 목록(로비)에서 왔으면 왼쪽 위에 돌아가는 단추
+  if (hubBtn) UI.button('hub', '‹ 게임 목록', 10, SAT + 8, 112, 40, goHub, { kind: 'white', noHit: !interactive });
   if (best > 0) {
-    const txt = `최고 ${nfmt(best)}점`, w = UI.measure(txt, 'smallD') + 28;
-    UI.panel('chip', 10, SAT + 10, w, 36);
-    UI.text(txt, 10 + w / 2, SAT + 28, 'smallD');
+    const txt = `최고 ${nfmt(best)}점`, w = UI.measure(txt, 'smallD') + 28, bx0 = hubBtn ? 130 : 10;
+    UI.panel('chip', bx0, SAT + 10, w, 36);
+    UI.text(txt, bx0 + w / 2, SAT + 28, 'smallD');
   }
   if (!gate) {
     drawSoundBtn(W - 34, SAT + 32);
@@ -1967,7 +2012,12 @@ function drawTitle(interactive, gate) {
   if (!gate) drawPhoto(W / 2, cy - Math.abs(Math.sin(T * 0.06)) * 22, 210);
   // 제목
   const lk = interactive && stateT < 20 ? lerp(0.6, 1, easeOutBack(stateT / 20)) : 1;
-  UI.text('라둥이 점프', W / 2, cy + 146, 'logo', { k: lk });
+  const lw = UI.text('라둥이 점프', W / 2, cy + 146, 'logo', { k: lk });
+  if (isBeta()) {   // 로고 옆 BETA 딱지 (사진 아래쪽 받침 구름과 겹치지 않는 로고 오른쪽 위)
+    const bw = UI.measure('BETA', 'beta') + 16;
+    UI.panel('chipGold', W / 2 + lw / 2 - 10, cy + 106, bw, 22);
+    UI.text('BETA', W / 2 + lw / 2 - 10 + bw / 2, cy + 116, 'beta');
+  }
   UI.text(xm ? '메리 크리스마스! 눈 오는 하늘로 선물 모으러 가요' : '구름을 밟고 얼마나 높이 갈 수 있을까?', W / 2, cy + 188, 'sub', { maxW: W - 24 });
   UI.button('start', startLabel('시작하기'), W / 2 - 115, cy + 212, 230, 56, requestStart, { kind: 'pink', style: 'btnL', breathe: true, noHit: !interactive });
 
@@ -2279,8 +2329,8 @@ function drawBoard() {
       const fresh = mine && boardFrom === 'over' && overInfo && overInfo.net && overInfo.net.isWeekBest;
       if (fresh) {   // 이번 판이 내 주간 최고 — 줄이 살짝 반짝
         R.spr(A.s('glow'), rx + rw / 2, cy, { w: rw * 1.1, h: hh * 2.4, tint: GOLD, alpha: 0.3 + 0.2 * Math.sin(T * 0.15), add: true });
-        UI.panel('chipGold', rx + 70, yy - 10, 94, 20);
-        UI.text('내 주간 최고!', rx + 117, yy, 'smallD');
+        UI.panel('chipGold', rx + rw / 2 - 47, yy - 13, 94, 20);   // 이름·점수를 가리지 않게 줄 위 가운데
+        UI.text('내 주간 최고!', rx + rw / 2, yy - 3, 'smallD');
       }
       const rk = e.rank;
       if (rk >= 1 && rk <= 3) R.spr(A.s('medal' + rk), rx + 22, cy, { k: Math.min(1, hh / 28) });
