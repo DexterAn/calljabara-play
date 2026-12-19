@@ -96,7 +96,7 @@ const HIT_LINES = { dust: ['미세먼지한테 부딪혔어요… 콜록', '먼�
  * 카페24 숨김 페이지에는 로그인한 손님에게만 보이는 표시를 넣어 둔다:
  *   <div module="Layout_stateLogon"><span id="rj-logon"></span></div>
  * 이 표시가 있으면 로그인한 손님으로 본다. (순위전 서버가 있으면 서버 답을 따른다 — net.js) */
-const AUDIO_TEST = true;   // 시험용 소리 상태 표시 — 원인 찾으면 false
+const AUDIO_TEST = false;   // 시험용 소리 상태 표시 — 원인 찾으면 false
 const ON_SHOP = /(^|\.)raffian\.co\.kr$/.test(location.hostname);
 function loggedIn() {
   return NET.online ? !!(NET.board && NET.board.loggedIn)
@@ -312,6 +312,7 @@ const TS = {
   btnM:   { size: 19, w: 900, fill: '#fff', stroke: '#b0245a', sw: 5, sh: [0, 2, 'rgba(120,20,60,.4)'], g: 1 },
   btnW:   { size: 16, w: 900, fill: LINE },
   btnB:   { size: 13, w: 900, fill: '#fff', stroke: '#2a3f9e', sw: 4 },
+  btnBL:  { size: 16, w: 900, fill: '#fff', stroke: '#2a3f9e', sw: 4.5 },
   h1:     { size: 24, w: 900, fill: LINE, g: 1 },
   h2:     { size: 20, w: 800, fill: LINE },
   body:   { size: 15, w: 800, fill: LINE },
@@ -1894,13 +1895,14 @@ function drawHint() {
   if (state !== 'play' || stateT >= 200) return;
   const a = Math.min(1, (200 - stateT) / 40) * 0.85;
   // 엄지 밀기 안내: 가운데 긴 칩 + 좌우로 오가는 손가락 점
-  UI.panel('chip', W / 2 - 110, H - 92, 220, 56, { alpha: a });
-  UI.text('◀', W / 2 - 88, H - 64, 'hint', { alpha: a });
-  UI.text('▶', W / 2 + 88, H - 64, 'hint', { alpha: a });
-  const fxp = W / 2 + Math.sin(T / 22) * 58;
-  R.spr(A.s('glow'), fxp, H - 64, { k: 34, alpha: 0.55 * a, add: true });
-  R.spr(A.s('dot'), fxp, H - 64, { w: 22, h: 22, alpha: a, tint: tintOf('#ff6f93') });
-  UI.text('엄지를 좌우로 밀면 따라와요', W / 2, H - 26, 'hintS', { alpha: a });
+  const hy = H - 84;
+  UI.panel('chip', W / 2 - 110, hy - 22, 220, 44, { alpha: a });
+  UI.text('◀', W / 2 - 88, hy, 'hint', { alpha: a });
+  UI.text('▶', W / 2 + 88, hy, 'hint', { alpha: a });
+  const fxp = W / 2 + Math.sin(T / 22) * 54;
+  R.spr(A.s('glow'), fxp, hy, { k: 34, alpha: 0.55 * a, add: true });
+  R.spr(A.s('dot'), fxp, hy, { w: 22, h: 22, alpha: a, tint: tintOf('#ff6f93') });
+  UI.text('엄지를 좌우로 밀면 따라와요', W / 2, hy + 40, 'hintS', { alpha: a });
 }
 
 function drawToast() {
@@ -1936,7 +1938,9 @@ function drawFrame() {
 function drawTitle(interactive, gate) {
   const xm = xmasOpen();
   drawBg(0, -T * 1.2, xm, null);
-  const cy = H * 0.3;
+  // 사진 위끝 ~ 시작 단추 ~ 안내 상자 묶음을 화면 가운데에 두고, 남는 자리는 위·사이·아래로 나눈다
+  const top0 = SAT + 56, avail = H - 16 - top0, free = Math.max(0, avail - (127 + 268 + 150));
+  const gapP = clamp(free * 0.34, 28, 64), cy = top0 + Math.max(0, (free - gapP) / 2) + 127;
   if (best > 0) {
     const txt = `최고 ${nfmt(best)}점`, w = UI.measure(txt, 'smallD') + 28;
     UI.panel('chip', 10, SAT + 10, w, 36);
@@ -1963,12 +1967,12 @@ function drawTitle(interactive, gate) {
   if (!gate) drawPhoto(W / 2, cy - Math.abs(Math.sin(T * 0.06)) * 22, 210);
   // 제목
   const lk = interactive && stateT < 20 ? lerp(0.6, 1, easeOutBack(stateT / 20)) : 1;
-  UI.text('라둥이 점프', W / 2, cy + 150, 'logo', { k: lk });
-  UI.text(xm ? '메리 크리스마스! 눈 오는 하늘로 선물 모으러 가요' : '구름을 밟고 얼마나 높이 갈 수 있을까?', W / 2, cy + 192, 'sub', { maxW: W - 24 });
-  UI.button('start', startLabel('시작하기'), W / 2 - 110, cy + 204, 220, 54, requestStart, { kind: 'pink', style: 'btnL', breathe: true, noHit: !interactive });
+  UI.text('라둥이 점프', W / 2, cy + 146, 'logo', { k: lk });
+  UI.text(xm ? '메리 크리스마스! 눈 오는 하늘로 선물 모으러 가요' : '구름을 밟고 얼마나 높이 갈 수 있을까?', W / 2, cy + 188, 'sub', { maxW: W - 24 });
+  UI.button('start', startLabel('시작하기'), W / 2 - 115, cy + 212, 230, 56, requestStart, { kind: 'pink', style: 'btnL', breathe: true, noHit: !interactive });
 
   // 안내 패널
-  const bx = 24, bw = 352, py = Math.max(cy + 276, H - 150 - 18);
+  const bx = 24, bw = 352, py = cy + 268 + gapP;
   UI.panel('panel', bx, py, bw, 150);
   const tab = xm ? '크리스마스 퀘스트' : '놀이 방법';
   UI.panel('ribbon', bx + 16, py - 14, UI.measure(tab, 'qlabel') + 28, 32);
@@ -1996,8 +2000,8 @@ function drawHowto(interactive) {
   drawBg(0, -T * 1.2, xm, null);
   UI.dim(0.18);
   const t = H - SAT < 760;                           // PC처럼 낮은 화면이면 촘촘하게
-  const L = t ? { top: 6, ty: 30, lk: 0.75, y0: 56, st: 112, chip: 134, h1: 172, h1k: 1.0, sm: 194, rh: 48, gap: 10, rk: 1, bh: 56, bg: 14 }
-              : { top: 18, ty: 42, lk: 1.0, y0: 88, st: 150, chip: 178, h1: 224, h1k: 1.25, sm: 254, rh: 68, gap: 18, rk: 1.12, bh: 68, bg: 34 };
+  const L = t ? { top: 6, ty: 30, lk: 0.75, y0: 56, st: 112, chip: 0, h1: 0, h1k: 1.0, sm: 14 + 112 + 30 + 46 + 24, rh: 48, gap: 10, rk: 1, bh: 56, bg: 14 }
+              : { top: 16, ty: 40, lk: 1.0, y0: 84, st: 140, chip: 0, h1: 0, h1k: 1.25, sm: 14 + 140 + 36 + 56 + 30, rh: 64, gap: 16, rk: 1.12, bh: 66, bg: 24 };
   const top = SAT + L.top;
   const ap = i => clamp((stateT - 4 - i * 5) / 16, 0, 1);   // 하나씩 톡톡 나타나기
   const slide = i => (1 - easeOutBack(ap(i))) * 36;
@@ -2005,23 +2009,24 @@ function drawHowto(interactive) {
   UI.text('놀이 방법', W / 2, top + L.ty, 'logo', { k: L.lk, alpha: ap(0) });
 
   // ① 엄지 밀기 보기 (손가락 점이 오가면 라둥이가 따라 통통)
-  const y0 = top + L.y0, hc = L.sm + 30, dy1 = slide(1), a1 = ap(1);
+  const y0 = top + L.y0, hc = L.sm + (t ? 22 : 26), dy1 = slide(1), a1 = ap(1);
   UI.panel('panel', 22, y0 + dy1, 356, hc, { alpha: a1 });
   const sy = y0 + 14 + dy1;
   UI.panel('card', 38, sy, 324, L.st, { alpha: a1 });
-  const u = stateT / 46, fxp = W / 2 + Math.sin(u) * 110, rx = W / 2 + Math.sin(u - 0.35) * 110;
+  const u = stateT / 46, fxp = W / 2 + Math.sin(u) * 94, rx = W / 2 + Math.sin(u - 0.35) * 104;
   const ph = (stateT * 0.085) % Math.PI, hop = Math.sin(ph) * L.st * 0.34;
   const base = sy + L.st - 22;
   drawPlat({ x: rx, y: base + 2, w: 70, type: 'n' }, false);
   drawRadung(rx, base - hop, { pose: ph < Math.PI / 2 ? 'up' : 'down', k: t ? 0.85 : 1.1, flip: Math.cos(u - 0.35) < 0, alpha: a1 });
-  const ty = sy + L.chip;
+  const ty = sy + L.st + (t ? 30 : 36);              // 무대 아래 12~14 띄우고 손가락 길
   UI.panel('chip', W / 2 - 150, ty - 22, 300, 44, { alpha: a1 });
-  UI.text('◀', W / 2 - 126, ty, 'hint', { alpha: a1 });
-  UI.text('▶', W / 2 + 126, ty, 'hint', { alpha: a1 });
+  UI.text('◀', W / 2 - 128, ty, 'hint', { alpha: a1 });
+  UI.text('▶', W / 2 + 128, ty, 'hint', { alpha: a1 });
   R.spr(A.s('glow'), fxp, ty, { k: 44, alpha: 0.6 * a1, add: true });
   R.spr(A.s('dot'), fxp, ty, { w: 28, h: 28, alpha: a1, tint: tintOf('#ff6f93') });
-  UI.text('엄지를 좌우로 밀어요', W / 2, sy + L.h1, 'h1', { k: L.h1k, alpha: a1, maxW: 330 });
-  UI.text('라둥이가 손가락을 따라와요 · 양쪽을 꾹 눌러도 돼요', W / 2, sy + L.sm, t ? 'small' : 'smallD', { alpha: a1, maxW: 330 });
+  const h1y = ty + (t ? 46 : 56), smy = h1y + (t ? 24 : 30);
+  UI.text('엄지를 좌우로 밀어요', W / 2, h1y, 'h1', { k: L.h1k, alpha: a1, maxW: 330 });
+  UI.text('라둥이가 손가락을 따라와요 · 양쪽을 꾹 눌러도 돼요', W / 2, smy, t ? 'small' : 'smallD', { alpha: a1, maxW: 330 });
 
   // ② 규칙 네 줄
   const rh = L.rh, y1 = y0 + hc + L.gap, lx = 44;
@@ -2031,21 +2036,21 @@ function drawHowto(interactive) {
     { ic: 'dust', a: '미세먼지는 위에서 콩!', b: '옆에서 부딪히면 끝나요' },
     { ic: 'heart', a: xm ? '선물 상자를 모아요' : '하트를 모으면 점수 쑥쑥', b: xm ? '퀘스트에도 들어가요' : '높이 + 하트 = 내 점수' },
   ];
-  UI.panel('panel', 22, y1 + slide(2), 356, rows.length * rh + 14, { alpha: ap(2) });
+  UI.panel('panel', 22, y1 + slide(2), 356, rows.length * rh + 20, { alpha: ap(2) });
   rows.forEach((r, i) => {
-    const a = ap(3 + i), cy = y1 + 7 + rh * i + rh / 2, dx = -slide(3 + i), k = L.rk;
-    if (i) R.rect(40, y1 + 7 + rh * i, 320, 1.5, 'rgba(59,43,46,.10)');
+    const a = ap(3 + i), cy = y1 + 10 + rh * i + rh / 2, dx = -slide(3 + i), k = L.rk;
+    if (i) R.rect(44, y1 + 10 + rh * i, 312, 1.5, 'rgba(59,43,46,.10)');
     const ix = lx + 16 + dx;
     if (r.ic === 'cloud') drawPlat({ x: ix, y: cy - 6, w: 52, type: 'n' }, false);
     else if (r.ic === 'drop') { R.spr(A.s('glow'), ix, cy, { k: 52 * k, tint: [0.75, 0.88, 1], alpha: 0.7 * a }); R.spr(A.s('drop'), ix, cy, { k, alpha: a }); }
     else if (r.ic === 'dust') drawFoe({ x: ix, y: cy, kind: 'dust', t: T * 0.05, dead: false }, 0.8 * k);
     else R.spr(A.s(xm ? 'gift' : 'heart'), ix, cy, { k: (xm ? 1.0 : 1.5) * k, alpha: a });
-    UI.text(r.a, lx + 50 + dx, cy - 10 * k, 'h2', { k, align: 'left', alpha: a, maxW: 286 });
-    UI.text(r.b, lx + 50 + dx, cy + 15 * k, 'small', { k, align: 'left', alpha: a, maxW: 286 });
+    UI.text(r.a, lx + 52 + dx, cy - 10 * k, 'h2', { k, align: 'left', alpha: a, maxW: 284 });
+    UI.text(r.b, lx + 52 + dx, cy + 13 * k, 'small', { k, align: 'left', alpha: a, maxW: 284 });
   });
 
   // ③ 큰 시작 단추
-  const bh = L.bh, by = Math.min(H - bh - 18, y1 + rows.length * rh + 14 + L.bg);
+  const bh = L.bh, by = Math.min(H - bh - 18, y1 + rows.length * rh + 20 + L.bg);
   UI.button('howGo', '알겠어요! 시작', W / 2 - 145, by, 290, bh, goFromHowto,
     { kind: 'pink', style: 'btnL', k: t ? 1 : 1.12, breathe: true, appearT: stateT - 20, noHit: !interactive || stateT < 20 });
   if (AUDIO_TEST) UI.text(audioInfo(), W / 2, H - 10, 'hintS');   // 시험용: 소리 상태
@@ -2055,31 +2060,31 @@ function drawHowto(interactive) {
 function drawGate() {
   const pp = UI.modalAnim(T - modalAt);
   UI.dim(0.55 * pp.d);
-  const ch = (ON_SHOP || NET.online) ? 322 : 368, py = H / 2 - ch / 2 + 20;
-  UI.panel('panel', 30, py, 340, ch, { k: pp.k, cx: W / 2, cy: H / 2 });
+  const by = !ON_SHOP && !NET.online, ch = by ? 398 : 348, py = Math.max(SAT + 76, H / 2 - ch / 2 + 30);
+  UI.panel('panel', 30, py, 340, ch, { k: pp.k, cx: W / 2, cy: py + ch / 2 });
   R.spr(A.s('medal'), W / 2, py - 6);
   drawPhoto(W / 2, py - 10, 110);
-  UI.text('한 판 더 하고 싶죠?', W / 2, py + 66, 'h1');
-  UI.text('두 번째 판부터 크리스마스 판이 열려요', W / 2, py + 98, 'bodyB');
-  UI.text('눈 내리는 하늘 · 선물 상자 · 퀘스트 3단계', W / 2, py + 121, 'small');
-  UI.panel('inset', 52, py + 138, 296, 38);
-  UI.text('라피안 회원이면 로그인만 하면 돼요', W / 2, py + 157, 'smallD');
-  UI.button('login', '로그인하고 계속하기', W / 2 - 130, py + 190, 260, 56, goLogin, { kind: 'pink', style: 'btnM' });
-  UI.button('toTitle', '처음 화면으로', W / 2 - 85, py + 262, 170, 40, () => UI.closeModal(() => setState('title')), { kind: 'white' });
-  if (!ON_SHOP && !NET.online) {   // 쇼핑몰 밖(체험판 파일)에서는 로그인이 안 되니 그냥 넘어가는 길
-    UI.button('bypass', '체험판이라 로그인 없이 계속하기 ›', W / 2 - 136, py + 316, 272, 36, () => { gateBypass = true; UI.wipe(startGame); }, { kind: 'blue' });
+  UI.text('한 판 더 하고 싶죠?', W / 2, py + 84, 'h1');
+  UI.text('두 번째 판부터 크리스마스 판이 열려요', W / 2, py + 118, 'bodyB');
+  UI.text('눈 내리는 하늘 · 선물 상자 · 퀘스트 3단계', W / 2, py + 141, 'small');
+  UI.panel('inset', 52, py + 160, 296, 38);
+  UI.text('라피안 회원이면 로그인만 하면 돼요', W / 2, py + 179, 'smallD');
+  UI.button('login', '로그인하고 계속하기', W / 2 - 130, py + 214, 260, 56, goLogin, { kind: 'pink', style: 'btnM' });
+  UI.button('toTitle', '처음 화면으로', W / 2 - 85, py + 284, 170, 42, () => UI.closeModal(() => setState('title')), { kind: 'white' });
+  if (by) {   // 쇼핑몰 밖(체험판 파일)에서는 로그인이 안 되니 그냥 넘어가는 길
+    UI.button('bypass', '체험판이라 로그인 없이 계속하기 ›', W / 2 - 136, py + 340, 272, 38, () => { gateBypass = true; UI.wipe(startGame); }, { kind: 'blue' });
   }
 }
 
 function drawPause() {
   const pp = UI.modalAnim(T - modalAt);
   UI.dim(0.55 * pp.d);
-  const py = H / 2 - 130;
-  UI.panel('panel', 50, py, 300, 260, { k: pp.k, cx: W / 2, cy: H / 2 });
-  drawRadung(W / 2, py + 92, { pose: 'up', k: 1.1, breath: true });
-  UI.text('라둥이가 잠깐 쉬는 중', W / 2, py + 116, 'h2');
-  UI.button('resume', '이어서 뛰기', W / 2 - 110, py + 138, 220, 56, () => UI.closeModal(() => setState('play')), { kind: 'pink', style: 'btnL' });
-  UI.button('toTitle', '처음 화면으로', W / 2 - 85, py + 206, 170, 42, () => UI.wipe(() => setState('title')), { kind: 'white' });
+  const ch = 294, py = H / 2 - ch / 2;
+  UI.panel('panel', 50, py, 300, ch, { k: pp.k, cx: W / 2, cy: H / 2 });
+  drawRadung(W / 2, py + 96, { pose: 'up', k: 1.1, breath: true });
+  UI.text('라둥이가 잠깐 쉬는 중', W / 2, py + 132, 'h2');
+  UI.button('resume', '이어서 뛰기', W / 2 - 110, py + 158, 220, 56, () => UI.closeModal(() => setState('play')), { kind: 'pink', style: 'btnL' });
+  UI.button('toTitle', '처음 화면으로', W / 2 - 85, py + 228, 170, 42, () => UI.wipe(() => setState('title')), { kind: 'white' });
   drawSoundBtn(W - 86, SAT + 32);
 }
 
@@ -2087,16 +2092,15 @@ function drawPause() {
 function drawProductCard(x, y, w, h) {
   const pressed = UI.isDown('card'), k = pressed ? 0.97 : 1;
   UI.hit('card', x, y, w, h, () => openUrl(HOTDEAL));
-  const cx = x + w / 2, cy = y + h / 2, sc = (v, c) => c + (v - c) * k;
+  const cx = x + w / 2, cy = y + h / 2, sc = (v, c) => c + (v - c) * k, is = h - 16;
   UI.panel('card', x, y, w, h, { k });
-  UI.panel('inset', sc(x + 8, cx), sc(y + 8, cy), 62 * k, 62 * k);
-  R.spr(A.s('hotIcon'), sc(x + 39, cx), sc(y + 40, cy), { k: 0.95 * k });
-  const tx = x + 82;
-  UI.text('라피안 오늘의 특가', sc(tx, cx), sc(y + 18, cy), 'tiny', { align: 'left', k });
-  UI.text('오늘의 핫딜 보러 가기', sc(tx, cx), sc(y + 38, cy), 'name', { align: 'left', k });
-  const pill = '핫딜 보러 가기 ›', pw = UI.measure(pill, 'btnB') + 20;
-  UI.panel('pillBlue', sc(tx, cx), sc(y + 50, cy), pw * k, 20 * k);
-  UI.text(pill, sc(tx + pw / 2, cx), sc(y + 60, cy), 'btnB', { k });
+  UI.panel('inset', sc(x + 8, cx), sc(y + 8, cy), is * k, is * k);
+  R.spr(A.s('hotIcon'), sc(x + 8 + is / 2, cx), sc(y + 8 + is / 2 + 1, cy), { k: 0.88 * k });
+  const tx = x + 16 + is;
+  UI.text('라피안 오늘의 특가', sc(tx, cx), sc(cy - 11, cy), 'tiny', { align: 'left', k });
+  UI.text('오늘의 핫딜 보러 가기', sc(tx, cx), sc(cy + 10, cy), 'name', { align: 'left', k });
+  R.spr(A.s('dot'), sc(x + w - 26, cx), cy, { w: 30 * k, h: 30 * k, tint: tintOf('#6f86f0') });
+  UI.text('›', sc(x + w - 25, cx), sc(cy - 1, cy), 'btnBL', { k: 1.25 * k });
 }
 
 /* 점 3개 통통 (기다리는 중) */
@@ -2131,46 +2135,48 @@ function drawRankRow(n, y) {
 function drawOver() {
   const o = overInfo, pp = UI.modalAnim(T - modalAt), onl = !!o.net;
   UI.dim(0.55 * pp.d);
-  const ph = onl ? 500 : 476, py = Math.max(70, H / 2 - ph / 2 + 24), bx = 24;
+  const dq = onl ? 32 : 0, ph = (onl ? 446 + 44 : 446 + 42) + dq + 22;
+  const py = Math.max(SAT + 76, H / 2 - ph / 2 + 30), bx = 24;
   UI.panel('panel', bx, py, 352, ph, { k: pp.k, cx: W / 2, cy: py + ph / 2 });
   R.spr(A.s('medal'), W / 2, py - 8);
   drawPhoto(W / 2, py - 12, 110);
-  UI.text('앗, 떨어졌어요!', W / 2, py + 62, 'h1');
-  UI.text(o.line, W / 2, py + 90, 'small', { maxW: 320 });
+  UI.text('앗, 떨어졌어요!', W / 2, py + 84, 'h1');
+  UI.text(o.line, W / 2, py + 112, 'small', { maxW: 320 });
   // 점수 올라가기 (stateT 14~62), 다 오르면 도장
   const u = stateT - 14, shown = Math.round(o.s * easeOutCubic(clamp(u / 48, 0, 1)));
   const nw = UI.numW(o.s, 'score'), uw = UI.measure('점', 'scoreU'), tot = nw + 4 + uw, sx0 = W / 2 - tot / 2;
-  R.spr(A.s('glow'), W / 2, py + 136, { k: 220, tint: tintOf('#ff8ab4'), alpha: 0.25 + 0.1 * Math.sin(T * 0.1), add: true });
-  UI.num(shown, sx0 + nw, py + 136, 'score', { align: 'right' });
-  UI.text('점', sx0 + nw + 4, py + 142, 'scoreU', { align: 'left' });
-  UI.text(`높이 ${nfmt(meters)}m · ${o.xmas ? '선물' : '하트'} ${hearts}개${bonus ? ` · 밟기 ${bonus}` : ''}`, W / 2, py + 176, 'small', { maxW: 320 });
+  R.spr(A.s('glow'), W / 2, py + 158, { k: 220, tint: tintOf('#ff8ab4'), alpha: 0.25 + 0.1 * Math.sin(T * 0.1), add: true });
+  UI.num(shown, sx0 + nw, py + 158, 'score', { align: 'right' });
+  UI.text('점', sx0 + nw + 4, py + 164, 'scoreU', { align: 'left' });
+  UI.text(`높이 ${nfmt(meters)}m · ${o.xmas ? '선물' : '하트'} ${hearts}개${bonus ? ` · 밟기 ${bonus}` : ''}`, W / 2, py + 200, 'small', { maxW: 320 });
   if (o.isBest) {
     const ts = stateT - 62;
     if (ts >= 0) {
       const k = ts < 10 ? lerp(1.8, 1, easeOutCubic(ts / 10)) : 1;
-      UI.panel('chipGold', W / 2 - 80, py + 190, 160, 30, { k, cx: W / 2, cy: py + 205 });
-      UI.text('새 최고 기록이에요!', W / 2, py + 205, 'smallD', { k });
+      UI.panel('chipGold', W / 2 - 80, py + 214, 160, 30, { k, cx: W / 2, cy: py + 229 });
+      UI.text('새 최고 기록이에요!', W / 2, py + 229, 'smallD', { k });
     }
-  } else UI.text(`내 최고 기록 ${nfmt(best)}점`, W / 2, py + 205, 'smallD');
-  if (onl) drawRankRow(o.net, py + 241);
-  const dq = onl ? 22 : 0;
+  } else UI.text(`내 최고 기록 ${nfmt(best)}점`, W / 2, py + 229, 'smallD');
+  R.rect(bx + 24, py + 252, 352 - 48, 1.5, 'rgba(59,43,46,.10)');
+  if (onl) drawRankRow(o.net, py + 274);
   // 퀘스트 줄
-  if (!o.xmas) UI.text('다음 판부터 눈 내리는 크리스마스 판이 열려요!', W / 2, py + 240 + dq, 'accS', { maxW: 320 });
+  const qy = py + 274 + dq;
+  if (!o.xmas) UI.text('다음 판부터 눈 내리는 크리스마스 판이 열려요!', W / 2, qy, 'accS', { maxW: 320 });
   else {
-    drawQuestStars(bx + 30, py + 240 + dq, 20);
-    if (qLevel < QUESTS.length) UI.text(`퀘스트 ${qLevel + 1}단계 · ${QUESTS[qLevel].desc}`, bx + 90, py + 240 + dq, 'smallD', { align: 'left', maxW: 250 });
-    else UI.text('크리스마스 퀘스트 3단계 모두 완료!', bx + 90, py + 240 + dq, 'accS', { align: 'left', maxW: 250 });
+    drawQuestStars(bx + 30, qy, 20);
+    if (qLevel < QUESTS.length) UI.text(`퀘스트 ${qLevel + 1}단계 · ${QUESTS[qLevel].desc}`, bx + 90, qy, 'smallD', { align: 'left', maxW: 250 });
+    else UI.text('크리스마스 퀘스트 3단계 모두 완료!', bx + 90, qy, 'accS', { align: 'left', maxW: 250 });
   }
-  drawProductCard(38, py + 258 + dq, 324, 78);
+  drawProductCard(40, py + 296 + dq, 320, 68);
   if (stateT > 30) {
-    const ap = stateT - 30;
-    UI.button('again', startLabel('다시 뛰기'), W / 2 - 115, py + 352 + dq, 230, 58, requestStart, { kind: 'pink', style: 'btnL', breathe: true, appearT: ap });
+    const ap = stateT - 30, ry = py + 380 + dq, by = py + 452 + dq;
+    UI.button('again', startLabel('다시 뛰기'), W / 2 - 120, ry, 240, 58, requestStart, { kind: 'pink', style: 'btnL', breathe: true, appearT: ap });
     if (onl) {
       const needLogin = o.net.st === 'guest' || o.net.st === 'login';
-      if (needLogin) UI.button('login', '로그인하기', W / 2 - 166, py + 446, 160, 42, goLogin, { kind: 'pink', style: 'btnM', appearT: ap });
-      else UI.button('rank', '순위 보기', W / 2 - 166, py + 446, 160, 42, openBoard, { kind: 'blue', style: 'btnB', appearT: ap });
-      UI.button('toTitle', '처음 화면으로', W / 2 + 6, py + 446, 160, 42, () => UI.wipe(() => setState('title')), { kind: 'white' });
-    } else UI.button('toTitle', '처음 화면으로', W / 2 - 85, py + 422, 170, 42, () => UI.wipe(() => setState('title')), { kind: 'white' });
+      if (needLogin) UI.button('login', '로그인하기', W / 2 - 156, by, 150, 44, goLogin, { kind: 'pink', style: 'btnM', appearT: ap });
+      else UI.button('rank', '순위 보기', W / 2 - 156, by, 150, 44, openBoard, { kind: 'blue', style: 'btnBL', appearT: ap });
+      UI.button('toTitle', '처음 화면으로', W / 2 + 6, by, 150, 44, () => UI.wipe(() => setState('title')), { kind: 'white', appearT: ap });
+    } else UI.button('toTitle', '처음 화면으로', W / 2 - 85, by, 170, 42, () => UI.wipe(() => setState('title')), { kind: 'white', appearT: ap });
   }
   drawSoundBtn(W - 86, SAT + 32);
 }
@@ -2209,80 +2215,90 @@ function drawBoard() {
   const pp = UI.modalAnim(T - modalAt);
   UI.dim(0.55 * pp.d);
   const b = NET.board, st = NET.boardState;
-  const px = 16, pw = 368, y0 = SAT + 56, ph = Math.min(640, H - y0 - 24);
+  const px = 16, pw = 368, y0 = SAT + 64, maxPh = H - y0 - 20;
+  // ── 세로 배치를 먼저 계산 (8의 배수 간격) ──
+  const logged = !!(b && b.loggedIn), lw = b && b.lastWeek, tab = lw && boardTab === 'last' ? 'last' : 'this';
+  const list = b && b.enabled !== false ? (tab === 'last' ? lw.top : b.top).slice(0, 10) : [];
+  const extra = b && tab === 'this' && b.me && !list.some(e => e.mine) ? b.me : null;
+  const rowsN = list.length + (extra ? 2 : 0);
+  const prize = b && b.prizeText && tab === 'this' ? b.prizeText : '';
+  const pOne = prize && UI.measure(prize, 'smallD') <= pw - 64, pLines = prize ? (pOne ? [prize] : prizeLines(prize)) : [];
+  let y = y0 + 28;                                  // 리본 아래
+  const tabsY = y; if (lw) y += 44;
+  const timeY = y + 6; y += 28;
+  const prizeY = y, prizeH = prize ? 30 + pLines.length * 17 : 0; if (prize) y += prizeH + 14;
+  const ry = y, headH = ry - y0;
+  const loginH = b && !logged && b.enabled !== false ? 62 : 0, footH = loginH + 16 + 52 + 22;
+  const emptyH = !b || b.enabled === false || !rowsN ? 120 : 0;
+  const rowH = rowsN ? clamp(Math.floor((maxPh - headH - footH) / rowsN), 28, 38) : 0;
+  const ph = Math.min(maxPh, headH + rowsN * rowH + emptyH + footH);
+  const closeY = y0 + ph - 22 - 52;
+
   UI.panel('panel', px, y0, pw, ph, { k: pp.k, cx: W / 2, cy: y0 + ph / 2 });
-  const tabW = UI.measure('이번 주 순위', 'qlabel') + 44;
+  const title = tab === 'last' ? '지난 주 순위' : '이번 주 순위', tabW = UI.measure(title, 'qlabel') + 44;
   UI.panel('ribbon', W / 2 - tabW / 2, y0 - 14, tabW, 32);
-  UI.text('이번 주 순위', W / 2, y0 + 1, 'qlabel');
-  const closeY = y0 + ph - 56;
-  const closeBtn = () => {   // [닫기] 와 큰 분홍 [다시 뛰기]
-    UI.button('bClose', '닫기', W / 2 - 133, closeY, 100, 44, closeBoard, { kind: 'white' });
-    UI.button('bAgain', startLabel('다시 뛰기'), W / 2 - 25, closeY - 4, 158, 52, requestStart, { kind: 'pink', style: 'btnL', breathe: true });
+  UI.text(title, W / 2, y0 + 1, 'qlabel');
+  const closeBtn = () => {   // [닫기] 와 큰 분홍 [다시 뛰기] — 같은 높이·같은 줄
+    UI.button('bClose', '닫기', W / 2 - 160, closeY, 112, 52, closeBoard, { kind: 'white' });
+    UI.button('bAgain', startLabel('다시 뛰기'), W / 2 - 36, closeY, 196, 52, requestStart, { kind: 'pink', style: 'btnL', breathe: true });
   };
   if (!b) {
+    const mid = y0 + headH + 50;
     if (st === 'error') {
-      UI.text('순위를 못 불러왔어요', W / 2, y0 + ph / 2 - 30, 'h2');
-      UI.button('bRetry', '다시 시도', W / 2 - 85, y0 + ph / 2, 170, 44, () => NET.loadBoard(true), { kind: 'white' });
-    } else { UI.text('순위 불러오는 중…', W / 2, y0 + ph / 2 - 14, 'body'); drawDots(W / 2, y0 + ph / 2 + 12); }
+      UI.text('순위를 못 불러왔어요', W / 2, mid - 24, 'h2');
+      UI.button('bRetry', '다시 시도', W / 2 - 85, mid, 170, 44, () => NET.loadBoard(true), { kind: 'white' });
+    } else { UI.text('순위 불러오는 중…', W / 2, mid - 10, 'body'); drawDots(W / 2, mid + 16); }
     closeBtn();
     return;
   }
-  const logged = !!b.loggedIn, lw = b.lastWeek, tab = lw && boardTab === 'last' ? 'last' : 'this';
   if (lw) {
-    UI.button('tabThis', '이번 주', W / 2 - 115, y0 + 26, 110, 30, () => { boardTab = 'this'; }, { kind: tab === 'this' ? 'tabOn' : 'tabOff' });
-    UI.button('tabLast', '지난 주', W / 2 + 5, y0 + 26, 110, 30, () => { boardTab = 'last'; }, { kind: tab === 'last' ? 'tabOn' : 'tabOff' });
+    UI.button('tabThis', '이번 주', W / 2 - 115, tabsY, 110, 32, () => { boardTab = 'this'; }, { kind: tab === 'this' ? 'tabOn' : 'tabOff' });
+    UI.button('tabLast', '지난 주', W / 2 + 5, tabsY, 110, 32, () => { boardTab = 'last'; }, { kind: tab === 'last' ? 'tabOn' : 'tabOff' });
   }
-  if (tab === 'last') UI.text(`지난 주 결과 (${lw.week.slice(5).replace('-', '/')}~)`, W / 2, y0 + 70, 'small');
+  if (tab === 'last') UI.text(`지난 주 결과 (${lw.week.slice(5).replace('-', '/')}~)`, W / 2, timeY, 'small');
   else {
     const lt = leftText(b), lab = '남은 시간 ';
-    if (lt === null) UI.text('곧 새 주가 시작돼요', W / 2, y0 + 70, 'small');
-    else { const l1 = UI.measure(lab, 'small'), w2 = UI.numW(lt, 'small'), x0 = W / 2 - (l1 + w2) / 2; UI.text(lab, x0, y0 + 70, 'small', { align: 'left' }); UI.num(lt, x0 + l1, y0 + 70, 'small', { align: 'left' }); }
+    if (lt === null) UI.text('곧 새 주가 시작돼요', W / 2, timeY, 'small');
+    else { const l1 = UI.measure(lab, 'small'), w2 = UI.numW(lt, 'small'), x0 = W / 2 - (l1 + w2) / 2; UI.text(lab, x0, timeY, 'small', { align: 'left' }); UI.num(lt, x0 + l1, timeY, 'small', { align: 'left' }); }
   }
-  let ry = y0 + 100;
-  if (b.prizeText && tab === 'this') {
-    const lines = prizeLines(b.prizeText), tl = '1·2·3등 혜택', tlw = UI.measure(tl, 'qlabel') + 24;
-    UI.panel('inset', px + 16, y0 + 100, pw - 32, 44);
-    UI.panel('ribbon', px + 22, y0 + 82, tlw, 32);
-    UI.text(tl, px + 22 + tlw / 2, y0 + 97, 'qlabel');
-    lines.forEach((l, i) => UI.text(l, W / 2 + 20, y0 + (lines.length === 1 ? 128 : 123 + i * 14), 'smallD', { maxW: pw - 80 }));
-    ry = y0 + 156;
+  if (prize) {   // 혜택 상자: 위 작은 제목 + 아래 혜택 글 (한 상자 안에 가운데 정렬)
+    UI.panel('inset', px + 16, prizeY, pw - 32, prizeH);
+    UI.text('🎁 1·2·3등 혜택', W / 2, prizeY + 15, 'accS');
+    pLines.forEach((l, i) => UI.text(l, W / 2, prizeY + 34 + i * 17, 'smallD', { maxW: pw - 64 }));
   }
-  const bottomH = logged || b.enabled === false ? 66 : 118;
-  if (b.enabled === false) UI.text('지금은 순위전이 쉬는 중이에요', W / 2, y0 + ph / 2, 'body');
+  if (b.enabled === false) UI.text('지금은 순위전이 쉬는 중이에요', W / 2, ry + 50, 'body');
   else {
-    const list = (tab === 'last' ? lw.top : b.top).slice(0, 10);
-    const extra = tab === 'this' && b.me && !list.some(e => e.mine) ? b.me : null;
-    if (!list.length && !extra) {
-      UI.text('아직 이번 주 기록이 없어요.', W / 2, y0 + ph / 2 - 14, 'body');
-      UI.text('첫 1등이 되어 보세요!', W / 2, y0 + ph / 2 + 10, 'body');
+    if (!rowsN) {
+      UI.text('아직 이번 주 기록이 없어요.', W / 2, ry + 44, 'body');
+      UI.text('첫 1등이 되어 보세요!', W / 2, ry + 70, 'body');
     }
-    const rowsN = list.length + (extra ? 2 : 0), area = ph - (ry - y0) - bottomH, rowH = clamp(Math.floor(area / Math.max(11.5, rowsN + 0.5)), 26, 34), rw = pw - 28, rx = px + 14;
+    const rw = pw - 32, rx = px + 16;
     const drawRow = (i, e, mine, me) => {
-      const yy = ry + i * rowH, cy = yy + (rowH - 3) / 2;
-      UI.panel(mine ? 'rowMine' : 'rowBg', rx, yy, rw, rowH - 3);
+      const yy = ry + i * rowH, hh = rowH - 4, cy = yy + hh / 2;
+      UI.panel(mine ? 'rowMine' : 'rowBg', rx, yy, rw, hh);
       const fresh = mine && boardFrom === 'over' && overInfo && overInfo.net && overInfo.net.isWeekBest;
       if (fresh) {   // 이번 판이 내 주간 최고 — 줄이 살짝 반짝
-        R.spr(A.s('glow'), rx + rw / 2, cy, { w: rw * 1.1, h: (rowH - 3) * 2.4, tint: GOLD, alpha: 0.3 + 0.2 * Math.sin(T * 0.15), add: true });
+        R.spr(A.s('glow'), rx + rw / 2, cy, { w: rw * 1.1, h: hh * 2.4, tint: GOLD, alpha: 0.3 + 0.2 * Math.sin(T * 0.15), add: true });
         UI.panel('chipGold', rx + 70, yy - 10, 94, 20);
         UI.text('내 주간 최고!', rx + 117, yy, 'smallD');
       }
       const rk = e.rank;
-      if (rk >= 1 && rk <= 3) R.spr(A.s('medal' + rk), rx + 22, cy, { k: Math.min(1, (rowH - 3) / 28) });
+      if (rk >= 1 && rk <= 3) R.spr(A.s('medal' + rk), rx + 22, cy, { k: Math.min(1, hh / 28) });
       else {
-        R.spr(A.s('rankBadge'), rx + 22, cy, { k: Math.min(1, (rowH - 3) / 24) });
+        R.spr(A.s('rankBadge'), rx + 22, cy, { k: Math.min(1, hh / 24) });
         if (rk) UI.num(rk, rx + 22, cy, 'rowRank'); else UI.text('-', rx + 22, cy, 'rowRank');
       }
-      UI.text(e.name || '', rx + 44, cy, 'rowName', { align: 'left', maxW: 150 });
-      if (me && e.held) UI.text('확인 중인 기록이에요', rx + rw - 14, cy, 'smallD', { align: 'right', maxW: 160 });
-      else UI.num(e.score, rx + rw - 14, cy, 'rowNum', { align: 'right' });
+      UI.text(e.name || '', rx + 46, cy, 'rowName', { align: 'left', maxW: 150 });
+      if (me && e.held) UI.text('확인 중인 기록이에요', rx + rw - 16, cy, 'smallD', { align: 'right', maxW: 160 });
+      else UI.num(e.score, rx + rw - 16, cy, 'rowNum', { align: 'right' });
     };
     list.forEach((e, i) => drawRow(i, e, !!e.mine, false));
     if (extra) {
-      UI.text('⋯', W / 2, ry + list.length * rowH + (rowH - 3) / 2 - 2, 'body');
+      UI.text('⋯', W / 2, ry + list.length * rowH + (rowH - 4) / 2 - 2, 'body');
       drawRow(list.length + 1, { rank: extra.rank, name: extra.name || '나', score: extra.score, held: extra.held }, true, true);
     }
   }
-  if (!logged && b.enabled !== false) UI.button('bLogin', '로그인하고 순위 올리기', W / 2 - 130, closeY - 62, 260, 50, goLogin, { kind: 'pink', style: 'btnM' });
+  if (loginH) UI.button('bLogin', '로그인하고 순위 올리기', W / 2 - 140, closeY - 66, 280, 50, goLogin, { kind: 'pink', style: 'btnM' });
   closeBtn();
 }
 
